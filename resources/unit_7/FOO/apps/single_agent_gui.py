@@ -137,13 +137,19 @@ class SingleAgentGUI(QWidget):
 
     def _build_agent(self):
         AgentClass = engine_class_for(self.provider_code)
-        return AgentClass(
+        agent = AgentClass(
             model=self.model_code,
             name=self.name,
             instructions=self.instructions,
             user=self.user,
             config=self.config,
         )
+        # No orchestrator here, so the agent must remember its own turns
+        # (and uploaded files) within the session. The stateless engines
+        # (Anthropic/Google/Ollama) honor this flag; OpenAI keeps continuity
+        # server-side and simply ignores it.
+        agent.manage_history = True
+        return agent
 
     def on_selection_changed(self, provider_code, model_code):
         if provider_code == self.provider_code and model_code == self.model_code:

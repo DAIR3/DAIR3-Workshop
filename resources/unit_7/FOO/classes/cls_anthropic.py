@@ -158,7 +158,14 @@ class AnthropicAgent:
         
         # History tracking
         self.history_data = {"history": self.history, "seeded": True, "chat_id": None}
-        
+
+        # When True, send_message/_send_with_blocks append the user and
+        # assistant turns to self.history themselves. The multi-agent
+        # orchestrator manages history externally and leaves this False;
+        # the orchestrator-less single-agent GUI sets it True so the agent
+        # remembers prior turns (and uploaded files) within a session.
+        self.manage_history = False
+
         # Load latest conversation
         self.load_latest_conversation()
 
@@ -194,12 +201,15 @@ class AnthropicAgent:
             if not content:
                 content = f"(no text content; stop_reason={stop_reason})"
 
-            # DO NOT add anything to history here - orchestrator handles this
-            # Just update latest_response for copy functionality
+            # In multi-agent mode the orchestrator appends to history; in
+            # single-agent mode we self-manage so the conversation persists.
             self.latest_response = content
             self._last_usage = _extract_anthropic_usage(response)
+            if getattr(self, "manage_history", False):
+                self.history.append({"role": "user", "content": message})
+                self.history.append({"role": "assistant", "content": content})
             return content
-            
+
         except Exception as e:
             return f"Error: {e}"
 
@@ -383,6 +393,12 @@ class AnthropicAgent:
                 content = f"(no text content; stop_reason={stop_reason})"
             self.latest_response = content
             self._last_usage = _extract_anthropic_usage(response)
+            # Persist the file/image turn so follow-up questions can reference
+            # it in single-agent mode. The content blocks (base64 image/PDF)
+            # are resent verbatim on the next call.
+            if getattr(self, "manage_history", False):
+                self.history.append({"role": "user", "content": content_blocks})
+                self.history.append({"role": "assistant", "content": content})
             return content
         except Exception as e:
             return f"Error: {e}"

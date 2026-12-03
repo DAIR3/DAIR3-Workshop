@@ -148,6 +148,13 @@ class GoogleAgent:
         # History tracking
         self.history_data = {"history": self.history, "seeded": True, "chat_id": None}
 
+        # See cls_anthropic: False in multi-agent (orchestrator owns history),
+        # True in the single-agent GUI so the conversation persists.
+        self.manage_history = False
+        # Files API handles for uploaded image/PDF files, re-attached on every
+        # subsequent generate_content call so follow-up questions can see them.
+        self._pinned_files = []
+
         # Load latest conversation
         self.load_latest_conversation()
 
@@ -169,18 +176,29 @@ class GoogleAgent:
                     })
             clean_history.append({"role": "user", "content": message})
 
+            contents = _history_to_contents(clean_history)
+            # Re-attach any uploaded files to the current user turn so the
+            # model can answer follow-up questions about them (single-agent
+            # mode; the orchestrator path keeps _pinned_files empty).
+            if getattr(self, "_pinned_files", None) and contents:
+                contents[-1]["parts"].extend(self._pinned_files)
+
             response = self.client.models.generate_content(
                 model=self.model,
-                contents=_history_to_contents(clean_history),
+                contents=contents,
                 config=types.GenerateContentConfig(
                     system_instruction=self.instructions,
                 ),
             )
             content = response.text
 
-            # DO NOT add anything to history here - orchestrator handles this
+            # In multi-agent mode the orchestrator appends to history; in
+            # single-agent mode we self-manage so the conversation persists.
             self.latest_response = content
             self._last_usage = _extract_gemini_usage(response)
+            if getattr(self, "manage_history", False):
+                self.history.append({"role": "user", "content": message})
+                self.history.append({"role": "assistant", "content": content})
             return content
 
         except Exception as e:
@@ -335,6 +353,15 @@ class GoogleAgent:
                 content = response.text
                 self.latest_response = content
                 self._last_usage = _extract_gemini_usage(response)
+                # Pin the file + record a text turn so follow-up questions can
+                # reference it (single-agent mode; harmless when off).
+                if getattr(self, "manage_history", False):
+                    self._pinned_files.append(my_file)
+                    self.history.append({"role": "user", "content": (
+                        f"I've attached '{filename}'. "
+                        "Please acknowledge and stand by for questions."
+                    )})
+                    self.history.append({"role": "assistant", "content": content})
                 return content
 
             return f"Unsupported file type: {mime or 'unknown'} ({filename})"

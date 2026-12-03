@@ -242,7 +242,7 @@ class AgentTab(QWidget):
         else:
             # No history exists - this is a new chat, so introduce
             print(f"[tab:{self.name}] introducing (no prior history)", flush=True)
-            self.handle_input("Introduce yourself.")
+            self.handle_input("Introduce yourself.", use_rag=False)
         print(f"[tab:{self.name}] __init__ end", flush=True)
 
     def _infer_provider_code(self):
@@ -730,9 +730,11 @@ class AgentTab(QWidget):
             self.text_area.append(f"Error displaying history: {e}")
             print(f"Error displaying history for {self.name}: {e}")
 
-    def handle_input(self, text):
+    def handle_input(self, text, use_rag=True):
         """Handle user input to agent. RAG-augments the outgoing message if
-        the per-agent knowledge base has any indexed content."""
+        the per-agent knowledge base has any indexed content. Pass
+        use_rag=False for meta-prompts (e.g. "Introduce yourself.") that must
+        not be polluted with retrieved document context."""
         print(f"[tab:{self.name}] handle_input begin", flush=True)
         if not self.agent.active:
             return
@@ -746,7 +748,7 @@ class AgentTab(QWidget):
         # the Chroma collection (which can crash the process on Windows
         # during ONNX/DLL load). manifest_chunk_count is pure file I/O and
         # is the authoritative count of what *we* ingested.
-        if getattr(self, "kb", None) and self.kb.backend and self.kb.manifest_chunk_count() > 0:
+        if use_rag and getattr(self, "kb", None) and self.kb.backend and self.kb.manifest_chunk_count() > 0:
             print(f"[tab:{self.name}] kb has {self.kb.manifest_chunk_count()} chunks; running RAG query", flush=True)
             try:
                 chunks = self.kb.query(text, top_k=self.rag_top_k)
@@ -1501,7 +1503,7 @@ class MultiAgentChatGUI(QWidget):
             self.agent_tabs.append(tab)
             
             # Force introduction for all agents (fresh start)
-            tab.handle_input("Introduce yourself.")
+            tab.handle_input("Introduce yourself.", use_rag=False)
             
             print(f"Created fresh agent tab for {agent.name} and requested introduction")
 

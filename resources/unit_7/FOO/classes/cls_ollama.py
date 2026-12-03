@@ -92,6 +92,11 @@ class OllamaAgent:
         print(f"Ollama Agent {self.name} will use history file: {self.history_file}")
 
         self.history_data = {"history": self.history, "seeded": True, "chat_id": None}
+
+        # See cls_anthropic: False in multi-agent (orchestrator owns history),
+        # True in the single-agent GUI so the conversation persists.
+        self.manage_history = False
+
         self.load_latest_conversation()
 
     def _post(self, path, payload):
@@ -127,6 +132,9 @@ class OllamaAgent:
             content = (data.get("message") or {}).get("content", "")
             self.latest_response = content
             self._last_usage = _extract_ollama_usage(data)
+            if getattr(self, "manage_history", False):
+                self.history.append({"role": "user", "content": message})
+                self.history.append({"role": "assistant", "content": content})
             return content
         except requests.exceptions.ConnectionError:
             return (
@@ -180,6 +188,14 @@ class OllamaAgent:
                 content = (data.get("message") or {}).get("content", "")
                 self.latest_response = content
                 self._last_usage = _extract_ollama_usage(data)
+                # Record a text turn so follow-ups have conversational context.
+                # (Ollama history is text-only; the raw image is not resent.)
+                if getattr(self, "manage_history", False):
+                    self.history.append({"role": "user", "content": (
+                        f"I've attached an image '{filename}'. "
+                        "Please acknowledge and stand by for questions."
+                    )})
+                    self.history.append({"role": "assistant", "content": content})
                 return content
 
             if category == "pdf":

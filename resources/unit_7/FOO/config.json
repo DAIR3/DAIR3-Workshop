@@ -79,6 +79,19 @@
             "harmonizer": "false",
             "harmonizer_directive_file": "",
             "agent_directive": ""
+        },
+        {
+            "cd_provider": "anthropic",
+            "cd_model": "claude-opus-4-7",
+            "model_code": "claude-opus-4-7",
+            "model_name": "Anthropic Claude Opus 4.7",
+            "temperature": 0.5,
+            "max_completion_tokens": 5000,
+            "agent_name": "Claudina",
+            "instructions_file": "researcher.md",
+            "harmonizer": "false",
+            "harmonizer_directive_file": "",
+            "agent_directive": ""
         }
     ]
 }
