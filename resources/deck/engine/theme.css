@@ -1,0 +1,98 @@
+/* DAIR3 deck theme: tokens, type and the small set of primitives every module uses.
+   Design space: a 1920 x 1080 frame. All sizes are in frame pixels; the engine scales the frame to the window.
+   The build embeds each font file named in a url of the fonts folder. */
+
+@font-face { font-family: "Plex Sans"; src: url(fonts/plex-sans.woff2) format("woff2"); font-weight: 100 700; font-stretch: 85% 100%; font-display: block; }
+@font-face { font-family: "Plex Mono"; src: url(fonts/plex-mono-400.woff2) format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Plex Mono"; src: url(fonts/plex-mono-500.woff2) format("woff2"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Plex Serif"; src: url(fonts/plex-serif-italic.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: block; }
+
+:root {
+  /* grounds */
+  --navy: #0a2540;
+  --navy-2: #103354;
+  --navy-3: #17446c;
+  --paper: #faf8f3;
+  --wash: #e3f0ec;
+  /* ink */
+  --ink: #0c2238;
+  --slate: #4b5f70;
+  --rule: #d3dcd7;
+  --light: #f5f2ea;
+  --mist: #a9bdcc;
+  /* accents */
+  --teal: #00756f;
+  --teal-2: #17b3a1;
+  --maize: #ffc627;
+  --coral: #e2553d;
+  --sky: #5bb5ea;
+  --rose: #f08bb0;
+
+  --sans: "Plex Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Plex Mono", ui-monospace, Consolas, Menlo, monospace;
+  --serif: "Plex Serif", Georgia, serif;
+
+  --e: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --e-back: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --e-io: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ---- grounds: each slide names one ---- */
+.slide.g-paper { background: var(--paper); color: var(--ink); --fg: var(--ink); --fg2: var(--slate); --acc: var(--teal); --line: var(--rule); --card: #fff; }
+.slide.g-wash { background: var(--wash); color: var(--ink); --fg: var(--ink); --fg2: var(--slate); --acc: var(--teal); --line: #bfd5cf; --card: #fff; }
+.slide.g-navy { background: var(--navy); color: var(--light); --fg: var(--light); --fg2: var(--mist); --acc: var(--teal-2); --line: rgba(169, 189, 204, 0.28); --card: var(--navy-2); }
+
+/* ---- type ---- */
+.frame { font-family: var(--sans); font-size: 34px; line-height: 1.3; font-weight: 400; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-kerning: normal; }
+.kicker { font: 500 22px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--acc); margin: 0 0 26px; }
+.g-navy .kicker { color: var(--maize); }
+h1.t { font: 600 70px/1.06 var(--sans); letter-spacing: -0.022em; margin: 0; max-width: 1560px; text-wrap: balance; }
+h1.t em { font-style: normal; color: var(--acc); }
+.frame sup { line-height: 0; font-size: 0.6em; vertical-align: 0.62em; }
+.g-navy h1.t em { color: var(--maize); }
+.lead { font-size: 37px; line-height: 1.25; color: var(--fg2); max-width: 1696px; margin: 24px 0 0; text-wrap: pretty; }
+.lead em { font-style: normal; font-weight: 600; color: var(--fg); }
+.mono { font-family: var(--mono); }
+.cap { font: 500 20px/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg2); }
+.num { font: 600 150px/0.9 var(--sans); font-stretch: 88%; letter-spacing: -0.03em; font-variant-numeric: tabular-nums lining-nums; }
+.src { position: absolute; left: 112px; bottom: 78px; font: 400 19px/1.3 var(--mono); color: var(--fg2); letter-spacing: 0.02em; max-width: 1500px; }
+
+/* ---- layout ---- */
+.pad { position: absolute; inset: 92px 112px 110px 112px; }
+/* the content area: from below the heading (--hy is measured by the engine) to above the footer */
+.area { position: absolute; left: 112px; right: 112px; top: calc(var(--hy, 214px) + 46px); bottom: 104px; }
+.abs { position: absolute; }
+
+/* ---- reveals: an element with data-at="k" shows from step k on; data-until="k" hides it from step k on.
+   data-fx picks the motion; --d delays it. State is a pure function of the step, so stepping back works. ---- */
+[data-at], [data-until] { opacity: 0; transition: opacity 0.7s var(--e) var(--d, 0s), transform 0.8s var(--e) var(--d, 0s), clip-path 0.9s var(--e-io) var(--d, 0s), filter 0.7s var(--e) var(--d, 0s); will-change: opacity, transform; }
+[data-at].on, [data-until].on { opacity: 1; transform: none; }
+[data-fx="rise"] { transform: translateY(34px); }
+[data-fx="drop"] { transform: translateY(-34px); }
+[data-fx="left"] { transform: translateX(-46px); }
+[data-fx="right"] { transform: translateX(46px); }
+[data-fx="pop"] { transform: scale(0.6); transition-timing-function: var(--e), var(--e-back); }
+[data-fx="grow-x"] { transform: scaleX(0); transform-origin: 0 50%; opacity: 1; }
+[data-fx="grow-y"] { transform: scaleY(0); transform-origin: 50% 100%; opacity: 1; }
+[data-fx="wipe"] { clip-path: inset(0 100% 0 0); opacity: 1; }
+[data-fx="wipe"].on { clip-path: inset(0 0 0 0); }
+[data-fx="blur"] { filter: blur(14px); }
+[data-fx="blur"].on { filter: none; }
+[data-dim] { transition: opacity 0.6s var(--e) var(--d, 0s), transform 0.8s var(--e) var(--d, 0s); }
+[data-dim].on.dim { opacity: 0.3; }
+
+/* ---- primitives ---- */
+.hex { clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%); }
+.hexf { clip-path: polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0 50%); }
+.rule { height: 4px; background: var(--acc); border: 0; margin: 0; }
+.tag { display: inline-block; font: 500 19px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; padding: 9px 13px 8px; background: var(--acc); color: #fff; }
+.g-navy .tag { color: var(--navy); }
+.tag.maize { background: var(--maize); color: var(--navy); }
+.tag.line { background: none; color: var(--fg2); box-shadow: inset 0 0 0 2px var(--line); }
+.card { background: var(--card); box-shadow: 0 1px 0 var(--line), 0 18px 40px -28px rgba(10, 37, 64, 0.35); }
+.g-navy .card { box-shadow: inset 0 0 0 1px rgba(169, 189, 204, 0.16); }
+a { color: inherit; text-decoration-color: var(--acc); text-underline-offset: 0.18em; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-at], [data-until], [data-dim] { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+}

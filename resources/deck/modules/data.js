@@ -1,0 +1,199 @@
+// Data modules. In all of them one mark is one person or one project, so a count can be seen as well as read.
+//
+//   "towers"    one tower of dots for each group, counted up; then a callout
+//               { id, section, kicker, title, groups: [{ label, n }], callout: { num, text, sub }, notes }
+//   "regroup"   the same dots sorted into groups; each step is another way of sorting them
+//               { id, section, kicker, title, n, views: [{ name, groups: [{ label, pct, n }] }], foot, source, notes }
+//   "tally"     a total in a box and its parts as rows of squares
+//               { id, section, kicker, title, total: { n, text }, parts: [{ n, label }], notes }
+//   "followup"  response dots, ring gauges and a callout
+//               { id, section, kicker, title, asked, answered, lead, rings: [{ pct, label }], callout: { num, text }, notes }
+//   "case"      one person, one measure before and after
+//               { id, section, kicker, title, img, name, org, measure, before: { v, label }, after: { v, label }, unit, also, notes }
+//   "mosaic"    numbers in hexagons, counted up: { id, section, kicker, title, cells: [{ n, label }], notes }
+"use strict";
+(() => {
+  DAIR3.css(`
+  .dot { position: absolute; left: 0; top: 0; width: var(--z, 22px); height: var(--z, 22px); border-radius: 50%; background: var(--teal); opacity: 0; transition: transform 1.1s var(--e) var(--d, 0s), opacity 0.5s ease var(--d, 0s), background 0.6s ease var(--d, 0s); will-change: transform; }
+  .tw-lab { position: absolute; top: 926px; width: 264px; text-align: center; font: 500 30px/1 var(--mono); letter-spacing: 0.08em; color: var(--fg2); }
+  .tw-num { position: absolute; width: 264px; text-align: center; font: 600 104px/1 var(--sans); font-stretch: 88%; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .tw-base { position: absolute; left: 112px; top: 904px; width: 1040px; height: 4px; background: var(--ink); opacity: 1; }
+  .tw-box { left: 1240px; bottom: 124px; box-sizing: border-box; padding: 50px 54px 46px; background: var(--navy); color: var(--light); display: flex; flex-direction: column; }
+  .tw-box .num { color: var(--maize); font-size: 220px; margin-left: -8px; }
+  .tw-box h3 { font: 600 46px/1.12 var(--sans); letter-spacing: -0.014em; margin: 24px 0 0; text-wrap: balance; }
+  .tw-box p { font: 400 27px/1.3 var(--sans); color: var(--mist); margin: auto 0 0; padding-top: 20px; text-wrap: pretty; }
+  .tw-sum { position: absolute; left: 112px; top: calc(var(--hy) + 50px); font: 500 20px/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg2); }
+
+  .rg-view { position: absolute; left: 112px; top: calc(var(--hy) + 50px); font: 500 22px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--acc); }
+  .rg-row { position: absolute; left: 112px; height: 60px; display: flex; align-items: center; }
+  .rg-row .l { width: 500px; font: 500 32px/1.1 var(--sans); letter-spacing: -0.008em; text-wrap: balance; }
+  .rg-row .p { position: absolute; font: 600 46px/1 var(--sans); font-stretch: 88%; font-variant-numeric: tabular-nums; color: var(--fg); }
+  .rg-foot { position: absolute; left: 112px; right: 112px; top: 884px; font: 400 29px/1.3 var(--sans); color: var(--fg2); }
+
+  .ty { display: grid; grid-template-columns: 640px 1fr; gap: 98px; bottom: 130px; }
+  .ty-box { box-sizing: border-box; padding: 56px; background: var(--navy); color: var(--light); }
+  .ty-box .num { font-size: 270px; color: var(--maize); margin-left: -10px; }
+  .ty-box p { font: 600 44px/1.16 var(--sans); letter-spacing: -0.012em; margin: 34px 0 0; text-wrap: balance; }
+  .ty-rows { display: grid; align-content: space-between; }
+  .ty-row { display: grid; grid-template-columns: 190px 1fr; gap: 0 30px; align-items: center; padding: 30px 0 0; border-top: 2px solid var(--line); }
+  .ty-row:first-child { border-top: 0; padding-top: 0; }
+  .ty-row .num { font-size: 128px; color: var(--acc); }
+  .ty-row h3 { font: 600 46px/1.1 var(--sans); letter-spacing: -0.012em; margin: 0 0 18px; }
+  .ty-sq { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ty-sq i { width: 20px; height: 20px; background: var(--acc); transform: scale(0); transition: transform 0.4s var(--e-back) var(--d); }
+  .on .ty-sq i { transform: none; }
+
+  .fu-dots { position: absolute; left: 112px; top: calc(var(--hy) + 30px); width: 1100px; display: flex; flex-wrap: wrap; gap: 7px; }
+  .fu-dots i { width: 18px; height: 18px; border-radius: 50%; background: var(--rule); transition: background 0.5s ease var(--d); }
+  .on.fu-dots i.y { background: var(--teal); }
+  .fu-rings { position: absolute; left: 112px; top: calc(var(--hy) + 150px); width: 1060px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  .fu-ring { position: relative; }
+  .fu-ring svg { width: 250px; height: 250px; transform: rotate(-90deg); display: block; }
+  .fu-ring circle { fill: none; stroke-width: 22; }
+  .fu-ring .bgc { stroke: var(--rule); }
+  .fu-ring .fgc { stroke: var(--teal); stroke-linecap: butt; stroke-dasharray: 628.3; stroke-dashoffset: 628.3; transition: stroke-dashoffset 1.6s var(--e-io) var(--d); }
+  .fu-ring.on .fgc { stroke-dashoffset: var(--off); }
+  .fu-ring .num { position: absolute; left: 0; top: 78px; width: 250px; text-align: center; font-size: 86px; }
+  .fu-ring p { font: 500 30px/1.22 var(--sans); margin: 24px 0 0; max-width: 310px; text-wrap: balance; }
+  .fu-box { position: absolute; left: 1270px; top: calc(var(--hy) + 30px); width: 538px; bottom: 130px; box-sizing: border-box; padding: 50px 52px; background: var(--navy); color: var(--light); }
+  .fu-box .num { font-size: 124px; color: var(--maize); white-space: nowrap; }
+  .fu-box .num small { font: 500 50px/1 var(--sans); margin: 0 10px; color: var(--light); }
+  .fu-box p { font: 600 38px/1.2 var(--sans); letter-spacing: -0.01em; margin: 34px 0 0; text-wrap: pretty; }
+
+  .cs-pic { position: absolute; left: 112px; top: calc(var(--hy) + 52px); width: 430px; height: 560px; }
+  .cs-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+  .cs-who { position: absolute; left: 112px; top: calc(var(--hy) + 632px); }
+  .cs-who b { display: block; font: 600 36px/1.1 var(--sans); } .cs-who span { font: 400 26px/1.3 var(--sans); color: var(--fg2); }
+  .cs-m { position: absolute; left: 640px; top: calc(var(--hy) + 58px); font: 600 40px/1.15 var(--sans); letter-spacing: -0.012em; }
+  .cs-bars { position: absolute; left: 640px; top: calc(var(--hy) + 154px); width: 1168px; height: 360px; }
+  .cs-bar { position: absolute; bottom: 0; width: 200px; }
+  .cs-bar i { display: block; width: 100%; background: var(--slate); transform-origin: 50% 100%; }
+  .cs-bar.b i { background: var(--teal); }
+  .cs-val { position: absolute; bottom: 12px; font: 600 172px/0.8 var(--sans); font-stretch: 86%; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--slate); }
+  .cs-val.b { color: var(--teal); }
+  .cs-cap { position: absolute; top: 0; font: 500 28px/1.2 var(--sans); color: var(--fg2); }
+  .cs-also { position: absolute; left: 640px; right: 112px; top: calc(var(--hy) + 572px); padding: 30px 38px; background: var(--wash); font: 600 36px/1.2 var(--sans); letter-spacing: -0.01em; }
+
+  .mz { position: absolute; left: 0; top: calc(var(--hy) + 30px); }
+  .mz-cell { position: absolute; width: 340px; height: 392px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 54px; box-sizing: border-box; background: var(--navy-2); }
+  .mz-cell:nth-child(3n + 1) { background: var(--teal); } .mz-cell:nth-child(4n + 3) { background: var(--navy-3); }
+  .mz-cell b { font: 600 116px/0.9 var(--sans); font-stretch: 86%; letter-spacing: -0.03em; color: var(--maize); font-variant-numeric: tabular-nums; }
+  .mz-cell span { font: 500 26px/1.18 var(--sans); margin-top: 16px; text-wrap: balance; }
+  `);
+
+  const meta = (o) => ({ id: o.id, title: o.title.replace(/[*^]/g, ""), section: o.section, notes: o.notes });
+  const mkDots = (host, n, z) => Array.from({ length: n }, () => { const d = document.createElement("i"); d.className = "dot"; if (z) d.style.setProperty("--z", z + "px"); host.appendChild(d); return d; });
+  const put = (d, x, y, { delay = 0, color, show = true } = {}) => { d.style.setProperty("--d", delay + "s"); d.style.transform = `translate(${x}px,${y}px)`; d.style.opacity = show ? 1 : 0; if (color) d.style.background = color; };
+
+  DAIR3.module("towers", (o, K) => {
+    const PER = 8, Z = 26, P = 33, X0 = 136, GAP = 370, BASE = 898;
+    const total = o.groups.reduce((a, g) => a + g.n, 0);
+    return {
+      ...meta(o), steps: 2,
+      html: () => `${K.head(o, K)}
+        <div class="tw-sum" data-at="0" data-fx="fade" style="--d:2.2s">${K.esc(o.unit || "")}</div>
+        <div class="tw-base" data-at="0" data-fx="grow-x" style="--d:.3s"></div>
+        ${o.groups.map((g, i) => `<div class="tw-lab" data-at="0" data-fx="fade" style="left:${X0 + i * GAP}px;--d:${0.5 + i * 0.2}s">${K.esc(g.label)}</div>
+          <div class="tw-num" data-at="0" data-fx="rise" data-n="${g.n}" style="left:${X0 + i * GAP}px;top:${BASE - Math.ceil(g.n / PER) * P - 124}px;--d:${1.1 + i * 0.35}s">${g.n}</div>`).join("")}
+        <div class="tw-dots"></div>
+        <div class="area tw-box" data-at="1" data-fx="wipe"><div class="num" data-n="${o.callout.num}">${o.callout.num}</div><h3>${K.md(o.callout.text)}</h3><p>${K.md(o.callout.sub)}</p></div>`,
+      setup(ctx) { this.dots = mkDots(ctx.$(".tw-dots"), total, Z); },
+      onStep(k, ctx) {
+        const rnd = K.rng(19);
+        let idx = 0;
+        o.groups.forEach((g, gi) => {
+          for (let j = 0; j < g.n; j++, idx++) {
+            const d = this.dots[idx];
+            const x = X0 + gi * GAP + (j % PER) * P, y = BASE - (Math.floor(j / PER) + 1) * P;
+            const sx = 200 + rnd() * 1500, sy = -80 - rnd() * 300;
+            if (k < 0) put(d, sx, sy, { show: false }); else put(d, x, y, { delay: ctx.prev < 0 ? 0.5 + gi * 0.35 + j * 0.012 : 0, color: gi === o.groups.length - 1 ? "var(--teal)" : "var(--slate)" });
+          }
+        });
+        if (k >= 0 && ctx.prev < 0) ctx.$$(".tw-num").forEach((e, i) => K.count(e, +e.dataset.n, { dur: 1.2, delay: 1.1 + i * 0.35, instant: ctx.instant }));
+        if (k === 1) K.count(ctx.$(".tw-box .num"), o.callout.num, { dur: 1.2, delay: 0.4, instant: ctx.instant });
+      },
+    };
+  });
+
+  DAIR3.module("regroup", (o, K) => {
+    const PAL = ["var(--teal)", "var(--navy)", "var(--maize)", "var(--sky)", "var(--coral)", "var(--slate)"];
+    const Z = 22, P = 28, X = 650, TOP = 326, H = 540;
+    return {
+      ...meta(o), steps: o.views.length,
+      html: () => `${K.head(o, K)}
+        ${o.views.map((v, vi) => `<div class="rg-view" data-at="${vi}" ${vi < o.views.length - 1 ? `data-until="${vi + 1}"` : ""} data-fx="fade">${K.esc(v.name)}</div>
+          ${v.groups.map((g, gi) => { const rh = H / v.groups.length; return `<div class="rg-row" data-at="${vi}" ${vi < o.views.length - 1 ? `data-until="${vi + 1}"` : ""} data-fx="fade" style="top:${TOP + gi * rh + (rh - 60) / 2}px;--d:${0.2 + gi * 0.08}s"><span class="l">${K.esc(g.label)}</span><span class="p" style="left:${X - 112 + g.n * P + 24}px">${g.pct}%</span></div>`; }).join("")}`).join("")}
+        <div class="rg-dots"></div>
+        ${o.foot ? `<div class="rg-foot" data-at="0" data-fx="fade" style="--d:1.2s">${K.md(o.foot)}</div>` : ""}
+        ${o.source ? `<div class="src" data-at="0" data-fx="fade" style="--d:1.4s;bottom:74px">${K.esc(o.source)}</div>` : ""}`,
+      setup(ctx) { this.dots = mkDots(ctx.$(".rg-dots"), o.n, Z); },
+      onStep(k, ctx) {
+        const v = o.views[Math.max(0, k)], rh = H / v.groups.length, rnd = K.rng(5);
+        let idx = 0;
+        v.groups.forEach((g, gi) => {
+          for (let j = 0; j < g.n; j++, idx++) {
+            const d = this.dots[idx];
+            if (!d) continue;
+            const x = X + j * P, y = TOP + gi * rh + (rh - Z) / 2;
+            if (k < 0) put(d, 900 + (rnd() - 0.5) * 900, 1150, { show: false });
+            else put(d, x, y, { delay: ctx.instant ? 0 : 0.25 + rnd() * 0.5, color: PAL[gi % PAL.length] });
+          }
+        });
+      },
+    };
+  });
+
+  DAIR3.module("tally", (o, K) => ({
+    ...meta(o),
+    html: () => `${K.head(o, K)}
+      <div class="area ty"><div class="ty-box" data-at="0" data-fx="wipe" style="--d:.3s"><div class="num" data-n="${o.total.n}">${o.total.n}</div><p>${K.md(o.total.text)}</p></div>
+      <div class="ty-rows">${o.parts.map((p, i) => `<div class="ty-row" data-at="${i + 1}" data-fx="right"><div class="num" data-n="${p.n}">${p.n}</div><div><h3>${K.md(p.label)}</h3><div class="ty-sq">${Array.from({ length: p.n }, (_, j) => `<i style="--d:${(0.25 + j * 0.018).toFixed(3)}s"></i>`).join("")}</div></div></div>`).join("")}</div></div>`,
+    onStep(k, ctx) {
+      if (k === 0 && ctx.prev < 0) K.count(ctx.$(".ty-box .num"), o.total.n, { dur: 1.4, delay: 0.5, instant: ctx.instant });
+      ctx.$$(".ty-row .num").forEach((e, i) => { if (k === i + 1 && ctx.dir > 0) K.count(e, +e.dataset.n, { dur: 0.9, delay: 0.15, instant: ctx.instant }); else e.textContent = e.dataset.n; });
+    },
+  }));
+
+  DAIR3.module("followup", (o, K) => ({
+    ...meta(o),
+    html: () => `${K.head(o, K)}
+      <div class="fu-dots" data-at="0" data-fx="fade" style="--d:.4s">${Array.from({ length: o.asked }, (_, j) => `<i class="${j < o.answered ? "y" : ""}" style="--d:${(0.8 + j * 0.02).toFixed(2)}s"></i>`).join("")}</div>
+      <div class="fu-rings">${o.rings.map((r, i) => `<div class="fu-ring" data-at="1" data-fx="rise" style="--d:${i * 0.2}s;--off:${(628.3 * (1 - r.pct / 100)).toFixed(1)}">
+        <svg viewBox="0 0 250 250"><circle class="bgc" cx="125" cy="125" r="100"/><circle class="fgc" cx="125" cy="125" r="100" style="--d:${0.2 + i * 0.2}s"/></svg>
+        <div class="num" data-n="${r.pct}">${r.pct}%</div><p>${K.md(r.label)}</p></div>`).join("")}</div>
+      <div class="fu-box" data-at="2" data-fx="wipe"><div class="num">${o.callout.num[0]}<small>of</small>${o.callout.num[1]}</div><p>${K.md(o.callout.text)}</p></div>`,
+    onStep(k, ctx) { ctx.$$(".fu-ring .num").forEach((e, i) => { if (k === 1 && ctx.dir > 0) K.count(e, +e.dataset.n, { dur: 1.5, delay: 0.2 + i * 0.2, suf: "%", instant: ctx.instant }); else e.textContent = e.dataset.n + "%"; }); },
+  }));
+
+  DAIR3.module("case", (o, K) => {
+    const hi = 330, hB = hi, hA = (hi * o.after.v) / o.before.v;
+    return {
+      ...meta(o),
+      html: () => `${K.head(o, K)}
+        <div class="cs-pic" data-at="0" data-fx="wipe" style="--d:.3s"><img alt="" src="${K.asset(o.img)}"></div>
+        <div class="cs-who" data-at="0" data-fx="fade" style="--d:.9s"><b>${K.esc(o.name)}</b><span>${K.esc(o.org)}</span></div>
+        <div class="cs-m" data-at="0" data-fx="rise" style="--d:.5s">${K.md(o.measure)}</div>
+        <div class="cs-bars">
+          <div class="cs-bar a" style="left:0"><i data-at="0" data-fx="grow-y" style="height:${hB}px;--d:.8s"></i></div>
+          <div class="cs-val a" data-at="0" data-fx="fade" style="left:226px;--d:1s">${o.before.v}${o.unit}</div>
+          <div class="cs-bar b" style="left:620px"><i data-at="1" data-fx="grow-y" style="height:${hA.toFixed(0)}px"></i></div>
+          <div class="cs-val b" data-at="1" data-fx="fade" style="left:846px;--d:.3s">${o.after.v}${o.unit}</div>
+          <div class="cs-cap" data-at="0" data-fx="fade" style="left:232px;--d:1s">${K.esc(o.before.label)}</div>
+          <div class="cs-cap" data-at="1" data-fx="fade" style="left:852px;--d:.3s;color:var(--teal)">${K.esc(o.after.label)}</div>
+        </div>
+        <div class="cs-also" data-at="2" data-fx="wipe">${K.md(o.also)}</div>`,
+    };
+  });
+
+  DAIR3.module("mosaic", (o, K) => {
+    const w = 340, h = 392, gx = 16, per = Math.ceil(o.cells.length / 2);
+    const X0 = (1920 - (per * (w + gx) + (w + gx) / 2 - gx)) / 2;
+    return {
+      ...meta(o), ground: "navy",
+      html: () => `${K.head(o, K)}
+        <div class="mz">${o.cells.map((c, i) => { const row = Math.floor(i / per), col = i % per; return `<div class="mz-cell hex" data-at="0" data-fx="pop" style="left:${X0 + col * (w + gx) + row * (w + gx) / 2}px;top:${row * (h * 0.75 + gx * 0.87)}px;--d:${(0.4 + i * 0.16).toFixed(2)}s"><b data-n="${c.n}">${c.n}</b><span>${K.md(c.label)}</span></div>`; }).join("")}</div>`,
+      setup(ctx) { K.hexfield(ctx, { calm: "none", density: 0.4, seed: 21 }); },
+      onStep(k, ctx) { if (k === 0) ctx.$$(".mz-cell b").forEach((e, i) => K.count(e, +e.dataset.n, { dur: 1.3, delay: 0.5 + i * 0.16, instant: ctx.instant || ctx.prev >= 0 })); },
+    };
+  });
+})();

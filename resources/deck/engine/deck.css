@@ -1,0 +1,74 @@
+/* DAIR3 deck runtime: the stage, the footer of each slide, the rail, and the presenter panels. */
+
+html, body { height: 100%; margin: 0; background: var(--navy); overflow: hidden; }
+body { font-family: var(--sans); color: var(--ink); }
+body.idle, body.idle * { cursor: none !important; }
+
+#deck { position: fixed; inset: 0; outline: none; }
+.slide { position: absolute; inset: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity 0.5s ease, visibility 0s linear 0.5s; z-index: 0; }
+.slide.cur { opacity: 1; visibility: visible; transition: opacity 0.5s ease; z-index: 1; }
+.slide.instant, .slide.instant * , .slide.instant *::before, .slide.instant *::after { transition: none !important; animation-duration: 0.001s !important; animation-delay: 0s !important; }
+.bg { position: absolute; inset: 0; overflow: hidden; }
+.bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.frame { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: translate(var(--ox, 0px), var(--oy, 0px)) scale(var(--s, 1)); }
+.body { position: absolute; inset: 0; }
+
+/* footer of a slide: the program mark and section on the left, the hash of the slide's own text and its number on the right */
+.foot { position: absolute; left: 112px; right: 112px; bottom: 36px; height: 24px; display: flex; justify-content: space-between; align-items: center; font: 400 17px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg2); pointer-events: none; }
+.foot b { font: 600 19px/1 var(--sans); letter-spacing: 0.02em; color: var(--fg); text-transform: none; }
+.foot b sup { font-size: 0.62em; vertical-align: 0.55em; line-height: 0; color: var(--acc); }
+.g-navy .foot b sup { color: var(--maize); }
+.foot span { display: flex; gap: 18px; align-items: center; }
+.foot .sha { opacity: 0.75; text-transform: none; letter-spacing: 0.04em; }
+.foot .no { font-variant-numeric: tabular-nums; color: var(--fg); }
+
+/* the rail: one mark for each slide, a wider gap where a section begins */
+#rail { position: fixed; left: 50%; bottom: calc(var(--oy, 0px) + 37px * var(--s, 1)); transform: translateX(-50%) scale(var(--s, 1)); transform-origin: 50% 100%; display: flex; align-items: center; gap: 7px; z-index: 5; --c: rgba(12, 34, 56, 0.26); --on: var(--teal); --now: var(--ink); transition: opacity 0.3s; }
+body.dark #rail { --c: rgba(169, 189, 204, 0.32); --on: var(--teal-2); --now: var(--maize); }
+#rail button { all: unset; cursor: pointer; width: 9px; height: 22px; position: relative; }
+#rail button::before { content: ""; position: absolute; left: 1px; top: 8px; width: 7px; height: 7px; background: var(--c); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); transition: transform 0.3s var(--e), background 0.3s; }
+#rail button.past::before { background: var(--on); }
+#rail button.now::before { background: var(--now); transform: scale(2.1); }
+#rail button.gap { margin-left: 14px; }
+#rail button:hover::before { transform: scale(2.1); background: var(--now); }
+#rail .tip { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 500 16px/1 var(--mono); letter-spacing: 0.04em; padding: 9px 12px; background: var(--ink); color: var(--light); opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+body.dark #rail .tip { background: var(--light); color: var(--ink); }
+#rail button:hover .tip { opacity: 1; }
+body.blk #rail, body.print #rail, body.norail #rail { opacity: 0; pointer-events: none; }
+
+/* the hex wipe between sections */
+#wipe { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 8; pointer-events: none; display: none; }
+#black { position: fixed; inset: 0; background: #000; z-index: 20; display: none; }
+body.blk #black { display: block; }
+
+/* presenter panels */
+#ui { position: fixed; inset: 0; z-index: 12; pointer-events: none; font-family: var(--sans); }
+#ui > * { pointer-events: auto; }
+.notes { position: absolute; left: 0; right: 0; bottom: 0; max-height: 44%; box-sizing: border-box; padding: 20px 34px 18px; background: #071a2e; color: var(--light); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; border-top: 3px solid var(--maize); }
+.notes .nt { font: 500 12px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--mist); }
+.notes .nb { margin: 0; font: 400 clamp(16px, 1.55vw, 24px)/1.45 var(--sans); white-space: pre-line; max-width: 110ch; overflow: auto; }
+.notes .nm { display: flex; flex-wrap: wrap; gap: 6px 26px; font: 400 13px/1.3 var(--mono); color: var(--mist); font-variant-numeric: tabular-nums; }
+.notes .nm b { color: #fff; font-weight: 500; font-size: 20px; line-height: 1; }
+.notes .nm .nx { margin-left: auto; }
+.over { position: absolute; inset: 0; overflow: auto; box-sizing: border-box; padding: 30px 34px 60px; background: #071a2e; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px 16px; align-content: start; }
+.over .sec { grid-column: 1 / -1; margin-top: 8px; font: 500 12px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--maize); }
+.over button { all: unset; cursor: pointer; display: grid; gap: 8px; color: var(--light); font: 400 13px/1.3 var(--sans); }
+.over .th { aspect-ratio: 16 / 9; position: relative; overflow: hidden; outline: 1px solid rgba(255, 255, 255, 0.16); background: var(--navy); }
+.over .th .slide { opacity: 1; visibility: visible; position: absolute; inset: auto; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; pointer-events: none; }
+.over .th .frame { transform: none; }
+.over button span { display: flex; gap: 8px; }
+.over button i { font: 400 12px/1.4 var(--mono); color: var(--mist); font-style: normal; min-width: 3ch; }
+.over button:hover .th, .over button:focus-visible .th { outline: 2px solid #fff; }
+.over button[aria-current="true"] .th { outline: 3px solid var(--maize); }
+.help { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #071a2e; color: var(--light); padding: 30px 38px; display: grid; grid-template-columns: auto auto; gap: 12px 44px; font: 400 16px/1.2 var(--sans); border-top: 3px solid var(--maize); }
+.help b { font-weight: 500; }
+.help span { font: 400 14px/1.2 var(--mono); color: var(--mist); text-align: right; }
+.toast { position: absolute; left: 50%; top: 5%; transform: translateX(-50%); background: #071a2e; color: var(--light); padding: 11px 18px; font: 400 14px/1.2 var(--mono); transition: opacity 0.45s ease; white-space: nowrap; }
+
+/* ?print : every slide at its last step, one to a page, for a PDF copy */
+body.print { overflow: visible; height: auto; background: #fff; }
+body.print #deck { position: static; }
+body.print .slide { position: relative; inset: auto; width: 1920px; height: 1080px; opacity: 1; visibility: visible; break-after: page; }
+body.print #ui, body.print #wipe { display: none; }
+@page { size: 1920px 1080px; margin: 0; }
+@media print { * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

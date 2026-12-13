@@ -1,0 +1,448 @@
+// DAIR3 deck engine.
+//
+// A deck is a list of slides. A slide is HTML drawn in a 1920 x 1080 frame, plus the number of steps it has.
+// An element with data-at="k" is shown from step k on, so the picture at any step is a function of the step alone
+// and stepping backward is exact. A slide may add onStep(k, ctx) for what CSS cannot do (counting, canvases).
+//
+//   DAIR3.deck({ title, footer })       names the deck
+//   DAIR3.module(name, fn)              registers a reusable module: fn(options, kit) returns one slide or a list
+//   DAIR3.use(name, options)            adds the slides of a module to the deck
+//   DAIR3.slide(def)                    adds one slide written by hand
+//   DAIR3.css(text)                     adds the styles of a module
+//
+// Slide definition:
+//   id, title, section     identity; the title shows in the rail, the overview and the notes
+//   ground                 "paper" (default), "wash" or "navy"
+//   html                   string, or function (kit) -> string. A heading is <div class="pad"> with .kicker, h1.t, .lead;
+//                          the engine measures it and sets --hy on the slide (ctx.hy in scripts), the y of its bottom edge.
+//                          Content placed in <div class="area"> starts below the heading, whatever its number of lines.
+//   steps                  number of steps; by default one more than the largest data-at / data-until / data-dim
+//   notes                  string, or one string for each step
+//   setup(ctx)             once, after the HTML is in the page
+//   onStep(k, ctx)         at every change of step; ctx.instant is true when no animation should play
+//   onLeave(ctx)           when the slide is left
+//   foot: false            no footer;  wipe: false  no hex wipe into this slide
+//
+// Address: #id or #id.step. Query: ?print (all slides, one to a page), ?headless (no motion, for screenshots).
+"use strict";
+(() => {
+  const D = (window.DAIR3 = { slides: [], modules: {}, kit: {}, meta: { title: "DAIR3", footer: "" } });
+  const K = D.kit;
+  const ASSETS = window.__ASSETS || {};
+  const qs = new URLSearchParams(location.search);
+  const PRINT = qs.has("print");
+  const HEADLESS = qs.has("headless");
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const W = 1920, H = 1080;
+
+  D.css = (text) => {
+    const st = document.createElement("style");
+    st.textContent = text;
+    document.head.appendChild(st);
+  };
+  D.deck = (meta) => Object.assign(D.meta, meta);
+  D.module = (name, fn) => (D.modules[name] = fn);
+  D.slide = (def) => (D.slides.push(def), def);
+  D.use = (name, opts = {}) => {
+    const m = D.modules[name];
+    if (!m) throw new Error("DAIR3.use: no module named " + name);
+    const r = m(opts, K);
+    return (Array.isArray(r) ? r : [r]).map(D.slide);
+  };
+
+  // ---- kit: small helpers shared by modules --------------------------------
+  K.W = W;
+  K.H = H;
+  K.asset = (name) => ASSETS[name] || "";
+  K.esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  // inline markup for slide text: *accent*, ^superscript^ ; everything else is escaped
+  K.md = (s) => K.esc(s).replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/\^([^^]+)\^/g, "<sup>$1</sup>").replace(/\n/g, "<br>");
+  K.clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  K.lerp = (a, b, t) => a + (b - a) * t;
+  K.ease = { out3: (t) => 1 - Math.pow(1 - t, 3), io3: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), back: (t) => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2) };
+  // a seeded random source, so that every drawing is the same on every run
+  K.rng = (seed) => () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  // corners of a hexagon with a point at the top
+  K.hexPts = (cx, cy, r, rot = -90) => Array.from({ length: 6 }, (_, i) => { const a = ((rot + 60 * i) * Math.PI) / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+  K.hexPath = (cx, cy, r, rot) => "M" + K.hexPts(cx, cy, r, rot).map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
+  K.icon = {
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.8l4.8 4.7L19.5 6.8"/></svg>',
+    cross: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    arrow: '<svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h42M35 4l9 8-9 8"/></svg>',
+  };
+  // counts a number up inside an element; instant writes the final value
+  K.count = (el, to, { from = 0, dur = 1.3, dec = 0, pre = "", suf = "", instant = false, delay = 0 } = {}) => {
+    const fmt = (v) => pre + v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
+    cancelAnimationFrame(el.__raf);
+    clearTimeout(el.__to);
+    if (instant || REDUCED || HEADLESS || PRINT) return void (el.textContent = fmt(to));
+    el.textContent = fmt(from);
+    el.__to = setTimeout(() => {
+      const t0 = performance.now();
+      const tick = (now) => {
+        const p = K.clamp((now - t0) / (dur * 1000));
+        el.textContent = fmt(K.lerp(from, to, K.ease.out3(p)));
+        if (p < 1) el.__raf = requestAnimationFrame(tick);
+      };
+      el.__raf = requestAnimationFrame(tick);
+    }, delay * 1000);
+  };
+  // a canvas drawn in frame coordinates (1920 x 1080), sharp at any window size
+  K.canvas = (parent, cls = "") => {
+    const cv = document.createElement("canvas");
+    cv.className = cls;
+    cv.style.cssText = "position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none";
+    parent.appendChild(cv);
+    const g = cv.getContext("2d");
+    const fit = () => {
+      const k = Math.min(3, (PRINT ? 1 : scale) * (window.devicePixelRatio || 1));
+      const w = Math.round(W * k), h = Math.round(H * k);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      g.setTransform(w / W, 0, 0, h / H, 0, 0);
+    };
+    fitters.push(fit);
+    fit();
+    return { cv, g, fit };
+  };
+  // a canvas that fills the window behind the frame (for grounds that bleed past it)
+  K.bgCanvas = (bg) => {
+    const cv = document.createElement("canvas");
+    bg.appendChild(cv);
+    const g = cv.getContext("2d");
+    const o = { cv, g, w: 0, h: 0, s: 1, ox: 0, oy: 0 };
+    const fit = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      o.w = PRINT ? W : innerWidth; o.h = PRINT ? H : innerHeight;
+      o.s = PRINT ? 1 : scale; o.ox = PRINT ? 0 : offX; o.oy = PRINT ? 0 : offY;
+      cv.width = Math.round(o.w * dpr); cv.height = Math.round(o.h * dpr);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      o.dirty = true;
+    };
+    fitters.push(fit);
+    fit();
+    return o;
+  };
+
+  // ---- SHA-256, so that every slide can carry the hash of its own text ------
+  const sha256 = (() => {
+    const primes = [];
+    for (let n = 2; primes.length < 64; n++) if (primes.every((p) => n % p)) primes.push(n);
+    const frac = (x) => ((x - Math.floor(x)) * 4294967296) | 0;
+    const KC = primes.map((p) => frac(Math.cbrt(p)));
+    const H0 = primes.slice(0, 8).map((p) => frac(Math.sqrt(p)));
+    const rr = (x, k) => (x >>> k) | (x << (32 - k));
+    return (str) => {
+      const bytes = new TextEncoder().encode(str), l = bytes.length;
+      const n = ((l + 9 + 63) >> 6) << 6;
+      const b = new Uint8Array(n);
+      b.set(bytes);
+      b[l] = 0x80;
+      const dv = new DataView(b.buffer);
+      dv.setUint32(n - 8, Math.floor(l / 0x20000000));
+      dv.setUint32(n - 4, (l << 3) >>> 0);
+      const h = H0.slice(), w = new Int32Array(64);
+      for (let o = 0; o < n; o += 64) {
+        for (let i = 0; i < 16; i++) w[i] = dv.getInt32(o + i * 4);
+        for (let i = 16; i < 64; i++) {
+          const a = w[i - 15], c = w[i - 2];
+          w[i] = (w[i - 16] + (rr(a, 7) ^ rr(a, 18) ^ (a >>> 3)) + w[i - 7] + (rr(c, 17) ^ rr(c, 19) ^ (c >>> 10))) | 0;
+        }
+        let [a, bb, c, d, e, f, g, hh] = h;
+        for (let i = 0; i < 64; i++) {
+          const t1 = (hh + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & f) ^ (~e & g)) + KC[i] + w[i]) | 0;
+          const t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c))) | 0;
+          hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+        }
+        [a, bb, c, d, e, f, g, hh].forEach((v, i) => (h[i] = (h[i] + v) | 0));
+      }
+      return h.map((x) => (x >>> 0).toString(16).padStart(8, "0")).join("");
+    };
+  })();
+  K.sha256 = sha256;
+
+  // ---- runtime -------------------------------------------------------------
+  let scale = 1, offX = 0, offY = 0;
+  const fitters = [];
+  const S = []; // slide states
+  let cur = -1, step = 0, busy = false, t0 = null;
+  let deckEl, railEl, uiEl, wipeEl;
+
+  function layout() {
+    scale = Math.min(innerWidth / W, innerHeight / H);
+    offX = (innerWidth - W * scale) / 2;
+    offY = (innerHeight - H * scale) / 2;
+    const st = document.documentElement.style;
+    st.setProperty("--s", PRINT ? 1 : scale);
+    st.setProperty("--ox", (PRINT ? 0 : offX) + "px");
+    st.setProperty("--oy", (PRINT ? 0 : offY) + "px");
+    fitters.forEach((f) => f());
+  }
+
+  function mkCtx(s) {
+    const timers = new Set();
+    const ctx = {
+      def: s.def, el: s.el, frame: s.frame, body: s.body, bg: s.bg, K, instant: false, dir: 1,
+      get step() { return s.k; },
+      get hy() { return s.hy; },
+      $: (q) => s.el.querySelector(q),
+      $$: (q) => [...s.el.querySelectorAll(q)],
+      // runs fn(t, dt) on every frame while this slide is on screen; t in seconds since the slide was entered
+      loop: (fn) => s.loops.push(fn),
+      // a timer that is cancelled when the step changes or the slide is left
+      after: (sec, fn) => { if (ctx.instant) return fn(); const id = setTimeout(() => { timers.delete(id); fn(); }, sec * 1000); timers.add(id); },
+      clear: () => { timers.forEach(clearTimeout); timers.clear(); },
+    };
+    return ctx;
+  }
+
+  function build() {
+    deckEl = document.getElementById("deck");
+    D.slides.forEach((def, i) => {
+      const el = document.createElement("section");
+      el.className = "slide g-" + (def.ground || "paper");
+      el.dataset.id = def.id;
+      el.innerHTML = '<div class="bg"></div><div class="frame"><div class="body"></div></div>';
+      const s = { def, i, el, bg: el.children[0], frame: el.children[1], body: el.children[1].children[0], loops: [], k: -1, tEnter: 0 };
+      s.body.innerHTML = typeof def.html === "function" ? def.html(K) : def.html || "";
+      deckEl.appendChild(el);
+      // the bottom of the heading (kicker, title, lead) in frame pixels: modules place their content below --hy
+      s.hy = Math.round(Math.max(0, ...[...s.body.querySelectorAll(".pad > .kicker, .pad > h1.t, .pad > .lead, .pad > .qrc")].map((e) => e.offsetParent.offsetTop + e.offsetTop + e.offsetHeight)));
+      el.style.setProperty("--hy", s.hy + "px");
+      s.ctx = mkCtx(s);
+      if (def.setup) def.setup(s.ctx);
+      let max = 0;
+      s.el.querySelectorAll("[data-at],[data-until],[data-dim]").forEach((e) => { for (const a of ["at", "until", "dim"]) if (e.dataset[a] != null) max = Math.max(max, +e.dataset[a]); });
+      s.steps = def.steps || max + 1;
+      s.hash = sha256(def.id + "\n" + s.body.textContent.replace(/\s+/g, " ").trim()).slice(0, 7);
+      if (def.foot !== false) {
+        const f = document.createElement("footer");
+        f.className = "foot";
+        f.innerHTML = `<span><b>DAIR<sup>3</sup></b><i style="font-style:normal">${K.esc(def.section || "")}</i></span><span><i class="sha" style="font-style:normal">sha256 ${s.hash}</i><i class="no" style="font-style:normal">${String(i + 1).padStart(2, "0")}</i></span>`;
+        s.frame.appendChild(f);
+      }
+      S.push(s);
+    });
+  }
+
+  function apply(s, k, { instant = false, dir = 1 } = {}) {
+    s.ctx.clear();
+    if (instant) s.el.classList.add("instant");
+    s.el.querySelectorAll("[data-at],[data-until],[data-dim]").forEach((e) => {
+      const at = e.dataset.at != null ? +e.dataset.at : 0;
+      const until = e.dataset.until != null ? +e.dataset.until : Infinity;
+      e.classList.toggle("on", k >= at && k < until);
+      if (e.dataset.dim != null) e.classList.toggle("dim", k >= +e.dataset.dim);
+    });
+    s.el.dataset.step = k;
+    const prev = s.k;
+    s.k = k;
+    s.ctx.instant = instant || REDUCED || HEADLESS || PRINT;
+    s.ctx.dir = dir;
+    s.ctx.prev = prev;
+    if (s.def.onStep) s.def.onStep(k, s.ctx);
+    if (instant) { void s.el.offsetWidth; requestAnimationFrame(() => s.el.classList.remove("instant")); }
+  }
+
+  function enter(s, k, instant) {
+    s.tEnter = performance.now();
+    if (!instant) { apply(s, -1, { instant: true }); s.el.classList.remove("instant"); void s.el.offsetWidth; }
+    apply(s, k, { instant });
+  }
+
+  function show(i, k = 0, { instant = false, dir = 1 } = {}) {
+    i = K.clamp(i, 0, S.length - 1);
+    const to = S[i], from = S[cur];
+    k = K.clamp(k, 0, to.steps - 1);
+    if (to === from) { apply(to, k, { instant, dir }); step = k; return sync(); }
+    const swap = () => {
+      if (from) { from.el.classList.remove("cur"); from.ctx.clear(); if (from.def.onLeave) from.def.onLeave(from.ctx); }
+      cur = i; step = k;
+      to.el.classList.add("cur");
+      document.body.classList.toggle("dark", (to.def.ground || "paper") === "navy");
+      document.body.classList.toggle("norail", to.def.rail === false);
+      enter(to, k, instant);
+      sync();
+    };
+    const wipe = !instant && !REDUCED && !HEADLESS && from && dir > 0 && to.def.wipe !== false && (to.def.wipe || to.def.section !== from.def.section);
+    if (wipe) hexWipe(swap, to.def.ground === "navy"); else swap();
+  }
+
+  const next = () => { if (busy) return; start(); const s = S[cur]; if (step < s.steps - 1) show(cur, step + 1); else if (cur < S.length - 1) show(cur + 1, 0); };
+  const prev = () => { if (busy) return; const s = S[cur]; if (step > 0) show(cur, step - 1, { instant: true, dir: -1 }); else if (cur > 0) show(cur - 1, S[cur - 1].steps - 1, { instant: true, dir: -1 }); };
+  const jump = (i, k = 0) => show(i, k, { instant: true });
+  const start = () => { if (t0 == null) t0 = performance.now(); };
+
+  // the wipe between sections: hexagons close over the outgoing slide and open on the next
+  function hexWipe(swap, toDark) {
+    busy = true;
+    const cv = wipeEl, g = cv.getContext("2d");
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+    cv.style.display = "block";
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const r = Math.max(46, 74 * scale), dx = Math.sqrt(3) * r, dy = 1.5 * r;
+    const rnd = K.rng(7);
+    const cells = [];
+    const cols = Math.ceil(innerWidth / dx) + 2, rows = Math.ceil(innerHeight / dy) + 2;
+    const pal = toDark ? ["#0a2540", "#0a2540", "#103354", "#00756f"] : ["#0a2540", "#103354", "#00756f", "#17b3a1"];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const x = (i + (j % 2) * 0.5 - 0.5) * dx, y = (j - 0.5) * dy;
+      const u = (x / innerWidth) * 0.62 + (y / innerHeight) * 0.18 + rnd() * 0.2;
+      cells.push({ x, y, u, c: rnd() < 0.035 ? "#ffc627" : pal[(rnd() * pal.length) | 0] });
+    }
+    const T = 1.05, tA = performance.now();
+    let swapped = false;
+    const hex = (x, y, rad) => { g.beginPath(); for (let a = 0; a < 6; a++) { const t = ((60 * a - 90) * Math.PI) / 180; g.lineTo(x + rad * Math.cos(t), y + rad * Math.sin(t)); } g.closePath(); g.fill(); };
+    const tick = (now) => {
+      const p = (now - tA) / 1000 / T;
+      g.clearRect(0, 0, innerWidth, innerHeight);
+      if (p >= 0.5 && !swapped) { swapped = true; swap(); }
+      for (const c of cells) {
+        // each cell grows during the first half and shrinks during the second, in a wave from the left
+        const q = p < 0.5 ? K.clamp((p * 2 - c.u * 0.62) / 0.38) : 1 - K.clamp(((p - 0.5) * 2 - c.u * 0.62) / 0.38);
+        if (q <= 0) continue;
+        g.fillStyle = c.c;
+        hex(c.x, c.y, r * 1.02 * K.ease.io3(q));
+      }
+      if (p < 1) requestAnimationFrame(tick); else { cv.style.display = "none"; busy = false; }
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // ---- rail, notes, overview, help ------------------------------------------
+  function buildRail() {
+    railEl = document.getElementById("rail");
+    S.forEach((s, i) => {
+      const b = document.createElement("button");
+      if (i && s.def.section !== S[i - 1].def.section) b.className = "gap";
+      b.innerHTML = `<span class="tip">${String(i + 1).padStart(2, "0")} · ${K.esc(s.def.title || s.def.id)}</span>`;
+      b.setAttribute("aria-label", "Slide " + (i + 1) + ": " + (s.def.title || s.def.id));
+      b.addEventListener("click", (e) => { e.stopPropagation(); jump(i); });
+      railEl.appendChild(b);
+    });
+  }
+  const noteOf = (s, k) => (Array.isArray(s.def.notes) ? s.def.notes[Math.min(k, s.def.notes.length - 1)] : s.def.notes) || "";
+  let notesEl = null, overEl = null, helpEl = null;
+  function sync() {
+    const s = S[cur];
+    if (!s) return;
+    [...railEl.children].forEach((b, i) => { b.classList.toggle("past", i < cur); b.classList.toggle("now", i === cur); });
+    if (!PRINT) history.replaceState(null, "", "#" + s.def.id + (step ? "." + step : ""));
+    if (notesEl) drawNotes();
+    document.title = (s.def.title ? s.def.title + " · " : "") + D.meta.title;
+  }
+  const clock = () => { if (t0 == null) return "0:00"; const t = Math.floor((performance.now() - t0) / 1000); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+  function drawNotes() {
+    const s = S[cur], nx = step < s.steps - 1 ? "next step" : S[cur + 1] ? S[cur + 1].def.title || S[cur + 1].def.id : "end";
+    notesEl.innerHTML = `<div class="nt">${K.esc(s.def.section || "")} · ${K.esc(s.def.title || s.def.id)}</div><p class="nb">${K.esc(noteOf(s, step))}</p><div class="nm"><span><b>${clock()}</b> elapsed</span><span>slide <b>${cur + 1}</b> of ${S.length}</span><span>step <b>${step + 1}</b> of ${s.steps}</span><span class="nx">then: ${K.esc(nx)}</span></div>`;
+  }
+  function toggleNotes() {
+    if (notesEl) { notesEl.remove(); notesEl = null; return; }
+    notesEl = document.createElement("div");
+    notesEl.className = "notes";
+    uiEl.appendChild(notesEl);
+    drawNotes();
+  }
+  setInterval(() => notesEl && drawNotes(), 1000);
+  function toggleOver() {
+    if (overEl) { overEl.remove(); overEl = null; return; }
+    overEl = document.createElement("div");
+    overEl.className = "over";
+    let sec = null;
+    S.forEach((s, i) => {
+      if (s.def.section !== sec) { sec = s.def.section; const h = document.createElement("div"); h.className = "sec"; h.textContent = sec || ""; overEl.appendChild(h); }
+      const b = document.createElement("button");
+      b.setAttribute("aria-current", i === cur);
+      b.innerHTML = `<div class="th"></div><span><i>${String(i + 1).padStart(2, "0")}</i>${K.esc(s.def.title || s.def.id)}</span>`;
+      b.addEventListener("click", (e) => { e.stopPropagation(); toggleOver(); jump(i); });
+      overEl.appendChild(b);
+      // the thumbnail is a copy of the slide at its last step
+      if (i !== cur) apply(s, s.steps - 1, { instant: true });
+      const th = b.firstChild, copy = s.el.cloneNode(true);
+      copy.classList.add("cur", "instant");
+      copy.querySelectorAll("canvas").forEach((c, j) => { const src = s.el.querySelectorAll("canvas")[j]; try { c.getContext("2d").drawImage(src, 0, 0); } catch (e) {} });
+      th.appendChild(copy);
+      requestAnimationFrame(() => { copy.style.transform = "scale(" + th.clientWidth / W + ")"; copy.style.setProperty("--s", 1); copy.style.setProperty("--ox", "0px"); copy.style.setProperty("--oy", "0px"); });
+    });
+    uiEl.appendChild(overEl);
+    const c = overEl.querySelector('[aria-current="true"]');
+    if (c) c.scrollIntoView({ block: "center" });
+  }
+  const KEYS = [["Right arrow, space, click", "next step"], ["Left arrow, right click", "back"], ["O", "all slides"], ["N", "speaker notes and clock"], ["F", "full screen"], ["B", "black screen"], ["T", "restart the clock"], ["Home, End", "first slide, last slide"], ["?", "this list"]];
+  function toggleHelp() {
+    if (helpEl) { helpEl.remove(); helpEl = null; return; }
+    helpEl = document.createElement("div");
+    helpEl.className = "help";
+    helpEl.innerHTML = KEYS.map(([k, v]) => `<b>${v}</b><span>${k}</span>`).join("");
+    uiEl.appendChild(helpEl);
+  }
+
+  function controls() {
+    addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key;
+      if (k === "Escape") { if (overEl) toggleOver(); if (helpEl) toggleHelp(); return; }
+      if (overEl && k.toLowerCase() !== "o") return;
+      if (k === "ArrowRight" || k === " " || k === "PageDown" || k === "Enter") { e.preventDefault(); next(); }
+      else if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace") { e.preventDefault(); prev(); }
+      else if (k === "Home") jump(0);
+      else if (k === "End") jump(S.length - 1, 99);
+      else if (k === "o" || k === "O") toggleOver();
+      else if (k === "n" || k === "N") toggleNotes();
+      else if (k === "f" || k === "F") { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }
+      else if (k === "b" || k === "B" || k === ".") document.body.classList.toggle("blk");
+      else if (k === "t" || k === "T") { t0 = performance.now(); notesEl && drawNotes(); }
+      else if (k === "?" || k === "/") toggleHelp();
+    });
+    deckEl.addEventListener("click", (e) => { if (e.target.closest("a,button,[data-nonav]")) return; next(); });
+    addEventListener("contextmenu", (e) => { if (e.target.closest("#deck")) { e.preventDefault(); prev(); } });
+    let idle;
+    const wake = () => { document.body.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add("idle"), 2600); };
+    addEventListener("pointermove", wake);
+    wake();
+    addEventListener("resize", layout);
+    addEventListener("hashchange", () => { const [i, k] = fromHash(); if (i >= 0 && (i !== cur || k !== step)) jump(i, k); });
+  }
+  const fromHash = () => { const m = /^#([\w-]+)(?:\.(\d+))?$/.exec(location.hash); return m ? [S.findIndex((s) => s.def.id === m[1]), +(m[2] || 0)] : [-1, 0]; };
+
+  function frameLoop(now) {
+    const s = S[cur];
+    if (s && s.loops.length && !document.body.classList.contains("blk")) {
+      const t = (now - s.tEnter) / 1000;
+      for (const fn of s.loops) fn(t, s.ctx);
+    }
+    requestAnimationFrame(frameLoop);
+  }
+
+  D.start = async () => {
+    try {
+      uiEl = document.getElementById("ui");
+      wipeEl = document.getElementById("wipe");
+      if (PRINT) document.body.classList.add("print");
+      if (document.fonts && document.fonts.load) await Promise.all(['600 40px "Plex Sans"', '400 40px "Plex Sans"', '500 20px "Plex Mono"', 'italic 400 40px "Plex Serif"'].map((f) => document.fonts.load(f).catch(() => {})));
+      layout();
+      build();
+      buildRail();
+      layout();
+      if (PRINT) {
+        S.forEach((s) => { apply(s, s.steps - 1, { instant: true }); s.loops.forEach((fn) => fn(4, s.ctx)); });
+      } else {
+        controls();
+        const [i, k] = fromHash();
+        show(i >= 0 ? i : 0, k, { instant: HEADLESS });
+        requestAnimationFrame(frameLoop);
+      }
+      // for tests and screenshots
+      window.__deck = { S, next, prev, jump, info: () => ({ slide: cur, id: S[cur] && S[cur].def.id, step, steps: S[cur] && S[cur].steps, busy }), seek: (id, k) => jump(S.findIndex((s) => s.def.id === id), k) };
+      window.ready = true;
+    } catch (e) {
+      window.bootError = String((e && e.stack) || e);
+      console.error(e);
+    }
+  };
+})();
