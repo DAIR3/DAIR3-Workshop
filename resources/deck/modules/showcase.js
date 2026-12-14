@@ -79,13 +79,14 @@
   const K = DAIR3.kit;
   const meta = (o) => ({ id: o.id, title: o.title.replace(/[*^]/g, ""), section: o.section, notes: o.notes });
   // small SVG builders for the drawings. d is the delay of the entrance in seconds.
-  const hx = (x, y, r, fill, d = 0.2) => `<path class="pp" style="--d:${d}s" d="${K.hexPath(x, y, r)}" fill="${fill}"/>`;
-  const box = (x, y, w, h, fill, d = 0.2) => `<rect class="pp" style="--d:${d}s" x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+  const hx = (x, y, r, fill, d = 0.2) => `<path class="pp" style="--d:${d}s;fill:${fill}" d="${K.hexPath(x, y, r)}"/>`;
+  const box = (x, y, w, h, fill, d = 0.2) => `<rect class="pp" style="--d:${d}s;fill:${fill}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
   // cls: h (heading), s (small), m (mono label); tone: "" (light), "nv" (navy, on a bright shape), "lt" (light, on a dark shape)
   const tx = (x, y, str, cls = "h", d = 0.5, tone = "") => `<text class="fd ${cls}${tone ? " " + tone : ""}" style="--d:${d}s" x="${x}" y="${y}" text-anchor="middle">${K.esc(str)}</text>`;
   // a line that draws itself; len is its length when it is longer than 600, w its width, dur the seconds it takes
   const ln = (dpath, d = 0.4, { col, len, w, dur } = {}) => `<path class="ln" style="--d:${d}s${col ? ";stroke:" + col : ""}${len ? `;stroke-dasharray:${len};stroke-dashoffset:${len}` : ""}${w ? ";stroke-width:" + w : ""}${dur ? ";transition-duration:" + dur + "s" : ""}" d="${dpath}"/>`;
-  const NV = "#0a2540", MZ = "#ffc627", T2 = "#17b3a1", SK = "#5bb5ea", N3 = "#17446c", RO = "#f08bb0";
+  // colors are tokens of the theme (written in a style, where var() is read), so the palettes for color vision reach the drawings
+  const NV = "var(--navy)", MZ = "var(--maize)", T2 = "var(--teal-2)", SK = "var(--sky)", N3 = "var(--navy-3)", RO = "var(--rose)", B2 = "var(--band-2)";
 
   // drawings for the tour of ALICE; each is an SVG in a 938 x 668 panel
   K.art = {
@@ -100,7 +101,7 @@
         ${items.map((yi) => { const d = 1.3 + item * 0.12; item++; return `${ln(`M354 ${y} C 405 ${y} 405 ${yi} 456 ${yi}`, d)}
           ${box(456, yi - 28, 176, 56, N3, d + 0.25)}${tx(544, yi + 7, "Item " + item, "s", d + 0.4, "lt")}
           ${ln(`M632 ${yi} H 668`, d + 0.5)}
-          ${[0, 1, 2, 3].map((k) => box(668 + k * 46, yi - 20, 42, 40, [N3, "#1f6f8f", T2, MZ][k], d + 0.65 + k * 0.07)).join("")}`; }).join("")}`).join("")}
+          ${[0, 1, 2, 3].map((k) => box(668 + k * 46, yi - 20, 42, 40, [N3, B2, T2, MZ][k], d + 0.65 + k * 0.07)).join("")}`; }).join("")}`).join("")}
       ${tx(92, 596, "LESSON", "m", 2.4)}${tx(300, 596, "OUTCOMES", "m", 2.4)}${tx(544, 596, "ITEMS", "m", 2.4)}${tx(758, 596, "RUBRIC BANDS", "m", 2.4)}
     </svg>`; },
     // a draft, the critics that examine it, the harmonizer that reconciles them
@@ -126,7 +127,7 @@
       const curve = Array.from({ length: 41 }, (_, i) => { const u = i / 40, x = 90 + u * 760, y = 430 - 250 * Math.exp(-Math.pow((u - 0.52) / 0.19, 2)); return (i ? "L" : "M") + x.toFixed(0) + " " + y.toFixed(0); }).join("");
       return `<svg viewBox="0 0 938 668">
       ${box(90, 60, 190, 50, MZ, 0.2)}${tx(185, 93, "THIS LESSON", "m", 0.3, "nv")}${box(290, 60, 220, 50, N3, 0.3)}${tx(400, 93, "WHOLE COURSE", "m", 0.4)}
-      <path class="fd" style="--d:.5s" d="${curve}L850 430L90 430Z" fill="rgba(23,179,161,.22)"/>${ln(curve, 0.5, { col: T2, len: 1400 })}
+      <path class="fd" style="--d:.5s;fill:rgba(var(--teal-2-rgb),.22)" d="${curve}L850 430L90 430Z"/>${ln(curve, 0.5, { col: T2, len: 1400 })}
       ${ln("M90 430 H 850", 0.4, { len: 800 })}${tx(470, 476, "THE COHORT", "m", 1.2)}
       ${ln("M640 440 V 190", 1.4, { col: MZ })}${hx(640, 168, 26, MZ, 1.8)}${tx(640, 128, "One trainee", "s", 2, "lt")}
     </svg>`; },

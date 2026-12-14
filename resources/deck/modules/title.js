@@ -1,6 +1,7 @@
 // Module "title": the opening slide. The long name spells the mark: its initials light up, and the three R's become the cube.
 //
 //   DAIR3.use("title", { id, kicker, by, award, photo, notes,
+//     qr: "https://..." | { url, label },   // optional: a QR code at the bottom left, under the award line
 //     name: [["D","ata and "],["A","I "],["I","ntensive "],["R","esearch"], ...]  // optional; the DAIR3 name by default
 //   })
 //
@@ -36,6 +37,8 @@
   .ttl-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(10, 37, 64, 0.75) 0%, rgba(10, 37, 64, 0.12) 38%, rgba(10, 37, 64, 0) 60%), linear-gradient(0deg, rgba(10, 37, 64, 0.5), rgba(10, 37, 64, 0) 30%); }
   .ttl-edge { position: absolute; top: 0; bottom: 0; left: calc(var(--ox, 0px) + 1050px * var(--s, 1)); width: calc(100% - var(--ox, 0px) - 1050px * var(--s, 1)); pointer-events: none; opacity: 0; transition: opacity 1s ease 1.4s; }
   .ttl-edge.on { opacity: 1; }
+  .ttl-qr { position: absolute; left: 112px; bottom: 84px; }
+  .ttl-qr .qrc { position: static; --d: 3.6s !important; }
   .ttl-edge i { position: absolute; left: 0; top: 0; width: 22%; height: 100%; background: linear-gradient(to bottom right, transparent calc(50% - 2.5px), var(--maize) calc(50% - 2.5px), var(--maize) calc(50% + 2.5px), transparent calc(50% + 2.5px)); transform: scaleX(-1); }
 
   .sect { position: absolute; left: 112px; top: 330px; width: 1500px; }
@@ -57,7 +60,8 @@
         <hr class="rule">
         <p class="ttl-by">${K.md(o.by || "")}</p>
         <p class="ttl-award">${K.esc(o.award || "")}</p>
-      </div></div>`,
+      </div></div>
+      ${o.qr ? `<div class="ttl-qr">${K.qrTile(o.qr, 168)}</div>` : ""}`,
     setup(ctx) {
       K.hexfield(ctx, { calm: "none", density: 0.8 });
       // the photograph bleeds to the edge of the window, so it lives in the layer behind the frame

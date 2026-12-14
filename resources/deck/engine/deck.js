@@ -24,7 +24,11 @@
 //   foot: false            no footer;  wipe: false  no hex wipe into this slide
 //
 // Address: #id or #id.step. Query: ?print (all slides, one to a page), ?headless (no motion, for screenshots),
-// ?calm (no motion, for a viewer who asks for none).
+// ?calm (no motion, for a viewer who asks for none), ?cv=protan | deutan | tritan (a palette for that color vision).
+//
+// Settings: DAIR3.settings holds the two choices a viewer can make while the deck runs, the palette for color vision
+// and motion or stillness. The eye at the top right and the key C change the palette; the module "settings" shows both.
+// The choices are written into the address and nowhere else: a reload keeps them, a fresh copy of the file has none.
 //
 // Motion is the same on every device. The engine does not follow the "reduce motion" setting of the device:
 // on a phone with that setting on, most of a deck stopped moving and nothing on the screen said why. A viewer
@@ -38,8 +42,16 @@
   const qs = new URLSearchParams(location.search);
   const PRINT = qs.has("print");
   const HEADLESS = qs.has("headless");
-  const CALM = qs.has("calm");
+  let CALM = qs.has("calm");
   const W = 1920, H = 1080;
+  // color vision: the standard palette and one for each kind of dichromacy (the values are in theme.css)
+  const VISIONS = [
+    { id: "standard", name: "Standard", gloss: "the DAIR³ palette" },
+    { id: "protan", name: "Protanopia", gloss: "red-blind" },
+    { id: "deutan", name: "Deuteranopia", gloss: "green-blind" },
+    { id: "tritan", name: "Tritanopia", gloss: "blue-blind" },
+  ];
+  let vision = VISIONS.some((v) => v.id === qs.get("cv")) ? qs.get("cv") : "standard";
 
   D.css = (text) => {
     const st = document.createElement("style");
@@ -78,7 +90,17 @@
   // corners of a hexagon with a point at the top
   K.hexPts = (cx, cy, r, rot = -90) => Array.from({ length: 6 }, (_, i) => { const a = ((rot + 60 * i) * Math.PI) / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
   K.hexPath = (cx, cy, r, rot) => "M" + K.hexPts(cx, cy, r, rot).map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
+  // a token of the theme as the page computes it now, for canvases: K.color("teal-2") is a CSS color,
+  // K.rgb("teal-2") its [r, g, b]. Both follow the palette in use; ask at drawing time, do not keep the answer.
+  const tone = {}, tone3 = {};
+  K.color = (name) => tone[name] || (tone[name] = getComputedStyle(document.documentElement).getPropertyValue("--" + name).trim());
+  K.rgb = (name) => {
+    if (tone3[name]) return tone3[name];
+    const c = K.color(name), m = /^#([0-9a-f]{6})$/i.exec(c), n = m ? null : (c.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
+    return (tone3[name] = m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : n.slice(0, 3));
+  };
   K.icon = {
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 12S5.5 5.4 12 5.4 22.2 12 22.2 12 18.5 18.6 12 18.6 1.8 12 1.8 12z"/><circle cx="12" cy="12" r="3.1"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.8l4.8 4.7L19.5 6.8"/></svg>',
     cross: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     arrow: '<svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h42M35 4l9 8-9 8"/></svg>',
@@ -364,11 +386,12 @@
     const rnd = K.rng(7);
     const cells = [];
     const cols = Math.ceil(innerWidth / dx) + 2, rows = Math.ceil(innerHeight / dy) + 2;
-    const pal = toDark ? ["#0a2540", "#0a2540", "#103354", "#00756f"] : ["#0a2540", "#103354", "#00756f", "#17b3a1"];
+    const [nv, n2, tl, t2] = ["navy", "navy-2", "teal", "teal-2"].map(K.color);
+    const pal = toDark ? [nv, nv, n2, tl] : [nv, n2, tl, t2];
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
       const x = (i + (j % 2) * 0.5 - 0.5) * dx, y = (j - 0.5) * dy;
       const u = (x / innerWidth) * 0.62 + (y / innerHeight) * 0.18 + rnd() * 0.2;
-      cells.push({ x, y, u, c: rnd() < 0.035 ? "#ffc627" : pal[(rnd() * pal.length) | 0] });
+      cells.push({ x, y, u, c: rnd() < 0.035 ? K.color("maize") : pal[(rnd() * pal.length) | 0] });
     }
     const T = 1.05, tA = performance.now();
     let swapped = false;
@@ -454,7 +477,7 @@
     const c = overEl.querySelector('[aria-current="true"]');
     if (c) c.scrollIntoView({ block: "center" });
   }
-  const KEYS = [["Right arrow, space, click or tap, swipe left", "next step"], ["Left arrow, right click, swipe right", "back"], ["O", "all slides"], ["N", "speaker notes and clock"], ["F", "full screen"], ["B", "black screen"], ["T", "restart the clock"], ["Home, End", "first slide, last slide"], ["?", "this list"]];
+  const KEYS = [["Right arrow, space, click or tap, swipe left", "next step"], ["Left arrow, right click, swipe right", "back"], ["O", "all slides"], ["N", "speaker notes and clock"], ["F", "full screen"], ["B", "black screen"], ["T", "restart the clock"], ["C, or the eye at the top right", "palette for color vision"], ["Home, End", "first slide, last slide"], ["?", "this list"]];
   function toggleHelp() {
     if (helpEl) { helpEl.remove(); helpEl = null; return; }
     helpEl = document.createElement("div");
@@ -463,11 +486,90 @@
     uiEl.appendChild(helpEl);
   }
 
+  // ---- settings: the palette for color vision, and motion ---------------------
+  const heard = [];
+  const address = () => {
+    if (PRINT) return;
+    const q = new URLSearchParams(location.search);
+    if (vision === "standard") q.delete("cv"); else q.set("cv", vision);
+    if (CALM) q.set("calm", ""); else q.delete("calm");
+    const s = q.toString().replace(/=(?=&|$)/g, "");
+    try { history.replaceState(null, "", location.pathname + (s ? "?" + s : "") + location.hash); } catch (e) {}
+  };
+  const changed = () => { address(); drawEye(); heard.forEach((fn) => fn()); };
+  function setVision(v, quiet) {
+    if (!VISIONS.some((x) => x.id === v)) return;
+    vision = v;
+    document.documentElement.dataset.cv = v;
+    for (const k in tone) delete tone[k];
+    for (const k in tone3) delete tone3[k];
+    // every canvas is drawn again in the new palette, now if its slide is on screen and otherwise when it comes
+    [...loose, ...S.flatMap((s) => s.canvases)].forEach((c) => { c.dirty = true; });
+    const s = S[cur];
+    if (s) s.loops.forEach((fn) => fn((performance.now() - s.tEnter) / 1000, s.ctx, 0));
+    if (!quiet) changed();
+  }
+  function setCalm(on) {
+    CALM = !!on;
+    document.body.classList.toggle("calm", CALM);
+    if (S[cur]) apply(S[cur], step, { instant: true });
+    changed();
+  }
+  D.settings = K.settings = {
+    visions: VISIONS,
+    get vision() { return vision; },
+    get calm() { return CALM; },
+    setVision, setCalm,
+    onChange: (fn) => heard.push(fn),
+    // the six accents of a palette as marks, for a menu or a slide: the element that carries data-cv shows that palette
+    swatches: () => ["teal", "teal-2", "maize", "coral", "sky", "rose"].map((c) => `<i style="background:var(--${c})"></i>`).join(""),
+  };
+  let eyeEl = null, cvEl = null, toastEl = null, toastT = 0;
+  function toast(text) {
+    if (!uiEl) return;
+    if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "toast"; uiEl.appendChild(toastEl); }
+    toastEl.textContent = text;
+    toastEl.style.opacity = 1;
+    clearTimeout(toastT);
+    toastT = setTimeout(() => { toastEl.style.opacity = 0; }, 1600);
+  }
+  // the eye at the top right of the frame: opens the list of palettes
+  function buildEye() {
+    eyeEl = document.createElement("button");
+    eyeEl.id = "eye";
+    eyeEl.innerHTML = K.icon.eye;
+    eyeEl.setAttribute("aria-label", "Palette for color vision");
+    eyeEl.setAttribute("aria-haspopup", "menu");
+    eyeEl.addEventListener("click", (e) => { e.stopPropagation(); toggleCv(); });
+    uiEl.appendChild(eyeEl);
+    drawEye();
+  }
+  function drawEye() {
+    if (!eyeEl) return;
+    eyeEl.classList.toggle("set", vision !== "standard");
+    eyeEl.setAttribute("aria-expanded", !!cvEl);
+    if (cvEl) cvEl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", b.dataset.v === vision));
+  }
+  function toggleCv(open = !cvEl) {
+    if (!open) { if (cvEl) { cvEl.remove(); cvEl = null; } return drawEye(); }
+    if (cvEl) return;
+    cvEl = document.createElement("div");
+    cvEl.className = "cvm";
+    cvEl.setAttribute("role", "menu");
+    cvEl.setAttribute("aria-label", "Palette for color vision");
+    cvEl.innerHTML = `<p>Color vision</p>` + VISIONS.map((v) => `<button role="menuitemradio" data-v="${v.id}" data-cv="${v.id}"><b>${v.name}</b><small>${v.gloss}</small><span>${D.settings.swatches()}</span></button>`).join("");
+    cvEl.addEventListener("click", (e) => { e.stopPropagation(); const b = e.target.closest("button"); if (b) setVision(b.dataset.v); });
+    uiEl.appendChild(cvEl);
+    drawEye();
+  }
+
   function controls() {
     addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key;
-      if (k === "Escape") { if (overEl) toggleOver(); if (helpEl) toggleHelp(); return; }
+      // a focused button or link takes its own Enter and space
+      if ((k === "Enter" || k === " ") && e.target.closest && e.target.closest("button, a")) return;
+      if (k === "Escape") { if (cvEl) toggleCv(false); if (overEl) toggleOver(); if (helpEl) toggleHelp(); return; }
       if (overEl && k.toLowerCase() !== "o") return;
       if (k === "ArrowRight" || k === " " || k === "PageDown" || k === "Enter") { e.preventDefault(); next(); }
       else if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace") { e.preventDefault(); prev(); }
@@ -478,6 +580,7 @@
       else if (k === "f" || k === "F") { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); }
       else if (k === "b" || k === "B" || k === ".") document.body.classList.toggle("blk");
       else if (k === "t" || k === "T") { t0 = performance.now(); notesEl && drawNotes(); }
+      else if (k === "c" || k === "C") { const i = VISIONS.findIndex((v) => v.id === vision), v = VISIONS[(i + 1) % VISIONS.length]; setVision(v.id); toast("Palette: " + v.name + (v.id === "standard" ? "" : " (" + v.gloss + ")")); }
       else if (k === "?" || k === "/") toggleHelp();
     });
     // touch: a tap is a click and steps forward; a swipe to the left steps forward, a swipe to the right steps back
@@ -491,7 +594,11 @@
       swiped = performance.now();
       if (dx < 0) next(); else prev();
     }, { passive: true });
-    deckEl.addEventListener("click", (e) => { if (e.target.closest("a,button,[data-nonav]") || performance.now() - swiped < 500) return; next(); });
+    deckEl.addEventListener("click", (e) => {
+      if (e.target.closest("a,button,[data-nonav]") || performance.now() - swiped < 500) return;
+      if (cvEl) return toggleCv(false); // a click outside the list of palettes closes it and goes nowhere
+      next();
+    });
     addEventListener("contextmenu", (e) => { if (e.target.closest("#deck")) { e.preventDefault(); prev(); } });
     let idle;
     const wake = () => { document.body.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add("idle"), 2600); };
@@ -521,6 +628,7 @@
       wipeEl = document.getElementById("wipe");
       if (PRINT) document.body.classList.add("print");
       if (CALM) document.body.classList.add("calm");
+      setVision(vision, true);
       if (document.fonts && document.fonts.load) await Promise.all(['600 40px "Plex Sans"', '400 40px "Plex Sans"', '500 20px "Plex Mono"', 'italic 400 40px "Plex Serif"'].map((f) => document.fonts.load(f).catch(() => {})));
       layout();
       build();
@@ -530,6 +638,7 @@
         S.forEach((s) => { apply(s, s.steps - 1, { instant: true }); s.loops.forEach((fn) => fn(4, s.ctx, 0)); });
       } else {
         controls();
+        buildEye();
         const [i, k] = fromHash();
         show(i >= 0 ? i : 0, k, { instant: HEADLESS });
         requestAnimationFrame(frameLoop);

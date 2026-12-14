@@ -8,11 +8,15 @@
 "use strict";
 (() => {
   const K = DAIR3.kit;
-  K.hexfield = (ctx, { calm = "left", seed = 3, density = 1, ink = "169,189,204", glow = "23,179,161", spark = "255,198,39" } = {}) => {
+  K.hexfield = (ctx, { calm = "left", seed = 3, density = 1, ink: ink0, glow: glow0, spark: spark0 } = {}) => {
+    // "r,g,b" of the lattice, of a lit cell and of a rare bright one: by default mist, teal-2 and maize of the palette in use
+    let ink, glow, spark;
+    const tones = () => { ink = ink0 || K.rgb("mist").join(","); glow = glow0 || K.rgb("teal-2").join(","); spark = spark0 || K.rgb("maize").join(","); };
     const c = K.bgCanvas(ctx.bg);
     let cells = [], links = [], lattice = null, R = 50;
     const prep = () => {
       const rnd = K.rng(seed);
+      tones();
       R = Math.max(26, 52 * c.s);
       const dx = Math.sqrt(3) * R, dy = 1.5 * R;
       const cols = Math.ceil(c.w / dx) + 2, rows = Math.ceil(c.h / dy) + 2;
@@ -50,6 +54,7 @@
     const draw = (t) => {
       if (!c.cv.width) return;
       if (c.dirty || !lattice) prep();
+      tones();
       const g = c.g;
       g.clearRect(0, 0, c.w, c.h);
       g.drawImage(lattice, 0, 0, c.w, c.h);

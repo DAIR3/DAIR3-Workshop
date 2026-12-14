@@ -1,13 +1,16 @@
 /* DAIR3 deck theme: tokens, type and the small set of primitives every module uses.
    Design space: a 1920 x 1080 frame. All sizes are in frame pixels; the engine scales the frame to the window.
-   The build embeds each font file named in a url of the fonts folder. */
+   The build embeds each font file named in a url of the fonts folder.
+
+   Colors: a module names a token and never writes the value of an accent, so that the palettes for color vision
+   below reach every slide. A canvas reads the same tokens with K.color(name) and K.rgb(name). */
 
 @font-face { font-family: "Plex Sans"; src: url(fonts/plex-sans.woff2) format("woff2"); font-weight: 100 700; font-stretch: 85% 100%; font-display: block; }
 @font-face { font-family: "Plex Mono"; src: url(fonts/plex-mono-400.woff2) format("woff2"); font-weight: 400; font-display: block; }
 @font-face { font-family: "Plex Mono"; src: url(fonts/plex-mono-500.woff2) format("woff2"); font-weight: 500; font-display: block; }
 @font-face { font-family: "Plex Serif"; src: url(fonts/plex-serif-italic.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: block; }
 
-:root {
+:root, [data-cv="standard"] {
   /* grounds */
   --navy: #0a2540;
   --navy-2: #103354;
@@ -27,6 +30,43 @@
   --coral: #e2553d;
   --sky: #5bb5ea;
   --rose: #f08bb0;
+  /* derived from the accents: the accent behind a number (r, g, b), the light coral for text on navy, the grey of
+     "neither", the tints behind marked words, the second step of a ramp from navy-3 to teal-2 */
+  --teal-2-rgb: 23, 179, 161;
+  --coral-2: #ff9080;
+  --meh: #6f7f8c;
+  --maize-t: #ffd65e;
+  --teal-t: #b9e6de;
+  --sky-t: #c8e3f6;
+  --rose-t: #f8cfdd;
+  --band-2: #1f6f8f;
+}
+
+/* ---- palettes for color vision -------------------------------------------------------------------------------
+   The standard palette is not safe for every viewer: seen without red or green cones, teal-2, rose and the greys
+   come within a few units of one another, and teal and coral (the colors of "sound" and "fault") nearly meet for
+   protanopia; seen without blue cones, teal-2 meets sky and maize meets rose.
+   Each palette below keeps navy, maize and the neutrals, and moves the other accents until every pair of the
+   categories (coral, grey, maize, teal-2, sky, rose) is at least 13 units apart, both as seen with that vision and
+   as seen with standard vision. (Units: 100 x the distance in OKLab; simulation after Machado, Oliveira and
+   Fernandes, 2009. Standard palette, same pairs: 4 to 8.) Contrast against paper and navy is kept at the level of
+   the standard palette. The figures, and what stays weak, are in the README of the kit.
+   Set by the engine on <html> (the eye at the top right, the key C, ?cv=protan|deutan|tritan); any element may
+   also carry data-cv to show a palette locally. */
+[data-cv="protan"] { /* protanopia: no long-wavelength ("red") cones */
+  --teal: #016fab; --teal-2: #38b18c; --teal-2-rgb: 56, 177, 140; --coral: #e34e12; --coral-2: #ef9876; --sky: #66cbfc; --rose: #fc76e4; --meh: #6d7c8a;
+  --maize-t: #ffe293; --teal-t: #9cd8c6; --sky-t: #b2e5fe; --rose-t: #febaf2; --band-2: #257279;
+}
+[data-cv="deutan"] { /* deuteranopia: no medium-wavelength ("green") cones */
+  --teal: #006db2; --teal-2: #6ee6f3; --teal-2-rgb: 110, 230, 243; --coral: #ca4506; --coral-2: #e0936f; --sky: #26b0ec; --rose: #fd7678; --meh: #617180;
+  --maize-t: #ffe293; --teal-t: #b6f2f9; --sky-t: #92d8f6; --rose-t: #febabc; --band-2: #3c88a5;
+}
+[data-cv="tritan"] { /* tritanopia: no short-wavelength ("blue") cones */
+  --teal: #00756f; --teal-2: #2ad9cf; --teal-2-rgb: 42, 217, 207; --coral: #d9442b; --coral-2: #e99384; --sky: #7a97dc; --rose: #ec62dc; --meh: #647482;
+  --maize-t: #ffe293; --teal-t: #94ece7; --sky-t: #bccbee; --rose-t: #f6b0ee; --band-2: #1f8396;
+}
+
+:root {
 
   --sans: "Plex Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --mono: "Plex Mono", ui-monospace, Consolas, Menlo, monospace;

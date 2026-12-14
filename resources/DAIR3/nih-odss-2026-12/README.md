@@ -5,14 +5,15 @@ A candidate deck. Open `index.html` in a current browser (Chrome, Edge, Safari, 
 - Base: `../DAIR3-NIH-ODSS presentation Dec. 2026.pptx-Ver2.pdf` (24 pages). The first version, `../DAIR3-NIH-ODSS presentation Dec. 2026.pptx.pdf` (21 pages), is kept beside it.
 - Text and running order: `deck.js`. After an edit, rebuild with `node resources/deck/build.mjs resources/DAIR3/nih-odss-2026-12`.
 - The slide modules are the common kit in `resources/deck` (see its README).
-- 31 slides, 85 steps. The speaker notes mark each statement `BASE` (from the base deck), `NEW` (drafted for this candidate) or `CHECK` (to confirm before the talk).
+- 32 slides, 86 steps. The talk is slides 1 to 31; slide 32 holds the settings of the deck and is not presented. The speaker notes mark each statement `BASE` (from the base deck), `NEW` (drafted for this candidate) or `CHECK` (to confirm before the talk).
 - The deck plays the same motion on every device. It does not follow the "Reduce Motion" setting of a phone or a laptop. For a still deck, open `index.html?calm`.
+- The eye at the top right of every slide opens a list of palettes for color vision: standard, protanopia, deuteranopia, tritanopia. The key C steps through them. The eye turns maize while a palette other than the standard one is in use, so a palette left on by accident is seen at once.
 
 ## Running order
 
 | # | Slide | Source |
 | --- | --- | --- |
-| 1 | Title | base |
+| 1 | Title, with a QR code to dair-3.org | base; QR code new |
 | 2 | Today: one sentence and three parts | new |
 | 3 | The team | base |
 | 4 | What gaps we aim to fill | base text (version 2), new drawing |
@@ -42,7 +43,8 @@ A candidate deck. Open `index.html` in a current browser (Chrome, Edge, Safari, 
 | 28 | What the 2025 cohort reported at follow-up | base (version 2) |
 | 29 | What trainees valued | base |
 | 30 | Three years of DAIR³, in six numbers | new, numbers from earlier slides |
-| 31 | Taking DAIR³ online | base (version 2) |
+| 31 | Taking DAIR³ online, with the same QR code | base (version 2); QR code new |
+| 32 | Settings: color vision and motion | new; after the talk |
 
 Version 2 of the base deck replaced two slides of version 1 ("Improving a neuron-counting workflow" and "How trainees changed research and teaching") with slides 26 and 27. The call for the first of them is kept as a comment in `deck.js`, before slide 27, and brings it back if wanted.
 
@@ -57,6 +59,11 @@ From version 2 of the base deck:
 5. **Dots on slide 24.** Version 2 names no cohort and no number of trainees, so one dot is one percent. The three roles add to 98% in the base deck. The research areas are in order of size with "Other" last; the base deck lists omics before population research.
 6. **Squares on slide 26.** The drawing shows the 456 abstracts as part of the 2,042 records, and the 96 studies as part of the 456. The speaker's line "Units 3 and 6 at work" is in the notes only.
 7. **Photographs on slide 27.** Version 2 shows this slide without portraits. The three portraits are those of version 1.
+
+Added on December 14, 2026:
+
+- **QR code (slides 1 and 31).** It encodes `https://dair-3.org`, the address in the contact line of slide 31. Scan it once with a phone before the talk; it was not tested against the live site.
+- **Palettes for color vision.** The three palettes were checked by simulation only (see the kit's README). No viewer with a color vision deficiency has looked at them.
 
 Standing from the first candidate:
 
@@ -73,7 +80,7 @@ Standing from the first candidate:
 
 ## Tested
 
-Every one of the 85 states was rendered in Chrome and in WebKit 18.4 (the engine of Safari), including an iPhone-sized screen with "Reduce Motion" on, and the two sets of images were compared. Tap, swipe, the overview and `?print` were run in the phone layout. Not tested: a physical iPhone, and Safari older than 18.4. Before the talk, walk the deck once on the phone and the projector that will be used.
+Every one of the 85 states was rendered in Chrome and in WebKit 18.4 (the engine of Safari), including an iPhone-sized screen with "Reduce Motion" on, and the two sets of images were compared. Tap, swipe, the overview and `?print` were run in the phone layout. The eye, the list of palettes, the key C and the settings slide were driven by mouse and keyboard in Chrome, in WebKit and in the phone layout. Not tested: a physical iPhone, and Safari older than 18.4. Before the talk, walk the deck once on the phone and the projector that will be used.
 
 ## Before this folder is committed
 

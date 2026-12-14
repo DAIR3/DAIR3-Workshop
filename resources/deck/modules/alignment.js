@@ -36,7 +36,7 @@
   .al-def .loc { grid-column: 2; font: 500 18px/1.2 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--light); margin-top: 6px; }
   .al-def .loc u { text-decoration: none; color: var(--mist); }
   .al-fail { position: absolute; left: 1140px; top: calc(var(--hy) + 40px); width: 668px; }
-  .al-fail h3 { font: 600 38px/1.12 var(--sans); margin: 0 0 26px; color: #ff8a73; }
+  .al-fail h3 { font: 600 38px/1.12 var(--sans); margin: 0 0 26px; color: var(--coral-2); }
   .al-fail .row { display: grid; grid-template-columns: 44px 1fr; gap: 18px; margin-bottom: 22px; }
   .al-fail .row svg { width: 40px; height: 40px; color: var(--coral); }
   .al-fail .row b { display: block; font: 600 31px/1.15 var(--sans); }
@@ -56,11 +56,11 @@
   .slo-strong { position: absolute; left: 52px; right: 60px; top: 78px; bottom: 22px; display: flex; align-items: center; font: 500 46px/1.44 var(--sans); letter-spacing: -0.008em; }
   .slo-strong > div { text-wrap: pretty; }
   .slo-strong mark { color: inherit; padding: 3px 10px 5px; margin: 0 -2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; background: none; transition: background 0.5s ease var(--d, 0.3s); }
-  .on > div > mark.v { background: #ffd65e; --d: 0.4s; } .on > div > mark.c { background: #b9e6de; --d: 0.75s; } .on > div > mark.k { background: #c8e3f6; --d: 1.1s; } .on > div > mark.s { background: #f8cfdd; --d: 1.45s; }
+  .on > div > mark.v { background: var(--maize-t); --d: 0.4s; } .on > div > mark.c { background: var(--teal-t); --d: 0.75s; } .on > div > mark.k { background: var(--sky-t); --d: 1.1s; } .on > div > mark.s { background: var(--rose-t); --d: 1.45s; }
   .slo-stamp { position: absolute; right: 64px; font: 600 34px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--coral); border: 5px solid var(--coral); padding: 14px 20px 12px; opacity: 0; transform: scale(2.4) rotate(-14deg); transition: opacity 0.2s ease, transform 0s linear 0.2s; background: rgba(250, 248, 243, 0.9); }
   /* the delay belongs to the arrival only: a stamp that leaves must be gone before the rewritten outcome is read */
   .slo-stamp.on { opacity: 0.94; transform: rotate(var(--r)); transition: opacity 0.18s ease var(--d), transform 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) var(--d); }
-  .slo-scan { position: absolute; top: 0; bottom: 0; left: -8%; width: 8%; background: linear-gradient(90deg, rgba(23, 179, 161, 0), rgba(23, 179, 161, 0.4) 70%, rgba(23, 179, 161, 0.95)); opacity: 0; pointer-events: none; }
+  .slo-scan { position: absolute; top: 0; bottom: 0; left: -8%; width: 8%; background: linear-gradient(90deg, rgba(var(--teal-2-rgb), 0), rgba(var(--teal-2-rgb), 0.4) 70%, rgba(var(--teal-2-rgb), 0.95)); opacity: 0; pointer-events: none; }
   .slo-scan.go { animation: slo-scan 1.1s var(--e-io) forwards; }
   @keyframes slo-scan { 0% { left: -8%; opacity: 1; } 90% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
   .slo-parts { margin-top: 44px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px; }
@@ -71,8 +71,8 @@
   .slo-part h3 { font: 600 36px/1.1 var(--sans); margin: 4px 0 6px; }
   .slo-part p { font: 400 25px/1.25 var(--sans); color: var(--mist); margin: 0; }
   .slo-part .v { font: 500 21px/1.25 var(--mono); letter-spacing: 0.02em; margin-top: 12px; min-height: 48px; color: var(--mist); transition: color 0.4s ease; }
-  .slo-part.bad .slo-lamp { background: var(--coral); transform: scale(1.08); } .slo-part.bad .slo-lamp .x { opacity: 1; color: #fff; } .slo-part.bad .v { color: #ff9c8a; }
-  .slo-part.meh .slo-lamp { background: #6f7f8c; } .slo-part.meh .slo-lamp .q { opacity: 1; color: var(--navy); } .slo-part.meh .v { color: var(--mist); }
+  .slo-part.bad .slo-lamp { background: var(--coral); transform: scale(1.08); } .slo-part.bad .slo-lamp .x { opacity: 1; color: #fff; } .slo-part.bad .v { color: var(--coral-2); }
+  .slo-part.meh .slo-lamp { background: var(--meh); } .slo-part.meh .slo-lamp .q { opacity: 1; color: var(--navy); } .slo-part.meh .v { color: var(--mist); }
   .slo-part.ok .slo-lamp { background: var(--pc); transform: scale(1.08); } .slo-part.ok .slo-lamp .y { opacity: 1; } .slo-part.ok .v { color: var(--pc); }
   .slo-part .slo-lamp .x, .slo-part .slo-lamp .y { position: absolute; }
   .slo-count { position: absolute; right: 112px; top: 92px; font: 500 20px/1 var(--mono); letter-spacing: 0.14em; color: var(--mist); }
@@ -202,22 +202,24 @@
           // an exponential approach with a time constant of 0.36 s: the same on a 30, 60 or 120 Hz screen
           mix = ctx.instant ? target : mix + (target - mix) * (1 - Math.exp(-dt / 0.36));
           const g = c.g, e = K.ease.io3(K.clamp(mix));
+          // the colors of the palette in use: a path is coral while it wanders and teal-2 once it is admissible
+          const teal2 = K.color("teal-2"), t2 = K.rgb("teal-2"), co = K.rgb("coral"), maize = K.color("maize"), light = K.rgb("light");
           g.clearRect(0, 0, 1920, 1080);
           // the admissible set
           if (e > 0.01) {
             g.save();
             g.globalAlpha = e;
             const hp = new Path2D(K.hexPath(CX, CY, R));
-            g.fillStyle = "rgba(23,179,161,0.10)"; g.fill(hp);
-            g.strokeStyle = "#17b3a1"; g.lineWidth = 5; g.stroke(hp);
-            g.font = '500 20px "Plex Mono"'; g.fillStyle = "#17b3a1"; g.textAlign = "center";
+            g.fillStyle = `rgba(${t2},0.10)`; g.fill(hp);
+            g.strokeStyle = teal2; g.lineWidth = 5; g.stroke(hp);
+            g.font = '500 20px "Plex Mono"'; g.fillStyle = teal2; g.textAlign = "center";
             g.fillText(L.set.toUpperCase().split("").join(" "), CX, CY - R + 122);
             g.restore();
           }
           g.lineCap = "round"; g.lineJoin = "round";
           paths.forEach((p, pi) => {
             const pts = p.wild.map((w, m) => [K.lerp(w[0], p.kept[m][0], e), K.lerp(w[1], p.kept[m][1], e)]);
-            const col = (a) => `rgba(${Math.round(K.lerp(226, 23, e))},${Math.round(K.lerp(85, 179, e))},${Math.round(K.lerp(61, 161, e))},${a})`;
+            const col = (a) => `rgba(${Math.round(K.lerp(co[0], t2[0], e))},${Math.round(K.lerp(co[1], t2[1], e))},${Math.round(K.lerp(co[2], t2[2], e))},${a})`;
             const grow = ctx.instant ? 1 : K.clamp((t - 0.9 - pi * 0.07) / 1.4);
             if (grow <= 0) return;
             const smooth = (upTo) => {
@@ -236,12 +238,12 @@
             const u = ((t * p.sp + p.ph) % 1) * grow, f = u * M, m = Math.min(M - 1, Math.floor(f));
             const x = K.lerp(pts[m][0], pts[m + 1][0], f - m), y = K.lerp(pts[m][1], pts[m + 1][1], f - m);
             g.fillStyle = col(1); g.beginPath(); g.arc(x, y, 9, 0, 6.3); g.fill();
-            g.fillStyle = "rgba(245,242,234,0.95)"; g.beginPath(); g.arc(x, y, 3.4, 0, 6.3); g.fill();
+            g.fillStyle = `rgba(${light},0.95)`; g.beginPath(); g.arc(x, y, 3.4, 0, 6.3); g.fill();
           });
           // start and end
-          const node = (x, y, label, a, colr) => { g.save(); g.globalAlpha = a; g.fillStyle = colr; g.fill(new Path2D(K.hexPath(x, y, 30))); g.font = '500 19px "Plex Mono"'; g.fillStyle = "#f5f2ea"; g.textAlign = "center"; g.fillText(label.toUpperCase(), x, y + 62); g.restore(); };
-          node(start[0], start[1], L.start, ctx.instant ? 1 : K.clamp((t - 0.5) / 0.6), "#ffc627");
-          node(goal[0], goal[1], L.end, e, "#ffc627");
+          const node = (x, y, label, a, colr) => { g.save(); g.globalAlpha = a; g.fillStyle = colr; g.fill(new Path2D(K.hexPath(x, y, 30))); g.font = '500 19px "Plex Mono"'; g.fillStyle = `rgb(${light})`; g.textAlign = "center"; g.fillText(label.toUpperCase(), x, y + 62); g.restore(); };
+          node(start[0], start[1], L.start, ctx.instant ? 1 : K.clamp((t - 0.5) / 0.6), maize);
+          node(goal[0], goal[1], L.end, e, maize);
         };
         ctx.loop(draw);
         this._draw = draw;

@@ -24,6 +24,7 @@ The deck folder holds `deck.js` (the running order and all the text) and, if nee
 | F | full screen |
 | B | black screen |
 | T | restart the clock |
+| C, or the eye at the top right | palette for color vision |
 | Home, End | first slide, last slide |
 | ? | list of keys |
 
@@ -31,6 +32,7 @@ The deck folder holds `deck.js` (the running order and all the text) and, if nee
 - `index.html?print` lays out every slide at its last step, one to a page. Print to PDF from the browser for a paper copy.
 - The marks at the bottom center are one per slide; hover for the title, click to go there.
 - `index.html?calm` plays the deck with no motion: each step is shown complete, at once.
+- `index.html?cv=protan` (or `deutan`, `tritan`) opens the deck in the palette for that color vision. It combines with the others: `?print&cv=deutan` prints in that palette.
 - The footer of each slide shows the first seven characters of the SHA-256 hash of the slide's own text. A change of one word changes the hash.
 
 ### The same on every browser
@@ -43,6 +45,34 @@ A deck is meant to look and move the same in Chrome, Edge, Safari and Firefox, o
 - **A canvas holds pixels only while its slide is on screen.** Phones limit the memory of all canvases together. `K.canvas`, `K.bgCanvas` and `K.boxCanvas` are sized when their slide is shown and released after it leaves.
 
 Two rules for new modules follow from Safari. Do not rely on `backface-visibility` for a card that turns over when the faces are clipped (see the two-half turn in `honeycomb`). Give a delay (`--d`) to the arrival of an element only, in its `.on` rule: an element that leaves should be gone in about 0.3 s, before what replaces it is read.
+
+### Color vision
+
+The standard palette is not safe for every viewer. Simulated without red or green cones, teal-2, rose and the greys come within a few units of one another, and teal and coral (the colors of "sound" and "fault") nearly meet for protanopia. Without blue cones, teal-2 meets sky and maize meets rose. Most slides also say with a label, an icon or a position what the color says, but some do so less than others.
+
+The deck therefore carries three more palettes, for protanopia, deuteranopia and tritanopia. Each keeps navy, maize and the neutrals and moves the other accents (teal, teal-2, coral, sky, rose). The eye at the top right of every slide opens the list; the key C steps through it; the module `settings` shows it on a slide. The eye turns maize while a palette other than the standard one is in use. The choice is kept in the address of the page (`?cv=`) and nowhere else.
+
+| | Standard | Protanopia | Deuteranopia | Tritanopia |
+| --- | --- | --- | --- | --- |
+| teal | `#00756f` | `#016fab` | `#006db2` | `#00756f` |
+| teal-2 | `#17b3a1` | `#38b18c` | `#6ee6f3` | `#2ad9cf` |
+| coral | `#e2553d` | `#e34e12` | `#ca4506` | `#d9442b` |
+| sky | `#5bb5ea` | `#66cbfc` | `#26b0ec` | `#7a97dc` |
+| rose | `#f08bb0` | `#fc76e4` | `#fd7678` | `#ec62dc` |
+
+How they were made: a search in OKLCH around each standard color, scored by the weakest pair among the colors that a slide asks the eye to tell apart (the categories on navy, the categories on paper, the ramp of the rubric bands), as seen with the vision in question (simulation of Machado, Oliveira and Fernandes, 2009, at full severity) and as seen with standard vision, with the contrast against paper and navy held at the level of the standard palette. Distances below are 100 times the distance in OKLab, the smaller of the two views.
+
+| Weakest pair | Standard palette, as seen with protanopia / deuteranopia / tritanopia | The palette for that vision |
+| --- | --- | --- |
+| Categories (coral, grey, maize, teal-2, sky, rose) | 4.8 / 7.5 / 4.4 | 14.5 / 15.9 / 13.6 |
+| Tints behind marked words (module `slo`) | 3.4 / 0.9 / 1.9 | 8.0 / 8.4 / 8.3 |
+| Teal against slate (the emphasis in `towers`) | 5.9 / 3.5 / 6.7 | 9.8 / 10.6 / 6.7 |
+
+The tints remain the weakest element in every palette; the four lamps below them repeat the same information in words. Teal against slate is 8.0 with standard vision, and the tower it marks is also labeled.
+
+What this does not show: the palettes were checked by simulation only, and no viewer with a color vision deficiency has looked at them.
+
+For a new module: name a token (`var(--teal-2)`) and never write the value of an accent. In an SVG, put the token in a `style`, where `var()` is read. A canvas asks at drawing time: `K.color("teal-2")` is a CSS color and `K.rgb("teal-2")` its `[r, g, b]`. The engine marks every canvas `dirty` when the palette changes.
 
 ## Write a deck
 
@@ -79,7 +109,7 @@ The frame is 1920 by 1080 and is scaled to the window. `K.head(options, K, maxWi
 
 | Module | File | What it shows | Steps |
 | --- | --- | --- | --- |
-| `title` | title.js | The opening: the initials of the long name light up and form the mark | 1 |
+| `title` | title.js | The opening: the initials of the long name light up and form the mark; optional `qr` at the bottom left | 1 |
 | `section` | title.js | A divider on the hexagon ground | 1 |
 | `plan` | text.js | One sentence, then the parts of the talk as stations | 2 |
 | `statements` | text.js | Statements that arrive one at a time; optional drawing of guidelines, gap and practice | one per line |
@@ -110,6 +140,7 @@ The frame is 1920 by 1080 and is scaled to the window. `K.head(options, K, maxWi
 | `tour` | showcase.js | A list of capabilities with a drawing for the one in focus | one per item |
 | `feature` | showcase.js | A lead, cards, and optionally sources on an axis of years | 2 or 3 |
 | `demo` | showcase.js | The slide that stands while a live demonstration runs | 1 |
+| `settings` | settings.js | The choices a viewer can make: the palette for color vision, and motion or stillness. Put it last | 1 |
 
 Any module that draws its heading with `K.head` also accepts `qr: "https://..."` or `qr: { url, label }`: a QR code is drawn in the top right corner by `00-qr.js` (its own encoder, no outside service) and the title is kept clear of it.
 
@@ -126,6 +157,9 @@ Limits to know: `honeycomb`, `timeline`, `towers` and `mosaic` fill the height o
 | maize | `#ffc627` | the one bright accent |
 | paper | `#faf8f3` | light ground |
 | coral | `#e2553d` | faults only |
+| sky, rose | `#5bb5ea`, `#f08bb0` | third and fourth category, where four are needed |
+
+These are the values of the standard palette. See "Color vision" above for the three others.
 
 Type is IBM Plex Sans, with Plex Mono for labels and Plex Serif italic for quotations. The hexagon comes from the DAIR³ logo and is the only ornament: ground, portraits, unit cells, rail marks and the wipe between sections.
 

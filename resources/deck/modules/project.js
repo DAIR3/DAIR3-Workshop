@@ -51,8 +51,9 @@
   DAIR3.module("highlight", (o, K) => {
     const F = o.funnel, N = F[0].n, first = 2, last = first + F.length; // the funnel takes steps first .. last - 1; the band is at step last
     const SW = 1146, SH = 112, ROWS = 15, COLS = Math.ceil(N / ROWS), PX = SW / COLS, PY = SH / ROWS, Q = Math.min(PX, PY) - 2.2;
-    // colours of a square: not counted yet, counted, left behind, kept at the last stage
-    const OFF = [250, 248, 243, 0], LIT = [0, 117, 111, 1], OUT = [211, 220, 215, 1], DIM = [0, 117, 111, 0.4], KEPT = [10, 37, 64, 1];
+    // colors of a square: not counted yet, counted, left behind, faintly lit, kept at the last stage. Read from the palette in use.
+    const OFF = "OFF", LIT = "LIT", OUT = "OUT", DIM = "DIM", KEPT = "KEPT";
+    const shades = () => ({ OFF: [...K.rgb("paper"), 0], LIT: [...K.rgb("teal"), 1], OUT: [...K.rgb("rule"), 1], DIM: [...K.rgb("teal"), 0.4], KEPT: [...K.rgb("navy"), 1] });
     // the look of square i at stage s. Stage 0 is before the funnel; stage j shows the j-th count.
     // At the last stage the squares that remain turn dark, and those that reached the stage before it stay faintly lit.
     const look = (i, s) => {
@@ -66,16 +67,16 @@
     const draw = (ctx) => {
       if (!sv || !sv.cv.width || (settled && !sv.dirty)) return;
       sv.dirty = false;
-      const g = sv.g, tau = ctx.instant ? 99 : (performance.now() - t0) / 1000;
+      const g = sv.g, tau = ctx.instant ? 99 : (performance.now() - t0) / 1000, SH_ = shades();
       g.clearRect(0, 0, SW, SH);
       // a wave: the first count fills from the left; each later stage empties from the right, down to what remains
       const keep = to > 0 ? F[to - 1].n : 0, cut = Math.floor(keep / ROWS), span = Math.max(1, (from > 0 ? Math.ceil(F[from - 1].n / ROWS) : COLS) - cut);
       let moving = false;
       for (let i = 0; i < N; i++) {
         const col = Math.floor(i / ROWS), row = i % ROWS;
-        const a = look(i, from), b = look(i, to);
+        const ka = look(i, from), kb = look(i, to), a = SH_[ka], b = SH_[kb];
         const delay = to >= from ? (from === 0 ? (col / COLS) * 0.9 : K.clamp(1 - (col - cut) / span) * 0.8) : 0;
-        const p = a === b ? 1 : K.ease.io3(K.clamp((tau - delay) / 0.45));
+        const p = ka === kb ? 1 : K.ease.io3(K.clamp((tau - delay) / 0.45));
         if (p < 1) moving = true;
         const al = K.lerp(a[3], b[3], p);
         if (al < 0.01) continue;

@@ -13,6 +13,8 @@
   // full reference: Gutiérrez (2026). AID-CIF: An AI-Enhanced Dynamic Curriculum Integration Framework for Agent-Mediated Education. arXiv:2612.00952
   const AIDCIF = "Gutiérrez (2026). AID-CIF. arXiv:2612.00952";
   const AIDCIF_QR = { url: "https://arxiv.org/abs/2612.00952", label: "arXiv:2612.00952" };
+  // the program's site: on the first slide and on the last slide of the talk
+  const SITE_QR = { url: "https://dair-3.org", label: "dair-3.org" };
 
   // ------------------------------------------------------------------ opening
   D.use("title", {
@@ -20,8 +22,9 @@
     by: "The DAIR^3^ team",
     award: "NIGMS research education award R25GM151182",
     photo: "photo_classroom",
+    qr: SITE_QR,
     notes:
-      "Leave this slide up while the room settles. The name spells the mark: Data, AI, Intensive, Research give DAIR; Research, Rigor and Reproducibility are the three R's of the cube.\n\nBASE: title, award number, photograph. NEW: the animation of the name. NEW: every slide carries, bottom right, the first seven characters of the SHA-256 hash of its own text. Change one word and the hash changes. It is a small demonstration of what Unit 5 teaches.",
+      "Leave this slide up while the room settles. The name spells the mark: Data, AI, Intensive, Research give DAIR; Research, Rigor and Reproducibility are the three R's of the cube.\n\nBASE: title, award number, photograph. NEW: the QR code at the bottom left, which opens https://dair-3.org. NEW: the animation of the name. NEW: every slide carries, bottom right, the first seven characters of the SHA-256 hash of its own text. Change one word and the hash changes. It is a small demonstration of what Unit 5 teaches.",
   });
 
   D.use("plan", {
@@ -529,6 +532,7 @@
 
   D.use("roadmap", {
     id: "online", section: "Next", kicker: "Next steps and discussion", title: "Taking DAIR^3^ online",
+    qr: SITE_QR,
     cols: [
       { tag: "Year 4", head: "Offer the last in-person training and develop the virtual course", text: "Refine preparation and mentoring. Adapt the hands-on exercises and feedback for remote learners." },
       { tag: "Year 5", head: "Offer the course online", text: "Plan a formal online offering, followed by freely available, self-paced materials. English and Spanish materials in year 5." },
@@ -538,7 +542,16 @@
     notes: [
       "Next. Year 4: the last in-person training, and the development of the virtual course. Refine preparation and mentoring, and adapt the hands-on exercises and the feedback for remote learners.\n\nBASE: the two headings and the discussion question. CHECK: the sentence under each heading and the contact line are from the first version of the base deck; the second version does not carry them. \"English and Spanish materials in year 5\" was set by the speaker.",
       "Click. Year 5: offer it online, then release freely available, self-paced materials, with English and Spanish materials in year 5.",
-      "Click. And the discussion: how can this program better advance NIH goals? Stop here and listen.",
+      "Click. And the discussion: how can this program better advance NIH goals? Stop here and listen. The QR code at the top right opens https://dair-3.org, the same code as on the first slide. This is the last slide of the talk; the one after it holds the settings of the deck.",
     ],
+  });
+
+  // ------------------------------------------------------------------ settings (after the talk)
+  D.use("settings", {
+    id: "settings", section: "Settings", kicker: "This deck", title: "Settings",
+    vision: { head: "Color vision", text: "A palette for each kind of color blindness. The eye at the top right offers the same choice on every slide." },
+    motion: { head: "Motion", text: "For a viewer who prefers a still screen.", on: ["Full motion", "Steps animate, the same on every device."], off: ["Still", "Every step appears complete, at once."] },
+    foot: "In the address: ?cv=protan, ?cv=deutan, ?cv=tritan, ?calm. The key C steps through the palettes.",
+    notes: "After the talk; do not present it. The slide holds the two choices a viewer can make. Color vision: the standard palette, and one each for protanopia, deuteranopia and tritanopia; a choice changes every slide at once, and the eye at the top right turns maize while a palette other than the standard one is in use. Motion: full, or still. The choices are kept in the address of the page and nowhere else.\n\nNEW: this slide, the three palettes and the eye.",
   });
 })();
