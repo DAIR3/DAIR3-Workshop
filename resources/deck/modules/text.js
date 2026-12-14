@@ -4,8 +4,8 @@
 //                 { id, section, kicker, title, parts: [{ name, tag }], notes }
 //   "statements"  statements that arrive one step at a time; the earlier ones dim. Optional picture "guidelines".
 //                 { id, section, kicker, title, lines: [..], picture: { docs: [..], gap, practice, reach: [..] }, notes }
-//   "split"       statements on the left, a photograph on the right
-//                 { id, section, kicker, title, lines: [{ head, text }], photo, notes }
+//   "split"       statements on the left, a photograph on the right. A line with close: true is drawn as the closing band.
+//                 { id, section, kicker, title, lines: [{ head, text, close }], photo, notes }
 //   "quotes"      one quotation with its author, and a second, shorter one
 //                 { id, section, kicker, title, main: { text, name, role, img }, side: { text, by }, notes }
 //   "roadmap"     columns of what comes next, a question for the room, and contact lines
@@ -44,6 +44,13 @@
   .spl .row { display: grid; grid-template-columns: 64px 1fr; gap: 22px; align-items: start; }
   .spl .row > i { width: 56px; height: 64px; margin-top: 2px; background: var(--acc); display: grid; place-items: center; font: 600 26px/1 var(--sans); font-style: normal; color: #fff; }
   .spl .row:last-child > i { background: var(--maize); color: var(--navy); }
+  .spl.many { gap: 22px; }
+  .spl.many h3 { font-size: 38px; line-height: 1.12; margin: 0; }
+  .spl.many .row { grid-template-columns: 50px 1fr; gap: 20px; }
+  .spl.many .row > i { width: 46px; height: 53px; margin-top: -3px; font-size: 22px; }
+  .spl.many .row:last-child > i { background: var(--acc); color: #fff; }
+  .spl .band { margin-top: 8px; padding: 22px 34px 24px 44px; }
+  .spl .band h3 { color: var(--light); font-size: 38px; }
   .spl-photo { position: absolute; top: 0; bottom: 0; right: 0; left: calc(var(--ox, 0px) + 1050px * var(--s, 1)); clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); transition: clip-path 1.3s var(--e-io) 0.15s; opacity: 1 !important; }
   .spl-photo.on { clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%); }
   .spl-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; }
@@ -116,7 +123,9 @@
     ...meta(o),
     html: () => `<div class="spl-photo" data-at="0"><img alt="" src="${K.asset(o.photo)}"></div>
       ${head(o, K, 900)}
-      <div class="area spl">${o.lines.map((l, i) => `<div class="row" data-at="${i}" data-fx="rise" style="--d:${i ? 0 : 0.4}s"><i class="hex">${i === o.lines.length - 1 ? "+" : i + 1}</i><div><h3>${K.md(l.head)}</h3>${l.text ? `<p>${K.md(l.text)}</p>` : ""}</div></div>`).join("")}</div>`,
+      <div class="area spl${o.lines.length > 3 ? " many" : ""}">${o.lines.map((l, i) => l.close
+        ? `<div class="band" data-at="${i}" data-fx="wipe"><h3>${K.md(l.head)}</h3></div>`
+        : `<div class="row" data-at="${i}" data-fx="rise" style="--d:${i ? 0 : 0.4}s"><i class="hex">${i === o.lines.length - 1 && o.lines.length <= 3 ? "+" : i + 1}</i><div><h3>${K.md(l.head)}</h3>${l.text ? `<p>${K.md(l.text)}</p>` : ""}</div></div>`).join("")}</div>`,
     setup(ctx) { ctx.bg.appendChild(ctx.$(".spl-photo")); },
   }));
 

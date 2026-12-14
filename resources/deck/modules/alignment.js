@@ -57,8 +57,9 @@
   .slo-strong > div { text-wrap: pretty; }
   .slo-strong mark { color: inherit; padding: 3px 10px 5px; margin: 0 -2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; background: none; transition: background 0.5s ease var(--d, 0.3s); }
   .on > div > mark.v { background: #ffd65e; --d: 0.4s; } .on > div > mark.c { background: #b9e6de; --d: 0.75s; } .on > div > mark.k { background: #c8e3f6; --d: 1.1s; } .on > div > mark.s { background: #f8cfdd; --d: 1.45s; }
-  .slo-stamp { position: absolute; right: 64px; font: 600 34px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--coral); border: 5px solid var(--coral); padding: 14px 20px 12px; opacity: 0; transform: scale(2.4) rotate(-14deg); transition: opacity 0.18s ease var(--d), transform 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) var(--d); background: rgba(250, 248, 243, 0.9); }
-  .slo-stamp.on { opacity: 0.94; transform: rotate(var(--r)); }
+  .slo-stamp { position: absolute; right: 64px; font: 600 34px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--coral); border: 5px solid var(--coral); padding: 14px 20px 12px; opacity: 0; transform: scale(2.4) rotate(-14deg); transition: opacity 0.2s ease, transform 0s linear 0.2s; background: rgba(250, 248, 243, 0.9); }
+  /* the delay belongs to the arrival only: a stamp that leaves must be gone before the rewritten outcome is read */
+  .slo-stamp.on { opacity: 0.94; transform: rotate(var(--r)); transition: opacity 0.18s ease var(--d), transform 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) var(--d); }
   .slo-scan { position: absolute; top: 0; bottom: 0; left: -8%; width: 8%; background: linear-gradient(90deg, rgba(23, 179, 161, 0), rgba(23, 179, 161, 0.4) 70%, rgba(23, 179, 161, 0.95)); opacity: 0; pointer-events: none; }
   .slo-scan.go { animation: slo-scan 1.1s var(--e-io) forwards; }
   @keyframes slo-scan { 0% { left: -8%; opacity: 1; } 90% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
@@ -166,6 +167,7 @@
 
   DAIR3.module("admissible", (o, K) => {
     const CX = 1410, CY = 548, R = 400, N = 12, M = 7;
+    let mix = 0; // 0: paths wander; 1: every path ends at the outcome
     const rnd = K.rng(41);
     const start = [CX - R * 0.78, CY], goal = [CX + R * 0.72, CY];
     const paths = Array.from({ length: N }, (_, p) => {
@@ -193,11 +195,12 @@
       setup(ctx) {
         const c = K.canvas(ctx.body);
         ctx.body.insertBefore(c.cv, ctx.body.firstChild);
-        let mix = 0;
         const L = o.labels;
-        const draw = (t) => {
+        const draw = (t, _ctx, dt = 1 / 60) => {
+          if (!c.cv.width) return;
           const target = ctx.step >= 1 ? 1 : 0;
-          mix = ctx.instant ? target : mix + (target - mix) * 0.045;
+          // an exponential approach with a time constant of 0.36 s: the same on a 30, 60 or 120 Hz screen
+          mix = ctx.instant ? target : mix + (target - mix) * (1 - Math.exp(-dt / 0.36));
           const g = c.g, e = K.ease.io3(K.clamp(mix));
           g.clearRect(0, 0, 1920, 1080);
           // the admissible set
@@ -243,7 +246,10 @@
         ctx.loop(draw);
         this._draw = draw;
       },
-      onStep(k, ctx) { if (ctx.instant && this._draw) this._draw(9); },
+      onStep(k, ctx) {
+        if (ctx.prev < 0 && !ctx.instant) mix = 0; // entered from the slide before: start from the wandering paths
+        if (ctx.instant && this._draw) this._draw(9);
+      },
     };
   });
 })();

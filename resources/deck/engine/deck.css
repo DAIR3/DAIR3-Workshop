@@ -1,6 +1,9 @@
 /* DAIR3 deck runtime: the stage, the footer of each slide, the rail, and the presenter panels. */
 
 html, body { height: 100%; margin: 0; background: var(--navy); overflow: hidden; }
+/* phones: no text inflation in landscape, no zoom on a double tap, no grey flash or callout on a tap */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+#deck { touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 body { font-family: var(--sans); color: var(--ink); }
 body.idle, body.idle * { cursor: none !important; }
 

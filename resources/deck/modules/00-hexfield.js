@@ -25,6 +25,7 @@
         if (calm === "center") return K.clamp((Math.hypot(u - 0.5, (v - 0.5) * 0.8) - 0.24) / 0.22);
         return 1;
       };
+      if (lattice) lattice.width = lattice.height = 0;
       lattice = document.createElement("canvas");
       lattice.width = c.cv.width; lattice.height = c.cv.height;
       const g = lattice.getContext("2d");
@@ -45,7 +46,9 @@
       }
       c.dirty = false;
     };
+    c.onFree = () => { if (lattice) { lattice.width = lattice.height = 0; lattice = null; } };
     const draw = (t) => {
+      if (!c.cv.width) return;
       if (c.dirty || !lattice) prep();
       const g = c.g;
       g.clearRect(0, 0, c.w, c.h);

@@ -89,22 +89,27 @@
 
   // drawings for the tour of ALICE; each is an SVG in a 938 x 668 panel
   K.art = {
-    // one outcome, the items that give evidence for it, and the banded rubric of each item
-    coherence: () => `<svg viewBox="0 0 938 668">
-      ${hx(170, 300, 100, MZ, 0.2)}${tx(170, 294, "OUTCOME", "h", 0.5, "nv")}${tx(170, 324, "one per lesson", "s", 0.6, "nv")}
-      ${[150, 300, 450].map((y, i) => `${ln(`M270 300 C 360 300 340 ${y} 430 ${y}`, 0.6 + i * 0.2)}
-        ${box(430, y - 44, 230, 88, N3, 0.9 + i * 0.2)}${tx(545, y - 4, "Assessment item " + (i + 1), "s", 1.1 + i * 0.2, "lt")}${tx(545, y + 24, "ATTACHED TO THE OUTCOME", "m xs", 1.1 + i * 0.2)}
-        ${ln(`M660 ${y} H 712`, 1.2 + i * 0.2)}
-        ${[0, 1, 2, 3].map((b) => box(712 + b * 46, y - 26, 42, 52, [N3, "#1f6f8f", T2, MZ][b], 1.4 + i * 0.2 + b * 0.07)).join("")}`).join("")}
-      ${tx(804, 560, "RUBRIC BANDS", "m", 2)}${tx(545, 560, "ITEMS", "m", 2)}${tx(170, 560, "LEARNING OUTCOME", "m", 2)}
-    </svg>`,
+    // one lesson, its outcomes (a lesson may state several), the items attached to each outcome, and the banded rubric of each item
+    coherence: () => {
+      const OUT = [[120, [84, 156]], [290, [290]], [460, [424, 496]]]; // [y of the outcome, y of each of its items]
+      let item = 0;
+      return `<svg viewBox="0 0 938 668">
+      ${hx(92, 290, 70, T2, 0.2)}${tx(92, 299, "Lesson", "h", 0.4, "nv")}
+      ${OUT.map(([y, items], i) => `${ln(`M153 290 C 200 290 200 ${y} 246 ${y}`, 0.5 + i * 0.15)}
+        ${hx(300, y, 62, MZ, 0.8 + i * 0.15)}${tx(300, y - 4, "Outcome", "s", 1 + i * 0.15, "nv")}${tx(300, y + 26, String(i + 1), "h", 1 + i * 0.15, "nv")}
+        ${items.map((yi) => { const d = 1.3 + item * 0.12; item++; return `${ln(`M354 ${y} C 405 ${y} 405 ${yi} 456 ${yi}`, d)}
+          ${box(456, yi - 28, 176, 56, N3, d + 0.25)}${tx(544, yi + 7, "Item " + item, "s", d + 0.4, "lt")}
+          ${ln(`M632 ${yi} H 668`, d + 0.5)}
+          ${[0, 1, 2, 3].map((k) => box(668 + k * 46, yi - 20, 42, 40, [N3, "#1f6f8f", T2, MZ][k], d + 0.65 + k * 0.07)).join("")}`; }).join("")}`).join("")}
+      ${tx(92, 596, "LESSON", "m", 2.4)}${tx(300, 596, "OUTCOMES", "m", 2.4)}${tx(544, 596, "ITEMS", "m", 2.4)}${tx(758, 596, "RUBRIC BANDS", "m", 2.4)}
+    </svg>`; },
     // a draft, the critics that examine it, the harmonizer that reconciles them
     agents: () => `<svg viewBox="0 0 938 668">
       ${box(60, 236, 170, 96, N3, 0.2)}${tx(145, 294, "Draft", "h", 0.4)}
       ${[130, 284, 438].map((y, i) => `${ln(`M230 284 C 290 284 290 ${y} 350 ${y}`, 0.5 + i * 0.15)}${hx(410, y, 62, [T2, SK, RO][i], 0.8 + i * 0.15)}${tx(410, y + 8, "Critic " + (i + 1), "s", 1 + i * 0.15, "nv")}${ln(`M470 ${y} C 530 ${y} 530 284 590 284`, 1.1 + i * 0.15)}`).join("")}
       ${hx(660, 284, 80, MZ, 1.6)}${tx(660, 280, "Harmo-", "s", 1.8, "nv")}${tx(660, 306, "nizer", "s", 1.8, "nv")}
       ${ln("M740 284 H 800", 2)}${box(800, 236, 100, 96, T2, 2.2)}${tx(850, 294, "Reply", "s", 2.4, "nv")}
-      ${ln("M660 364 V 470", 2.5, { col: MZ })}${box(250, 470, 560, 70, N3, 2.7)}${tx(530, 514, "Every critique is kept on record", "s", 2.9, "lt")}
+      ${ln("M660 364 V 530", 2.5, { col: MZ })}${box(250, 530, 560, 70, N3, 2.7)}${tx(530, 574, "Every critique is kept on record", "s", 2.9, "lt")}
       ${tx(410, 44, "INDEPENDENT CRITICS", "m", 1.2)}${tx(145, 210, "ONE AGENT WRITES", "m", 0.4)}
     </svg>`,
     // a written assignment: submitted, sealed, evaluated by AI, confirmed by the instructor

@@ -16,8 +16,9 @@ The deck folder holds `deck.js` (the running order and all the text) and, if nee
 
 | Key | Action |
 | --- | --- |
-| Right arrow, space, click | next step |
+| Right arrow, space, click, tap | next step |
 | Left arrow, right click | back |
+| Swipe left, swipe right | next step, back (touch screens) |
 | O | all slides |
 | N | speaker notes and clock |
 | F | full screen |
@@ -29,7 +30,19 @@ The deck folder holds `deck.js` (the running order and all the text) and, if nee
 - The address carries the position: `index.html#slo.3` opens the slide `slo` at its fourth step.
 - `index.html?print` lays out every slide at its last step, one to a page. Print to PDF from the browser for a paper copy.
 - The marks at the bottom center are one per slide; hover for the title, click to go there.
+- `index.html?calm` plays the deck with no motion: each step is shown complete, at once.
 - The footer of each slide shows the first seven characters of the SHA-256 hash of the slide's own text. A change of one word changes the hash.
+
+### The same on every browser
+
+A deck is meant to look and move the same in Chrome, Edge, Safari and Firefox, on a laptop and on a phone. Four choices of the engine serve that:
+
+- **Motion does not follow the device.** The engine does not read the "Reduce Motion" setting of the operating system. A deck that followed it showed no step animation on any iPhone with that setting on. A viewer who wants a still deck opens `?calm`.
+- **Line breaks are set by the engine.** Text marked `text-wrap: balance` in a module's CSS is also balanced by the engine itself (it searches the narrowest width that keeps the number of lines), so a title breaks at the same word with or without browser support.
+- **Motion runs on the clock.** A drawing loop receives the time since the last frame, `loop((t, ctx, dt) => ...)`, and eases with it, so a 60 Hz and a 120 Hz screen show the same motion.
+- **A canvas holds pixels only while its slide is on screen.** Phones limit the memory of all canvases together. `K.canvas`, `K.bgCanvas` and `K.boxCanvas` are sized when their slide is shown and released after it leaves.
+
+Two rules for new modules follow from Safari. Do not rely on `backface-visibility` for a card that turns over when the faces are clipped (see the two-half turn in `honeycomb`). Give a delay (`--d`) to the arrival of an element only, in its `.on` rule: an element that leaves should be gone in about 0.3 s, before what replaces it is read.
 
 ## Write a deck
 
@@ -52,7 +65,7 @@ Text accepts two marks: `*accent*` and `^superscript^`. Everything else is escap
 
 An element with `data-at="k"` is shown from step `k` on. `data-until="k"` hides it from step `k` on. `data-dim="k"` dims it. `data-fx` selects the motion (`rise`, `drop`, `left`, `right`, `pop`, `grow-x`, `grow-y`, `wipe`, `blur`, `fade`) and the style `--d` delays it. The picture at a step depends on the step alone, so stepping back is exact. A slide has one step more than the largest number used, unless it sets `steps`.
 
-For what CSS cannot do, a slide may define `setup(ctx)`, `onStep(k, ctx)` and `onLeave(ctx)`. `onStep` is called with `k = -1` when the slide is entered, as a reset. `ctx.instant` is true when nothing should animate (stepping back, `?print`, `?headless`).
+For what CSS cannot do, a slide may define `setup(ctx)`, `onStep(k, ctx)` and `onLeave(ctx)`. `onStep` is called with `k = -1` when the slide is entered, as a reset. `ctx.instant` is true when nothing should animate (stepping back, `?print`, `?headless`, `?calm`).
 
 ### Layout
 
@@ -70,7 +83,7 @@ The frame is 1920 by 1080 and is scaled to the window. `K.head(options, K, maxWi
 | `section` | title.js | A divider on the hexagon ground | 1 |
 | `plan` | text.js | One sentence, then the parts of the talk as stations | 2 |
 | `statements` | text.js | Statements that arrive one at a time; optional drawing of guidelines, gap and practice | one per line |
-| `split` | text.js | Numbered statements beside a photograph | one per line |
+| `split` | text.js | Numbered statements beside a photograph; a line with `close: true` is drawn as the closing band | one per line |
 | `quotes` | text.js | One quotation with its author, then a second | 2 |
 | `roadmap` | text.js | What comes next in columns, a question, contact lines | columns + 1 |
 | `people` | people.js | Portraits in hexagons, with counts of people and institutions | 1 |
@@ -84,18 +97,23 @@ The frame is 1920 by 1080 and is scaled to the window. `K.head(options, K, maxWi
 | `towers` | data.js | One dot per person in towers, then a callout | 2 |
 | `regroup` | data.js | The same dots sorted in several ways | one per view |
 | `tally` | data.js | A total and its parts as squares | parts + 1 |
-| `followup` | data.js | Response dots, ring gauges, a callout | 3 |
+| `followup` | data.js | Response dots, ring gauges, a callout (a number, a pair `[a, b]` or a string such as `"87.5%"`) | 3 |
 | `case` | data.js | One person and one measure, before and after | 3 |
 | `mosaic` | data.js | Numbers in hexagons | 1 |
 | `board` | answers.js | A question, then every answer on a board of tiles; the most frequent answer lights up | 3 |
 | `spread` | answers.js | The same answers as dots on a logarithmic axis, why they differ, what follows | points + 2 |
+| `cloud` | polls.js | The words of a poll as tiles in three sizes; the rarest arrive first | 1 |
+| `questions` | polls.js | Numbered questions in columns, each with its points | one per question |
+| `polls` | polls.js | One poll as bars, one as shares with a mark per respondent, then a closing band | 3 |
+| `highlight` | project.js | One project: who and the question, what helped, a funnel with one square per record, a closing band | 3 + funnel stages |
+| `samples` | project.js | Projects in columns, one of each kind, with portraits | one per column |
 | `tour` | showcase.js | A list of capabilities with a drawing for the one in focus | one per item |
 | `feature` | showcase.js | A lead, cards, and optionally sources on an axis of years | 2 or 3 |
 | `demo` | showcase.js | The slide that stands while a live demonstration runs | 1 |
 
 Any module that draws its heading with `K.head` also accepts `qr: "https://..."` or `qr: { url, label }`: a QR code is drawn in the top right corner by `00-qr.js` (its own encoder, no outside service) and the title is kept clear of it.
 
-The options of each module are listed in the comment at the top of its file. `K.hexfield(ctx, options)` in `00-hexfield.js` draws the animated hexagon ground used by the navy slides. The drawings of the `tour` module are functions in `DAIR3.kit.art`; an item may also give its own HTML.
+The options of each module are listed in the comment at the top of its file. `.band` (in `engine/theme.css`) is the navy band with a maize edge that closes a slide with one sentence. `K.boxCanvas(parent, w, h)` gives a canvas inside the layout for a drawing with many marks (the 2,042 squares of `highlight`). `K.hexfield(ctx, options)` in `00-hexfield.js` draws the animated hexagon ground used by the navy slides. The drawings of the `tour` module are functions in `DAIR3.kit.art`; an item may also give its own HTML.
 
 Limits to know: `honeycomb`, `timeline`, `towers` and `mosaic` fill the height of the frame and expect a title of one line.
 
@@ -120,5 +138,7 @@ node resources/deck/tools/shoot.mjs <deck>/index.html <out dir>            # one
 node resources/deck/tools/shoot.mjs <deck>/index.html <out dir> --walk     # walks every step with the keyboard, forward and back
 python -I resources/deck/tools/sheet.py <out dir> <sheets dir> 2 3         # contact sheets
 ```
+
+These run in Chrome. For Safari, render the same states with Playwright's WebKit build (`playwright-core`, also kept outside the repository), once with `reducedMotion: "reduce"` and an iPhone device profile, and compare the two sets of images. The page's content security policy refuses scripts passed as strings, so a test must poll with `page.evaluate(() => ...)` and cannot use `page.waitForFunction("...")`. The first deck differs between Chrome and WebKit 18.4 by less than 1% of the pixels in every state.
 
 `shoot.mjs` needs `puppeteer-core` in a folder outside the repository (`DECK_TOOLS`, by default `~/.local/share/maestra-deck-tools`) and Chrome or Edge. It refuses every request that is not a local file and reports it, so a clean run also shows that the page works offline. `sheet.py` needs Pillow.

@@ -17,7 +17,7 @@
   .stg-col:nth-child(2) .hx { background: var(--maize); color: var(--navy); }
   .stg-col:nth-child(2) .bar i { background: var(--maize); }
   .stg-col .cap { margin-bottom: 20px; }
-  .stg-col h3 { font: 600 76px/1.02 var(--sans); letter-spacing: -0.022em; margin: 0 0 26px; }
+  .stg-col h3 { font: 600 62px/1.04 var(--sans); letter-spacing: -0.022em; margin: 0 0 26px; white-space: nowrap; }
   .stg-col p { font: 400 36px/1.3 var(--sans); margin: 0; color: var(--fg); text-wrap: pretty; max-width: 500px; }
   .stg-col[data-at] { opacity: 1; transform: none; }
   .stg-col > *:not(.bar) { opacity: 0; transform: translateY(26px); transition: opacity 0.7s var(--e) 0.25s, transform 0.8s var(--e) 0.25s; }
@@ -27,22 +27,24 @@
   .hc { position: absolute; left: 106px; top: calc(var(--hy) + 50px); }
   .hc-cell { position: absolute; width: 332px; height: 383px; perspective: 1400px; opacity: 0; transform: scale(0.5) translateY(40px); transition: opacity 0.5s var(--e) var(--d), transform 0.8s var(--e-back) var(--d); }
   .hc-cell.on { opacity: 1; transform: none; }
-  .hc-face { position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 44px; box-sizing: border-box; transition: transform 0.9s var(--e-io) var(--f, 0s); }
-  .hc-front { background: var(--navy); color: var(--light); }
+  /* A cell turns over in two halves and never shows a face from behind (Safari does not apply backface-visibility
+     to a clipped element): the front turns to its edge and is hidden, then the back, waiting on its edge, turns to face the room. */
+  .hc-face { position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 44px; box-sizing: border-box; --half: 0.42s; }
+  .hc-front { background: var(--navy); color: var(--light); transform: rotateY(0deg); opacity: 1; transition: transform var(--half) cubic-bezier(0.2, 0.6, 0.3, 1) calc(var(--f, 0s) + var(--half)), opacity 0s linear calc(var(--f, 0s) + var(--half)); }
   .hc-cell.new .hc-front { background: var(--teal); }
   .hc-front b { font: 600 64px/1 var(--sans); font-stretch: 88%; color: var(--maize); margin-bottom: 14px; }
   .hc-front span { font: 600 29px/1.12 var(--sans); letter-spacing: -0.008em; text-wrap: balance; }
   .hc-front i { font: 500 15px/1 var(--mono); font-style: normal; letter-spacing: 0.14em; text-transform: uppercase; color: var(--maize); margin-top: 14px; }
-  .hc-back { background: var(--wash); color: var(--ink); transform: rotateY(-180deg); box-shadow: inset 0 0 0 200px var(--wash); }
+  .hc-back { background: var(--wash); color: var(--ink); transform: rotateY(-90deg); opacity: 0; transition: transform var(--half) cubic-bezier(0.6, 0, 0.8, 0.4) var(--f, 0s), opacity 0s linear calc(var(--f, 0s) + var(--half)); }
   .hc-back b { font: 500 17px/1 var(--mono); letter-spacing: 0.12em; color: var(--teal); margin-bottom: 14px; }
   .hc-back span { font: 500 25px/1.2 var(--sans); text-wrap: balance; }
-  .hc[data-s="1"] .hc-front { transform: rotateY(180deg); }
-  .hc[data-s="1"] .hc-back { transform: rotateY(0deg); }
+  .hc[data-s="1"] .hc-front { transform: rotateY(90deg); opacity: 0; transition: transform var(--half) cubic-bezier(0.6, 0, 0.8, 0.4) var(--f, 0s), opacity 0s linear calc(var(--f, 0s) + var(--half)); }
+  .hc[data-s="1"] .hc-back { transform: rotateY(0deg); opacity: 1; transition: transform var(--half) cubic-bezier(0.2, 0.6, 0.3, 1) calc(var(--f, 0s) + var(--half)), opacity 0s linear calc(var(--f, 0s) + var(--half)); }
   .hc-note { position: absolute; right: 112px; top: 110px; text-align: right; }
   .hc-note .tag { margin-left: 10px; }
 
   .tl { top: calc(var(--hy) + 54px); }
-  .tl-row { position: relative; display: grid; grid-template-columns: 300px 1fr; gap: 0 60px; padding: 0 0 46px 0; }
+  .tl-row { position: relative; display: grid; grid-template-columns: 300px 1fr; gap: 0 60px; padding: 0 0 40px 0; }
   .tl-row::before { content: ""; position: absolute; left: 318px; top: 30px; bottom: -30px; width: 4px; background: var(--line); }
   .tl-row:last-child::before { display: none; }
   .tl-year { font: 600 124px/0.9 var(--sans); font-stretch: 86%; letter-spacing: -0.03em; color: var(--acc); font-variant-numeric: tabular-nums; }
@@ -50,7 +52,7 @@
   .tl-body::before { content: ""; position: absolute; left: -62px; top: 14px; width: 44px; height: 50px; background: var(--acc); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
   .tl-row:last-child .tl-body::before { background: var(--maize); }
   .tl-body h3 { font: 600 54px/1.08 var(--sans); letter-spacing: -0.016em; margin: 0 0 12px; }
-  .tl-body p { font: 400 32px/1.3 var(--sans); color: var(--fg2); margin: 0 0 16px; max-width: 1150px; }
+  .tl-body p { font: 400 32px/1.3 var(--sans); color: var(--fg2); margin: 0 0 16px; max-width: 1320px; text-wrap: pretty; }
   .tl-chips { display: flex; gap: 10px; flex-wrap: wrap; }
   `);
 

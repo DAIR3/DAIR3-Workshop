@@ -7,7 +7,8 @@
 //   "tally"     a total in a box and its parts as rows of squares
 //               { id, section, kicker, title, total: { n, text }, parts: [{ n, label }], notes }
 //   "followup"  response dots, ring gauges and a callout
-//               { id, section, kicker, title, asked, answered, lead, rings: [{ pct, label }], callout: { num, text }, notes }
+//               { id, section, kicker, title, asked, answered, lead, rings: [{ pct, label }], callout: { num, text, sub }, notes }
+//               callout.num is [a, b] for "a of b", or a string such as "87.5%" 
 //   "case"      one person, one measure before and after
 //               { id, section, kicker, title, img, name, org, measure, before: { v, label }, after: { v, label }, unit, also, notes }
 //   "mosaic"    numbers in hexagons, counted up: { id, section, kicker, title, cells: [{ n, label }], notes }
@@ -55,10 +56,11 @@
   .fu-ring.on .fgc { stroke-dashoffset: var(--off); }
   .fu-ring .num { position: absolute; left: 0; top: 78px; width: 250px; text-align: center; font-size: 86px; }
   .fu-ring p { font: 500 30px/1.22 var(--sans); margin: 24px 0 0; max-width: 310px; text-wrap: balance; }
-  .fu-box { position: absolute; left: 1270px; top: calc(var(--hy) + 30px); width: 538px; bottom: 130px; box-sizing: border-box; padding: 50px 52px; background: var(--navy); color: var(--light); }
-  .fu-box .num { font-size: 124px; color: var(--maize); white-space: nowrap; }
+  .fu-box { position: absolute; left: 1270px; top: calc(var(--hy) + 30px); width: 538px; bottom: 130px; box-sizing: border-box; padding: 50px 52px; background: var(--navy); color: var(--light); display: flex; flex-direction: column; justify-content: center; }
+  .fu-box .num { font-size: 136px; color: var(--maize); white-space: nowrap; margin-left: -6px; }
   .fu-box .num small { font: 500 50px/1 var(--sans); margin: 0 10px; color: var(--light); }
-  .fu-box p { font: 600 38px/1.2 var(--sans); letter-spacing: -0.01em; margin: 34px 0 0; text-wrap: pretty; }
+  .fu-box p { font: 600 44px/1.16 var(--sans); letter-spacing: -0.012em; margin: 30px 0 0; text-wrap: balance; }
+  .fu-box .sub { font: 400 21px/1.35 var(--mono); letter-spacing: 0.02em; color: var(--mist); margin: 26px 0 0; }
 
   .cs-pic { position: absolute; left: 112px; top: calc(var(--hy) + 52px); width: 430px; height: 560px; }
   .cs-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
@@ -96,7 +98,7 @@
         ${o.groups.map((g, i) => `<div class="tw-lab" data-at="0" data-fx="fade" style="left:${X0 + i * GAP}px;--d:${0.5 + i * 0.2}s">${K.esc(g.label)}</div>
           <div class="tw-num" data-at="0" data-fx="rise" data-n="${g.n}" style="left:${X0 + i * GAP}px;top:${BASE - Math.ceil(g.n / PER) * P - 124}px;--d:${1.1 + i * 0.35}s">${g.n}</div>`).join("")}
         <div class="tw-dots"></div>
-        <div class="area tw-box" data-at="1" data-fx="wipe"><div class="num" data-n="${o.callout.num}">${o.callout.num}</div><h3>${K.md(o.callout.text)}</h3><p>${K.md(o.callout.sub)}</p></div>`,
+        <div class="area tw-box" data-at="1" data-fx="wipe"><div class="num" data-n="${o.callout.num}">${o.callout.num}</div><h3>${K.md(o.callout.text)}</h3>${o.callout.sub ? `<p>${K.md(o.callout.sub)}</p>` : ""}</div>`,
       setup(ctx) { this.dots = mkDots(ctx.$(".tw-dots"), total, Z); },
       onStep(k, ctx) {
         const rnd = K.rng(19);
@@ -117,7 +119,9 @@
 
   DAIR3.module("regroup", (o, K) => {
     const PAL = ["var(--teal)", "var(--navy)", "var(--maize)", "var(--sky)", "var(--coral)", "var(--slate)"];
-    const Z = 22, P = 28, X = 650, TOP = 326, H = 540;
+    // the pitch of the dots: 28 px, or less when the longest row would not leave room for its percentage
+    const most = Math.max(...o.views.flatMap((v) => v.groups.map((g) => g.n)));
+    const P = Math.min(28, Math.floor(1040 / most)), Z = P - 6, X = 650, TOP = 326, H = 540;
     return {
       ...meta(o), steps: o.views.length,
       html: () => `${K.head(o, K)}
@@ -139,6 +143,8 @@
             else put(d, x, y, { delay: ctx.instant ? 0 : 0.25 + rnd() * 0.5, color: PAL[gi % PAL.length] });
           }
         });
+        // a view may account for fewer marks than there are: the rest stay out of sight
+        for (; idx < this.dots.length; idx++) this.dots[idx].style.opacity = 0;
       },
     };
   });
@@ -161,7 +167,7 @@
       <div class="fu-rings">${o.rings.map((r, i) => `<div class="fu-ring" data-at="1" data-fx="rise" style="--d:${i * 0.2}s;--off:${(628.3 * (1 - r.pct / 100)).toFixed(1)}">
         <svg viewBox="0 0 250 250"><circle class="bgc" cx="125" cy="125" r="100"/><circle class="fgc" cx="125" cy="125" r="100" style="--d:${0.2 + i * 0.2}s"/></svg>
         <div class="num" data-n="${r.pct}">${r.pct}%</div><p>${K.md(r.label)}</p></div>`).join("")}</div>
-      <div class="fu-box" data-at="2" data-fx="wipe"><div class="num">${o.callout.num[0]}<small>of</small>${o.callout.num[1]}</div><p>${K.md(o.callout.text)}</p></div>`,
+      <div class="fu-box" data-at="2" data-fx="wipe"><div class="num">${Array.isArray(o.callout.num) ? `${o.callout.num[0]}<small>of</small>${o.callout.num[1]}` : K.esc(o.callout.num)}</div><p>${K.md(o.callout.text)}</p>${o.callout.sub ? `<div class="sub">${K.md(o.callout.sub)}</div>` : ""}</div>`,
     onStep(k, ctx) { ctx.$$(".fu-ring .num").forEach((e, i) => { if (k === 1 && ctx.dir > 0) K.count(e, +e.dataset.n, { dur: 1.5, delay: 0.2 + i * 0.2, suf: "%", instant: ctx.instant }); else e.textContent = e.dataset.n + "%"; }); },
   }));
 

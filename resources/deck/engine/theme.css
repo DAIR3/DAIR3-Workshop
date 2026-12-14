@@ -42,11 +42,13 @@
 .slide.g-wash { background: var(--wash); color: var(--ink); --fg: var(--ink); --fg2: var(--slate); --acc: var(--teal); --line: #bfd5cf; --card: #fff; }
 .slide.g-navy { background: var(--navy); color: var(--light); --fg: var(--light); --fg2: var(--mist); --acc: var(--teal-2); --line: rgba(169, 189, 204, 0.28); --card: var(--navy-2); }
 
-/* ---- type ---- */
+/* ---- type ----
+   --bal: 1 marks text that the engine balances itself, so that lines break alike in every browser.
+   In the styles of a module, writing text-wrap: balance is enough: the engine adds the mark. */
 .frame { font-family: var(--sans); font-size: 34px; line-height: 1.3; font-weight: 400; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-kerning: normal; }
 .kicker { font: 500 22px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--acc); margin: 0 0 26px; }
 .g-navy .kicker { color: var(--maize); }
-h1.t { font: 600 70px/1.06 var(--sans); letter-spacing: -0.022em; margin: 0; max-width: 1560px; text-wrap: balance; }
+h1.t { font: 600 70px/1.06 var(--sans); letter-spacing: -0.022em; margin: 0; max-width: 1560px; text-wrap: balance; --bal: 1; }
 h1.t em { font-style: normal; color: var(--acc); }
 .frame sup { line-height: 0; font-size: 0.6em; vertical-align: 0.62em; }
 .g-navy h1.t em { color: var(--maize); }
@@ -65,13 +67,16 @@ h1.t em { font-style: normal; color: var(--acc); }
 
 /* ---- reveals: an element with data-at="k" shows from step k on; data-until="k" hides it from step k on.
    data-fx picks the motion; --d delays it. State is a pure function of the step, so stepping back works. ---- */
-[data-at], [data-until] { opacity: 0; transition: opacity 0.7s var(--e) var(--d, 0s), transform 0.8s var(--e) var(--d, 0s), clip-path 0.9s var(--e-io) var(--d, 0s), filter 0.7s var(--e) var(--d, 0s); will-change: opacity, transform; }
-[data-at].on, [data-until].on { opacity: 1; transform: none; }
+/* An element arrives with its own delay (--d) and at its own pace. It leaves at once and quickly, so that what
+   replaces it in the same place does not arrive on top of it. (A transition is read from the state being entered.) */
+[data-at], [data-until] { opacity: 0; transition: opacity 0.3s ease, transform 0.3s ease, clip-path 0.3s ease, filter 0.3s ease; }
+[data-at].on, [data-until].on { opacity: 1; transform: none; transition: opacity 0.7s var(--e) var(--d, 0s), transform 0.8s var(--e) var(--d, 0s), clip-path 0.9s var(--e-io) var(--d, 0s), filter 0.7s var(--e) var(--d, 0s); }
 [data-fx="rise"] { transform: translateY(34px); }
 [data-fx="drop"] { transform: translateY(-34px); }
 [data-fx="left"] { transform: translateX(-46px); }
 [data-fx="right"] { transform: translateX(46px); }
-[data-fx="pop"] { transform: scale(0.6); transition-timing-function: var(--e), var(--e-back); }
+[data-fx="pop"] { transform: scale(0.6); }
+[data-fx="pop"].on { transition-timing-function: var(--e), var(--e-back); }
 [data-fx="grow-x"] { transform: scaleX(0); transform-origin: 0 50%; opacity: 1; }
 [data-fx="grow-y"] { transform: scaleY(0); transform-origin: 50% 100%; opacity: 1; }
 [data-fx="wipe"] { clip-path: inset(0 100% 0 0); opacity: 1; }
@@ -89,10 +94,15 @@ h1.t em { font-style: normal; color: var(--acc); }
 .g-navy .tag { color: var(--navy); }
 .tag.maize { background: var(--maize); color: var(--navy); }
 .tag.line { background: none; color: var(--fg2); box-shadow: inset 0 0 0 2px var(--line); }
+/* a closing statement: a navy band with a maize edge */
+.band { position: relative; box-sizing: border-box; padding: 26px 44px 28px 54px; background: var(--navy); color: var(--light); }
+.band::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 12px; background: var(--maize); }
+.band h3 { font: 600 38px/1.16 var(--sans); letter-spacing: -0.014em; margin: 0; text-wrap: balance; --bal: 1; }
+.band h3 em { font-style: normal; color: var(--maize); }
+.band p { font: 400 28px/1.3 var(--sans); color: var(--mist); margin: 12px 0 0; }
 .card { background: var(--card); box-shadow: 0 1px 0 var(--line), 0 18px 40px -28px rgba(10, 37, 64, 0.35); }
 .g-navy .card { box-shadow: inset 0 0 0 1px rgba(169, 189, 204, 0.16); }
 a { color: inherit; text-decoration-color: var(--acc); text-underline-offset: 0.18em; }
 
-@media (prefers-reduced-motion: reduce) {
-  [data-at], [data-until], [data-dim] { transition-duration: 0.01s !important; transition-delay: 0s !important; }
-}
+/* ?calm : a still deck. The device setting "reduce motion" is not followed (see engine/deck.js). */
+body.calm *, body.calm *::before, body.calm *::after { transition: none !important; animation: none !important; }

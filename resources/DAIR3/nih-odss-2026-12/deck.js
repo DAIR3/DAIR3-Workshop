@@ -1,7 +1,8 @@
 // DAIR3 briefing for NIH program officers and R25 training programs, December 2026.
 //
 // The running order and all the text. Every slide is a reusable module from resources/deck/modules.
-// Base: "DAIR3-NIH-ODSS presentation Dec. 2026.pptx.pdf" (one folder up). In the notes:
+// Base: "DAIR3-NIH-ODSS presentation Dec. 2026.pptx-Ver2.pdf" (one folder up), the second version of the base deck.
+// In the notes:
 //   BASE   wording and numbers taken from the base deck
 //   NEW    drafted for this candidate; the team has not seen it
 //   CHECK  a statement to confirm before the talk
@@ -66,40 +67,44 @@
     id: "gap", section: "The program", kicker: "The need", title: "What gaps we aim to fill",
     lines: [
       "Guidelines and standards about research rigor and reproducibility are plentiful.",
-      "Their impact is limited.",
-      "Researchers need practical skills and mindset to translate guidelines into actual practices, and pass along such practices to trainees and colleagues.",
+      "However, their impact is limited.",
+      "Researchers need to figure out how to translate guidelines into actual practice, implement in their actual work, and pass along this learning to trainees and colleagues.",
     ],
-    picture: { docs: ["FAIR", "CONSORT", "STROBE", "PRISMA", "ARRIVE", "TRIPOD", "MIAME"], gap: "The gap", bridge: "Skills + mindset", practice: "Daily\npractice", reach: ["Trainees", "Colleagues"] },
+    picture: { docs: ["FAIR", "CONSORT", "STROBE", "PRISMA", "ARRIVE", "TRIPOD", "MIAME"], gap: "The gap", bridge: "Translate + implement", practice: "Daily\npractice", reach: ["Trainees", "Colleagues"] },
     notes: [
       "Guidelines are plentiful. The pile on the right holds seven that most of this room knows.\n\nBASE: the three sentences, word for word. NEW: the drawing. CHECK: the seven names in the pile (FAIR, CONSORT, STROBE, PRISMA, ARRIVE, TRIPOD, MIAME) are examples chosen in drafting.",
-      "Click. Their impact is limited: between the documents and what happens at the bench or at the keyboard there is a gap.",
-      "Click. What closes the gap is skills and mindset, and a researcher who has them passes them to trainees and colleagues. That is the design of the program.",
+      "Click. However, their impact is limited: between the documents and what happens at the bench or at the keyboard there is a gap.",
+      "Click. Researchers have to work out how to translate a guideline into practice, implement it in their own work, and pass that learning to trainees and colleagues. That is the design of the program.\n\nCHECK: the sentence is word for word from the base deck, \"implement in their actual work\" included. NEW: the label on the bridge, \"Translate + implement\".",
     ],
   });
 
   D.use("split", {
     id: "teams", section: "The program", kicker: "Whom we train", title: "Why train teams of current researchers", photo: "photo_teams",
     lines: [
-      { head: "Faculty shape the study" },
-      { head: "Research staff shape the workflow “on the ground”" },
-      { head: "Complementary perspectives and skills", text: "Together they shape current research practices and train the future research workforce." },
+      { head: "Faculty shape the study." },
+      { head: "Research staff shape the workflow “on the ground”." },
+      { head: "They provide complementary perspectives and skills to shape the current research practices." },
+      { head: "They also need to train the future research workforce." },
+      { head: "But they have *few dedicated upskilling opportunities*.", close: true },
     ],
     notes: [
-      "We train people who are already doing research. Faculty decide the design of the study.\n\nBASE: the three statements and the photograph. The third statement of the base deck reads: \"They provide complementary perspectives and skills to shape the current research practices and train the future research workforce.\" It is split here into a heading and a sentence.",
+      "We train people who are already doing research. Faculty decide the design of the study.\n\nBASE: the five statements and the photograph.",
       "Click. Research staff decide how the work is actually done.",
-      "Click. A team that comes together goes home with both views, and trains the next people in the lab.",
+      "Click. Together they bring complementary perspectives and skills, and they shape how research is done today.",
+      "Click. They are also the people who train the next research workforce.",
+      "Click. And yet few upskilling opportunities are made for them. That is the place of DAIR-3.\n\nCHECK: the base deck reads \"little dedicated upskilling opportunities\"; this slide reads \"few\".",
     ],
   });
 
   D.use("stages", {
     id: "components", section: "The program", kicker: "How we train", title: "Training components",
     stages: [
-      { when: "Before the bootcamp", head: "Prepare", text: "Trainees complete a data challenge." },
-      { when: "Six-day bootcamp", head: "Practice", text: "Teams work through hands-on exercises. Each trainee leaves with an implementation plan." },
-      { when: "Year after the bootcamp", head: "Apply and teach", text: "Trainees work on a research or teaching project with a mentor, then share methods at home." },
+      { when: "Before the bootcamp", head: "Preparation", text: "Trainees complete a data challenge." },
+      { when: "Six-day bootcamp", head: "Intensive learning", text: "Teams work through hands-on exercises. Each trainee leaves with an implementation plan." },
+      { when: "Year after the bootcamp", head: "Implementation", text: "Trainees work on a research or teaching project with a mentor, then share methods at home." },
     ],
     notes: [
-      "Three components. Before the bootcamp, trainees complete a data challenge, so that everyone arrives having touched the same data.\n\nBASE: all text on this slide.",
+      "Three components: preparation, intensive learning, implementation. Before the bootcamp, trainees complete a data challenge, so that everyone arrives having touched the same data.\n\nBASE: all text on this slide.",
       "Click. Six days in person. Teams work through hands-on exercises, and each trainee leaves with an implementation plan.",
       "Click. Then a year with a mentor, on a research or teaching project, and the methods go home with them.",
     ],
@@ -115,11 +120,11 @@
       { name: "Interpretable predictive models", does: "Justify features and report model performance." },
       { name: "Reproducible workflows", does: "Version code and rebuild the analysis environment." },
       { name: "Data integration and meta-analysis", does: "Assess whether findings can be combined across studies." },
-      { name: "Large language models and AI agents", does: "Check model outputs and document human review." },
+      { name: "Large language models and agents", does: "Check model outputs and document human review." },
       { name: "Jackson Heart Study", does: "Use cohort documentation to interpret variables." },
     ],
     notes: [
-      "Eight units, from responsible conduct to the Jackson Heart Study. The next slide says what changed each year.\n\nBASE: the eight titles and the eight descriptions. CHECK: the base deck reads \"Large language models and SI agents\"; this slide reads \"AI agents\".",
+      "Eight units, from responsible conduct to the Jackson Heart Study. The next slide says what changed each year.\n\nBASE: the eight titles and the eight descriptions.",
       "Click. Every cell turns over. The front is the topic; the back is what a trainee does. Each of these is a verb that we can observe. Hold that thought for three slides.",
     ],
   });
@@ -127,14 +132,14 @@
   D.use("timeline", {
     id: "changes", section: "The curriculum", kicker: "Three cohorts", title: "How the curriculum changed each year",
     years: [
-      { year: "2024", head: "Launched the bootcamps", text: "Introduced the core curriculum and ALICE learning materials in Ann Arbor and Jackson.", chips: ["Ann Arbor", "Jackson", "ALICE"] },
-      { year: "2025", head: "Refined preparation and assessment", text: "Revised learning objectives, assessments and pre-bootcamp materials.", chips: ["Learning objectives", "Assessments", "Pre-bootcamp materials"] },
-      { year: "2026", head: "Added a common data challenge", text: "Expanded AI-agent instruction, added a Jackson Heart Study unit and updated ALICE.", chips: ["Data challenge", "AI agents", "Jackson Heart Study", "ALICE"] },
+      { year: "2024", head: "Launched the bootcamps", text: "Introduced the core curriculum and the digital learning system. Added content on large language models.", chips: ["Core curriculum", "Digital learning system", "Large language models"] },
+      { year: "2025", head: "Refined preparation and assessment", text: "Revised learning objectives, assessments and pre-bootcamp materials. Expanded the curriculum to include agentic systems.", chips: ["Learning objectives", "Assessments", "Pre-bootcamp materials", "Agentic systems"] },
+      { year: "2026", head: "Added a common data challenge", text: "Relaunched a newly designed digital learning system.", chips: ["Data challenge", "New learning system"] },
     ],
     notes: [
-      "2024: the first two bootcamps, in Ann Arbor and Jackson, with the core curriculum and the ALICE learning materials.\n\nBASE: all three rows. NEW: the labels under each row repeat words of the row.",
-      "Click. 2025: we revised the learning objectives, the assessments and the materials that trainees receive before the bootcamp. The next three slides show the method behind that revision.",
-      "Click. 2026: a common data challenge for everyone, more on AI agents, the Jackson Heart Study unit, and an updated ALICE.",
+      "2024: the first bootcamps, with the core curriculum and the digital learning system, and content on large language models from the start.\n\nBASE: the three rows, as revised by the speaker on December 14, 2026: the agentic systems moved from 2026 to 2025, and the hackathon and the Jackson Heart Study unit left the 2026 row (the unit has been in the curriculum since the first year). The first row of the base deck is one sentence joined by a comma; here it is two sentences. NEW: the labels under each row repeat words of the row.",
+      "Click. 2025: we revised the learning objectives, the assessments and the materials that trainees receive before the bootcamp, and we expanded the curriculum to include agentic systems. The next three slides show the method behind that revision.",
+      "Click. 2026: a common data challenge for everyone, and the digital learning system relaunched with a new design. That system is ALICE, four slides ahead.",
     ],
   });
 
@@ -230,14 +235,14 @@
     id: "alice", section: "ALICE", kicker: "Interactive system · Adaptive Learning Intelligence via Cognitive Engines",
     title: "In ALICE, the specification becomes *daily practice*",
     items: [
-      { name: "Curricular coherence", art: "coherence", text: "Every lesson carries its learning outcome. Every assessment item attaches to one outcome and has a banded rubric." },
-      { name: "Verification by several agents", art: "agents", text: "In learner mode, critics check each reply of the tutor against the outcome of the lesson. In researcher mode, independent agents examine a draft before it is used." },
+      { name: "Curricular coherence", art: "coherence", text: "Every lesson states its learning outcomes, one or several. Every assessment item attaches to one of them and has a banded rubric." },
+      { name: "Verification by several agents", art: "agents", text: "In learner mode, critics check each reply of the tutor against the outcomes of the lesson. In researcher mode, independent agents examine a draft before it is used." },
       { name: "Written assignments with AI-assisted grading", art: "grading", text: "Trainees submit written work. AI proposes a score, a rubric band and feedback. The instructor confirms or amends." },
       { name: "Measures of metacognition", art: "meta", note: "Schematic. It shows no data.", text: "Each trainee is compared with the cohort, for one lesson or for the whole course." },
       { name: "Visual maps and agile navigation", art: "map", text: "The course is a map. A trainee sees where they are and reaches any lesson in one step." },
     ],
     notes: [
-      "ALICE is the platform where trainees meet the curriculum. Five things it does. First, coherence: every lesson carries its outcome, every assessment item attaches to one outcome, and every item has a banded rubric. The triangle of three slides ago is built into the platform.\n\nNEW: this slide; the base deck has only the title \"Interactive system: ALICE\". Sources: the speaker's list of five capabilities; for capability 1, the manuscript \"From elenchus to explanation\", section \"The alignment chain\". The expansion of the name, Adaptive Learning Intelligence via Cognitive Engines, was given by the speaker.",
+      "ALICE is the platform where trainees meet the curriculum. Five things it does. First, coherence: every lesson states its learning outcomes, and a lesson can have several. Every assessment item attaches to one specific outcome, and every item has a banded rubric. The triangle of three slides ago is built into the platform.\n\nNEW: this slide; the base deck has only the title \"Interactive system: ALICE\". Sources: the speaker's list of five capabilities; for capability 1, the manuscript \"From elenchus to explanation\", section \"The alignment chain\" (\"every assessment item attaches to a specific SLO. The lesson at large is too coarse an attachment\"). The drawing shows one lesson with three outcomes and five items as an example; the speaker stated on December 14, 2026 that a lesson can have several outcomes. The expansion of the name, Adaptive Learning Intelligence via Cognitive Engines, was given by the speaker.",
       "Click. Second, verification by several agents. One agent writes; independent critics examine the draft; a harmonizer reconciles them; every critique is kept on record. In learner mode the critics check the tutor: did it question first, and explain only once the outcome was demonstrated? In researcher mode the same pattern examines a draft before it is used.\n\nSource for learner mode: \"From elenchus to explanation\", sections \"Two policies, one platform\" and \"Adversarial review of the gate\". CHECK: the sentence on researcher mode was drafted from the speaker's list; no document was read for it. CHECK: in the deployed learner mode the review is advisory (verdicts are recorded and the draft is delivered); the drawing therefore shows a record and no revision loop.",
       "Click. Third, written assignments. The trainee submits; the work is sealed; AI proposes a score, a rubric band and feedback for each item; the instructor confirms or amends, and closes the round. A resubmission opens a new round.\n\nSource: \"From elenchus to explanation\", section \"The evidence workflow\".",
       "Click. Fourth, measures of metacognition: each trainee compared with the cohort, for one lesson or for the whole course.\n\nCHECK: drafted from the speaker's list; no document was read for it. The drawing is a schematic and shows no data. Replace it with a screenshot if one is available.",
@@ -256,7 +261,7 @@
       { cap: "Lesson 2", head: "Request the data", text: "Manuscript proposals, data use agreements and ethical considerations. Trainees draft a mock proposal." },
     ],
     notes: [
-      "The Jackson Heart Study is the data set for in-depth projects. Unit 8 is new this year.\n\nBASE: the kicker and the title (\"Powerful datasets that we leverage: Jackson Heart Study: comprehensive data for in-depth projects\"). The base slide has no other content.",
+      "The Jackson Heart Study is the data set for in-depth projects. The unit has been part of the curriculum since the first year.\n\nBASE: the kicker and the title (\"Powerful datasets that we leverage: Jackson Heart Study: comprehensive data for in-depth projects\"). The base slide has no other content.",
       "Click. Three things trainees do: read the study design, use the codebooks to find the variables for a question, and learn how data are requested, with a mock manuscript proposal.\n\nNEW: the lead and the three cards, from curriculum/unit8_JHS.tex (time, learning objectives and assessment instruments). CHECK: add what the Jackson State colleagues want said about the cohort itself; nothing about its size or history is on this slide because the repository does not state it.",
     ],
   });
@@ -332,11 +337,69 @@
   D.use("demo", {
     id: "demo-ethics", section: "Demonstrations", n: 1, of: 3, title: "AI ethics",
     lead: "Unit 1 · Responsible conduct and ethics",
-    notes: "Live demonstration. This slide stays up while it runs.\n\nBASE: the title \"Demo: AI ethics\". CHECK: the presenter, and one line on what the room will see.",
+    notes: "The first demonstration. The three slides that follow belong to it: what trainees bring to the ethics sessions, the three questions the sessions build on, and what the room said about generative AI.\n\nBASE: the title \"Demo: AI ethics\". CHECK: the presenter, and whether anything runs live here; the mark on the right reads \"LIVE DEMO\".",
   });
+
+  D.use("cloud", {
+    id: "ethics-words", section: "Demonstrations", kicker: "Demo 1 · AI ethics · where trainees start",
+    title: "Trainees arrive thinking about *privacy and compliance*",
+    question: "What comes to mind when you think about ethics in data science?",
+    rows: [
+      [["Privacy", 3], ["IRB", 2], ["Confidentiality", 2]],
+      [["Reproducibility", 2], ["Truth and honesty", 2], ["Transparency", 2]],
+      [["Protecting patient data", 2], ["Integrity", 1], ["Security", 1], ["Fairness", 1]],
+      [["Beneficence", 1], ["Safety", 1], ["Reliability", 1], ["Informed consent", 1], ["Health equity", 1]],
+    ],
+    source: "Slido word cloud from two sessions: Ann Arbor (May 18, 2026, 45 participants) and San Antonio (June 8, 2026, 27 participants).",
+    notes: "At the start of the ethics session we ask one question: what comes to mind when you think about ethics in data science? The words arrive from the least frequent to the most frequent. Fairness, beneficence and health equity are there, in small type. The largest word is privacy, with IRB, confidentiality and protecting patient data around it. Trainees arrive thinking about privacy and compliance.\n\nBASE: the title, the question, the fifteen words, their three sizes, their rows and the source line. NEW: the order in which the words arrive, and the shape of the tiles.",
+  });
+
+  D.use("questions", {
+    id: "ethics-questions", section: "Demonstrations", kicker: "Demo 1 · AI ethics · the sessions",
+    title: "The ethics sessions build on *three questions*",
+    from: "Ethics of Biomedical Data Science (Ann Arbor, May 2026) and Responsible Conduct of Research with AI (San Antonio, June 2026)",
+    items: [
+      { q: "How do core bioethical principles apply?", points: ["Autonomy, beneficence, nonmaleficence and justice", "Consent, privacy and secondary use of data", "Cases: the Havasupai, Henrietta Lacks, and the DAIR^3^ challenge with Texas birth data"] },
+      { q: "How do principles expand in a sociotechnical systems framework?", points: ["Links among people, institutions and technology", "Effects on individuals and on populations", "Who the data represent, and who is left out"] },
+      { q: "How are principles put into practice through governance?", points: ["Organizational, state and federal policy", "Community engagement and anticipatory governance", "Trainees draft a governance framework for public health data"] },
+    ],
+    notes: [
+      "The two ethics sessions of 2026 build on three questions. First: how do the core bioethical principles apply? Autonomy, beneficence, nonmaleficence and justice; consent, privacy and the secondary use of data. The cases are the Havasupai, Henrietta Lacks, and our own data challenge with Texas birth data.\n\nBASE: all text on this slide. The third point of the first question reads in the base deck: \"Cases: the Havasupai, Henrietta Lacks, DAIR3 Challenge: using Texas birthrate data\".",
+      "Click. Second: how do the principles expand in a sociotechnical systems framework? The links among people, institutions and technology; effects on individuals and on populations; who the data represent, and who is left out.",
+      "Click. Third: how are principles put into practice through governance? Organizational, state and federal policy; community engagement and anticipatory governance. And the trainees draft a governance framework for public health data.",
+    ],
+  });
+
+  D.use("polls", {
+    id: "genai-norms", section: "Demonstrations", kicker: "Demo 1 · AI ethics · what the room said",
+    title: "Trainees use generative AI often but lack *clear lab norms*",
+    bars: {
+      q: "How do you use generative AI in your research?", sub: "Top five of nine options. Select all that apply. 34 respondents.",
+      rows: [
+        { label: "Editing manuscripts for grammar or clarity", pct: 88 }, { label: "Writing emails or letters", pct: 71 }, { label: "Writing code", pct: 62 },
+        { label: "Summarizing literature", pct: 59 }, { label: "Creating images", pct: 32 },
+      ],
+    },
+    shares: {
+      q: "Have you discussed appropriate uses of LLMs with your lab or research group?", unit: "27 respondents. One mark is one respondent.",
+      rows: [
+        { pct: 15, n: 4, label: "Yes, and it is very clear how I should be using LLMs", tone: "alert" },
+        { pct: 52, n: 14, label: "Yes, but I am still uncertain about how to use LLMs appropriately" },
+        { pct: 33, n: 9, label: "No", tone: "quiet" },
+      ],
+    },
+    close: "DAIR^3^ trains faculty and staff together to *set norms in local settings*",
+    source: "Slido polls, Responsible Conduct of Research with AI session, UT San Antonio, June 8, 2026.",
+    notes: [
+      "In San Antonio we asked the room how they use generative AI in their research. Thirty-four people answered and could choose several options. Eighty-eight percent edit manuscripts with it. Seventy-one percent write emails or letters. Sixty-two percent write code. Fifty-nine percent summarize literature.\n\nBASE: the title, both questions, every label and every percentage, and the source line; its two counts of respondents stand here under the two questions.",
+      "Click. Then we asked: have you discussed appropriate uses of LLMs with your lab or research group? Fifteen percent said yes, and it is very clear how I should be using them. Fifty-two percent said yes, but I am still uncertain. A third said no.\n\nNEW and CHECK: the marks, one for each respondent. The base deck gives percentages of 27 respondents; 4, 14 and 9 respondents are the only whole numbers that give 15, 52 and 33 percent.",
+      "Click. This is the case for training faculty and staff together: the norm is set in the lab, by the people who work there.\n\nBASE: the sentence, word for word.",
+    ],
+  });
+
   D.use("demo", {
     id: "demo-genai", section: "Demonstrations", n: 2, of: 3, title: "Generative AI",
-    lead: "Unit 7 · Large language models and AI agents",
+    lead: "Unit 7 · Large language models and agents",
     notes: "Live demonstration. This slide stays up while it runs.\n\nBASE: the title \"Demo: generative AI\". CHECK: the presenter, and one line on what the room will see.",
   });
   D.use("demo", {
@@ -348,81 +411,99 @@
 
   // ------------------------------------------------------------------ results
   D.use("towers", {
-    id: "reach", section: "Results", kicker: "Reach", title: "Six bootcamps have reached *225 researchers*", unit: "One dot is one researcher",
+    id: "reach", section: "Results", kicker: "Reach", title: "Six bootcamps, *225 trainees* from more than 50 institutions", unit: "One dot is one trainee",
     groups: [{ label: "2024", n: 67 }, { label: "2025", n: 69 }, { label: "2026", n: 89 }],
-    callout: { num: 46, text: "institutions represented in the 2026 cohort", sub: "Bootcamp sites across three years: Ann Arbor, Jackson and San Antonio." },
+    callout: { num: 58, text: "institutions represented", sub: "Bootcamp sites across three years: Ann Arbor, Jackson and San Antonio." },
     notes: [
-      "Six bootcamps in three years. Each dot is one researcher: 67, 69 and 89. Two hundred twenty-five in all.\n\nBASE: the title and the three counts (67 + 69 + 89 = 225).",
-      "Click. The 2026 cohort alone came from 46 institutions. The bootcamps were held in Ann Arbor, Jackson and San Antonio.\n\nBASE: the number 46 and both sentences.",
+      "Six bootcamps in three years. Each dot is one trainee: 67, 69 and 89. Two hundred twenty-five in all.\n\nBASE: the title and the three counts (67 + 69 + 89 = 225).",
+      "Click. They came from 58 institutions. The bootcamps were held in Ann Arbor, Jackson and San Antonio.\n\nBASE: the number 58 and \"institutions represented\". CHECK: the sentence about the three sites is from the first version of the base deck; the second version does not carry it.",
     ],
   });
 
   D.use("regroup", {
-    id: "who", section: "Results", kicker: "Trainees", title: "Who participated in 2026?", n: 89,
+    id: "who", section: "Results", kicker: "Trainees", title: "Who participated?", n: 100,
     views: [
-      { name: "Professional roles", groups: [{ label: "Faculty", pct: 36, n: 32 }, { label: "Staff", pct: 22, n: 20 }, { label: "Postdocs and graduate students", pct: 42, n: 37 }] },
-      { name: "Primary research area", groups: [{ label: "Clinical or healthcare research", pct: 38, n: 34 }, { label: "Omics", pct: 20, n: 18 }, { label: "Population research or epidemiology", pct: 17, n: 15 }, { label: "Molecular or cellular research", pct: 10, n: 9 }, { label: "Physiology", pct: 9, n: 8 }, { label: "Other", pct: 6, n: 5 }] },
+      { name: "Professional roles", groups: [{ label: "Faculty", pct: 36, n: 36 }, { label: "Staff", pct: 22, n: 22 }, { label: "Postdocs and graduate students", pct: 40, n: 40 }] },
+      { name: "Primary research area", groups: [{ label: "Clinical or healthcare research", pct: 35, n: 35 }, { label: "Population / epidemiology", pct: 23, n: 23 }, { label: "Omics", pct: 16, n: 16 }, { label: "Molecular / cellular research", pct: 8, n: 8 }, { label: "Physiology", pct: 8, n: 8 }, { label: "Other", pct: 10, n: 10 }] },
     ],
-    foot: "90% were at public research universities, 9% at private research universities and 1% at liberal arts colleges.",
-    source: "2026 cohort, 89 trainees. Percentages are rounded. Each trainee reported one primary research area.",
+    foot: "89% were at public research universities, 10% at private research universities and 1% at liberal arts colleges.",
+    source: "One dot is one percent of trainees. Percentages are rounded.",
     notes: [
-      "The same 89 dots of 2026, sorted by role. Faculty 36 percent, staff 22 percent, postdocs and graduate students 42 percent. This is the team model: the people who design studies and the people who run them.\n\nBASE: the percentages, the sentence about institutions and the footnote. CHECK: the base deck gives percentages only. The number of dots in each row (32, 20, 37) was computed from the rounded percentages of 89 and may differ from the true count by one.",
-      "Click. The same people by primary research area. Clinical or healthcare research leads, then omics, then population research.\n\nCHECK: the dots in each row (34, 18, 15, 9, 8, 5) were computed from the rounded percentages of 89.",
+      "Who they are, by role. Faculty 36 percent, staff 22 percent, postdocs and graduate students 40 percent. This is the team model: the people who design studies and the people who run them.\n\nBASE: the title, the percentages and the sentence about institutions. NEW: one dot for each percent. CHECK: the base deck no longer names a cohort or a number of trainees for these percentages, so the dots show percent and not people. CHECK: the three roles add to 98 percent in the base deck.",
+      "Click. The same trainees by primary research area. Clinical or healthcare research leads, then population research and epidemiology, then omics.\n\nBASE: the six areas and their percentages (they add to 100). NEW: the rows are in order of size, with \"Other\" last; the base deck lists omics before population research.",
     ],
   });
 
   D.use("tally", {
     id: "projects", section: "Results", kicker: "The year after", title: "What trainees did after the bootcamp",
-    total: { n: 82, text: "implementation projects reported across the 2024 and 2025 cohorts" },
+    total: { n: 82, text: "implementation projects by the 2024 and 2025 cohorts" },
     parts: [{ n: 47, label: "Biomedical research projects" }, { n: 22, label: "Research-resource projects" }, { n: 13, label: "Teaching projects" }],
     notes: [
-      "The third component is the year after. The 2024 and 2025 cohorts reported 82 implementation projects.\n\nBASE: all numbers and labels (47 + 22 + 13 = 82).",
+      "The third component is the year after. The 2024 and 2025 cohorts carried out 82 implementation projects.\n\nBASE: all numbers and labels (47 + 22 + 13 = 82).",
       "Click. Forty-seven were biomedical research projects.",
       "Click. Twenty-two built research resources.",
       "Click. Thirteen were teaching projects: the practice passed on.",
     ],
   });
 
-  D.use("case", {
-    id: "olorunfemi", section: "Results", kicker: "One trainee", title: "Improving a neuron-counting workflow",
-    img: "trainee_olorunfemi", name: "Temitope Olorunfemi", org: "University of Minnesota Duluth",
-    measure: "Relative error in the trainee’s neuron-counting pipeline", unit: "%",
-    before: { v: 16, label: "Earlier workflow" }, after: { v: 8, label: "Revised workflow" },
-    also: "Olorunfemi also incorporated DAIR^3^ materials into university courses.",
+  D.use("highlight", {
+    id: "highlight", section: "Results", kicker: "Implementation project highlight",
+    title: "Strengthening evidence synthesis in *Parkinson’s disease*",
+    people: [{ name: "Giulia Carli", img: "trainee_carli" }, { name: "Prabesh Kanel", img: "trainee_kanel" }], org: "University of Michigan",
+    questionLabel: "Research question",
+    question: "How does white matter lesion burden relate to motor and cognitive outcomes in Parkinson’s disease?",
+    helpHead: "How DAIR^3^ helped",
+    help: [
+      "The team focused the question by defining the population, exposure and outcomes. They set eligibility criteria before screening studies.",
+      "They searched the literature systematically and used independent, blinded data extraction.",
+    ],
+    funnel: [{ n: 2042, label: "records identified" }, { n: 456, label: "abstracts screened" }, { n: 96, label: "studies selected for full-text review" }],
+    close: "Carli and Kanel also applied these practices when supervising students and research staff.",
     notes: [
-      "One trainee. Temitope Olorunfemi, University of Minnesota Duluth, counts neurons. The relative error of the earlier pipeline was 16 percent.\n\nBASE: all text, both numbers and the photograph.",
-      "Click. After revising the workflow: 8 percent. Half the error.",
-      "Click. And the materials went into university courses.",
+      "One project in detail. Giulia Carli and Prabesh Kanel, University of Michigan. Their question: how does white matter lesion burden relate to motor and cognitive outcomes in Parkinson's disease?\n\nBASE: all text on this slide, the three numbers and the two photographs. The title of the base slide is \"Implementation project highlight: Strengthening evidence synthesis in Parkinson's disease\"; its first part is the line above the title here.",
+      "Click. How DAIR-3 helped. They focused the question by defining the population, the exposure and the outcomes, and they set eligibility criteria before screening. They searched systematically, and the data extraction was independent and blinded. Units 3 and 6 at work.\n\nCHECK: \"Units 3 and 6\" is the speaker's line, not on the slide; confirm or drop.",
+      "Click. The search identified 2,042 records. Each square is one record.\n\nNEW: the drawing, one square for each record.",
+      "Click. 456 abstracts were screened.\n\nCHECK: the drawing shows the 456 as part of the 2,042, and the 96 as part of the 456. Confirm that this is the flow of the review.",
+      "Click. 96 studies were selected for full-text review.",
+      "Click. And the practice went further than the paper: Carli and Kanel applied it when supervising students and research staff.",
     ],
   });
 
-  D.use("stories", {
-    id: "stories", section: "Results", kicker: "Three more", title: "How trainees changed research and teaching",
-    rows: [
-      { names: "Yunting Yin", org: "Stony Brook University", imgs: ["trainee_yin"], text: "Prepared veterans’ vocal-aging data for sharing with metadata, de-identification and a documented Docker workflow." },
-      { names: "Giulia Carli and Prabesh Kanel", org: "University of Michigan", imgs: ["trainee_carli", "trainee_kanel"], text: "Compared LLM-assisted screening with human evaluation in a Parkinson’s disease meta-analysis involving 2,042 search records." },
-      { names: "Bryan Fowler", org: "UT San Antonio", imgs: ["trainee_fowler"], text: "Designed three neuroscience assignments that teach students how to evaluate LLM outputs." },
+  // The first version of the base deck had a slide for one trainee, Temitope Olorunfemi ("Improving a neuron-counting
+  // workflow", 16% and 8% as two bars). The second version moves that project into the sample below. To bring the slide back, add:
+  //   D.use("case", { id: "olorunfemi", section: "Results", kicker: "One trainee", title: "Improving a neuron-counting workflow",
+  //     img: "trainee_olorunfemi", name: "Temitope Olorunfemi", org: "University of Minnesota Duluth",
+  //     measure: "Relative error in the trainee’s neuron-counting pipeline", unit: "%",
+  //     before: { v: 16, label: "Earlier workflow" }, after: { v: 8, label: "Revised workflow" },
+  //     also: "Olorunfemi also incorporated DAIR^3^ materials into university courses.", notes: ["", "", ""] });
+
+  D.use("samples", {
+    id: "samples", section: "Results", kicker: "One of each kind", title: "A sample of implementation projects",
+    cols: [
+      { cap: "Biomedical research", head: "More accurate neuron counts", text: "A computer vision workflow cut relative counting error from *16%* to *8%*.", name: "Temitope Olorunfemi", org: "University of Minnesota Duluth", img: "trainee_olorunfemi" },
+      { cap: "Research resources", head: "Sharing data on vocal aging", text: "A public repository that supports responsible sharing of voice data from veterans.", name: "Yunting Yin", org: "Stony Brook University", img: "trainee_yin" },
+      { cap: "Teaching", head: "Evaluating AI answers", text: "Neuroscience class assignments to guide students to assess answers from large language models.", name: "Bryan Fowler", org: "University of Texas San Antonio", img: "trainee_fowler" },
     ],
     notes: [
-      "Three more. Yunting Yin prepared veterans' vocal-aging data for sharing: metadata, de-identification, a documented Docker workflow. Units 2 and 5.\n\nBASE: all names, affiliations, texts and photographs.",
-      "Click. Giulia Carli and Prabesh Kanel compared LLM-assisted screening with human evaluation in a meta-analysis of Parkinson's disease, 2,042 search records. Units 6 and 7.",
-      "Click. Bryan Fowler designed three neuroscience assignments that teach students how to evaluate LLM outputs. The practice reached the classroom.",
+      "One project of each kind. Biomedical research: Temitope Olorunfemi, University of Minnesota Duluth, counts neurons. A computer vision workflow cut the relative counting error from 16 percent to 8 percent. Half the error.\n\nBASE: all text on this slide. NEW: the three photographs, which the first version of the base deck showed and the second does not.",
+      "Click. Research resources: Yunting Yin, Stony Brook University, built a public repository that supports responsible sharing of voice data from veterans.",
+      "Click. Teaching: Bryan Fowler, University of Texas San Antonio, wrote neuroscience class assignments that guide students to assess answers from large language models. The practice reached the classroom.",
     ],
   });
 
   D.use("followup", {
     id: "followup", section: "Results", kicker: "Follow-up survey", title: "What the 2025 cohort reported at follow-up",
-    asked: 69, answered: 50, lead: "*50 of 69* trainees responded to the follow-up survey (72%).",
+    asked: 69, answered: 50, lead: "*50 of 69* trainees responded. The program enabled the following:",
     rings: [
       { pct: 98, label: "Better understanding of rigor and reproducibility" },
-      { pct: 98, label: "Better able to apply rigor and reproducibility in their work" },
+      { pct: 98, label: "Better able to ensure rigor and reproducibility in their work" },
       { pct: 92, label: "Better able to apply data science and AI methods" },
     ],
-    callout: { num: [42, 48], text: "respondents to this item reported a change in how they conduct research (87.5%)." },
+    callout: { num: "87.5%", text: "changed how they do research", sub: "42 of 48 respondents to this item" },
     notes: [
-      "The 2025 cohort, a year later. Fifty of 69 trainees answered the follow-up survey, 72 percent.\n\nBASE: all numbers and labels.",
-      "Click. Ninety-eight percent reported a better understanding of rigor and reproducibility. Ninety-eight percent, better able to apply it in their work. Ninety-two percent, better able to apply data science and AI methods.",
-      "Click. The number that matters most: 42 of the 48 who answered this item reported a change in how they conduct research. These are self-reports; the question on the last slide asks what stronger evidence would look like.",
+      "The 2025 cohort, a year later. Fifty of 69 trainees answered the follow-up survey.\n\nBASE: the title, \"n=50\", \"The program enabled the following\", the four percentages and their labels. CHECK: \"50 of 69\" and \"42 of 48 respondents to this item\" are from the first version of the base deck; the second version gives only n=50 and 87.5%. They are kept here because 87.5% is 42 of 48, not a share of 50.",
+      "Click. Ninety-eight percent reported a better understanding of rigor and reproducibility. Ninety-eight percent, better able to ensure it in their own work. Ninety-two percent, better able to apply data science and AI methods.",
+      "Click. The number that matters most: 87.5 percent changed how they do research. These are self-reports; the discussion at the end can take up what stronger evidence would look like.",
     ],
   });
 
@@ -440,24 +521,24 @@
   D.use("mosaic", {
     id: "numbers", section: "Next", kicker: "What we told you", title: "Three years of DAIR^3^, in six numbers",
     cells: [
-      { n: 3, label: "years of bootcamps" }, { n: 6, label: "bootcamps in three cities" }, { n: 225, label: "researchers trained" },
-      { n: 46, label: "institutions in the 2026 cohort" }, { n: 82, label: "implementation projects, 2024 and 2025 cohorts" }, { n: 8, label: "curriculum units" },
+      { n: 3, label: "years of bootcamps" }, { n: 6, label: "bootcamps in three cities" }, { n: 225, label: "trainees" },
+      { n: 58, label: "institutions represented" }, { n: 82, label: "implementation projects, 2024 and 2025 cohorts" }, { n: 8, label: "curriculum units" },
     ],
-    notes: "Tell them what you told them. Three years, six bootcamps, 225 researchers; 46 institutions this year; 82 projects from the first two cohorts; eight units, each with outcomes, tasks and criteria that agree.\n\nNEW: this slide. Every number is on an earlier slide of the base deck.",
+    notes: "Tell them what you told them. Three years, six bootcamps, 225 trainees from 58 institutions; 82 projects from the first two cohorts; eight units, each with outcomes, tasks and criteria that agree.\n\nNEW: this slide. Every number is on an earlier slide of the base deck.",
   });
 
   D.use("roadmap", {
     id: "online", section: "Next", kicker: "Next steps and discussion", title: "Taking DAIR^3^ online",
     cols: [
-      { tag: "Year 4", head: "Develop the virtual course", text: "Refine preparation and mentoring. Adapt the hands-on exercises and feedback for remote learners." },
+      { tag: "Year 4", head: "Offer the last in-person training and develop the virtual course", text: "Refine preparation and mentoring. Adapt the hands-on exercises and feedback for remote learners." },
       { tag: "Year 5", head: "Offer the course online", text: "Plan a formal online offering, followed by freely available, self-paced materials. English and Spanish materials in year 5." },
     ],
-    ask: "What evidence would help NIH judge whether virtual trainees sustain these practices in their labs six to twelve months later?",
+    ask: "Discussion: How to better advance NIH goals?",
     contact: [["Program and curriculum:", "dair-3.org"], ["Contact:", "dair3-contact@umich.edu"]],
     notes: [
-      "Next. Year 4: develop the virtual course. Refine preparation and mentoring, and adapt the hands-on exercises and the feedback for remote learners.\n\nBASE: all text on this slide.",
+      "Next. Year 4: the last in-person training, and the development of the virtual course. Refine preparation and mentoring, and adapt the hands-on exercises and the feedback for remote learners.\n\nBASE: the two headings and the discussion question. CHECK: the sentence under each heading and the contact line are from the first version of the base deck; the second version does not carry them. \"English and Spanish materials in year 5\" was set by the speaker.",
       "Click. Year 5: offer it online, then release freely available, self-paced materials, with English and Spanish materials in year 5.",
-      "Click. And a question for you. What evidence would help NIH judge whether virtual trainees sustain these practices in their labs six to twelve months later? Stop here and listen.",
+      "Click. And the discussion: how can this program better advance NIH goals? Stop here and listen.",
     ],
   });
 })();

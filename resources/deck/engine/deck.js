@@ -23,7 +23,13 @@
 //   onLeave(ctx)           when the slide is left
 //   foot: false            no footer;  wipe: false  no hex wipe into this slide
 //
-// Address: #id or #id.step. Query: ?print (all slides, one to a page), ?headless (no motion, for screenshots).
+// Address: #id or #id.step. Query: ?print (all slides, one to a page), ?headless (no motion, for screenshots),
+// ?calm (no motion, for a viewer who asks for none).
+//
+// Motion is the same on every device. The engine does not follow the "reduce motion" setting of the device:
+// on a phone with that setting on, most of a deck stopped moving and nothing on the screen said why. A viewer
+// who wants a still deck adds ?calm to the address.
+// A canvas has its pixels only while its slide is on screen, so a phone holds one slide's canvases, not the deck's.
 "use strict";
 (() => {
   const D = (window.DAIR3 = { slides: [], modules: {}, kit: {}, meta: { title: "DAIR3", footer: "" } });
@@ -32,12 +38,14 @@
   const qs = new URLSearchParams(location.search);
   const PRINT = qs.has("print");
   const HEADLESS = qs.has("headless");
-  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const CALM = qs.has("calm");
   const W = 1920, H = 1080;
 
   D.css = (text) => {
     const st = document.createElement("style");
-    st.textContent = text;
+    // text-wrap: balance is not in every browser, and those that have it do not always agree: the engine balances
+    // these elements itself (see balance below), and finds them by the custom property written here
+    st.textContent = text.replace(/text-wrap:\s*balance/g, "text-wrap: balance; --bal: 1");
     document.head.appendChild(st);
   };
   D.deck = (meta) => Object.assign(D.meta, meta);
@@ -80,7 +88,7 @@
     const fmt = (v) => pre + v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
     cancelAnimationFrame(el.__raf);
     clearTimeout(el.__to);
-    if (instant || REDUCED || HEADLESS || PRINT) return void (el.textContent = fmt(to));
+    if (instant || CALM || HEADLESS || PRINT) return void (el.textContent = fmt(to));
     el.textContent = fmt(from);
     el.__to = setTimeout(() => {
       const t0 = performance.now();
@@ -93,9 +101,13 @@
     }, delay * 1000);
   };
   // a canvas drawn in frame coordinates (1920 x 1080), sharp at any window size
+  // Both kinds of canvas belong to the slide whose setup made them. The engine gives them their pixels (fit) when
+  // the slide comes on screen and takes them back (free) when it has left; a drawing must expect a canvas of size 0.
+  const own = (o) => { (building ? building.canvases : loose).push(o); if (PRINT || !building) o.fit(); return o; };
   K.canvas = (parent, cls = "") => {
     const cv = document.createElement("canvas");
     cv.className = cls;
+    cv.width = cv.height = 0;
     cv.style.cssText = "position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none";
     parent.appendChild(cv);
     const g = cv.getContext("2d");
@@ -105,27 +117,44 @@
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       g.setTransform(w / W, 0, 0, h / H, 0, 0);
     };
-    fitters.push(fit);
-    fit();
-    return { cv, g, fit };
+    return own({ cv, g, fit, free: () => { cv.width = cv.height = 0; } });
+  };
+  // a canvas of w x h frame pixels placed inside an element of the slide. dirty is true after it was cleared by a change of size.
+  K.boxCanvas = (parent, w, h) => {
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = 0;
+    cv.style.cssText = `display:block;width:${w}px;height:${h}px`;
+    parent.appendChild(cv);
+    const g = cv.getContext("2d");
+    const o = { cv, g, w, h, dirty: true };
+    o.fit = () => {
+      const k = Math.min(3, (PRINT ? 1 : scale) * (window.devicePixelRatio || 1));
+      const pw = Math.round(w * k), ph = Math.round(h * k);
+      if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; o.dirty = true; }
+      g.setTransform(pw / w, 0, 0, ph / h, 0, 0);
+    };
+    o.free = () => { cv.width = cv.height = 0; o.dirty = true; };
+    return own(o);
   };
   // a canvas that fills the window behind the frame (for grounds that bleed past it)
   K.bgCanvas = (bg) => {
     const cv = document.createElement("canvas");
+    cv.width = cv.height = 0;
     bg.appendChild(cv);
     const g = cv.getContext("2d");
-    const o = { cv, g, w: 0, h: 0, s: 1, ox: 0, oy: 0 };
-    const fit = () => {
+    const o = { cv, g, w: 0, h: 0, s: 1, ox: 0, oy: 0, dirty: true };
+    o.fit = () => {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      o.w = PRINT ? W : innerWidth; o.h = PRINT ? H : innerHeight;
-      o.s = PRINT ? 1 : scale; o.ox = PRINT ? 0 : offX; o.oy = PRINT ? 0 : offY;
-      cv.width = Math.round(o.w * dpr); cv.height = Math.round(o.h * dpr);
+      const w = PRINT ? W : innerWidth, h = PRINT ? H : innerHeight, s = PRINT ? 1 : scale, ox = PRINT ? 0 : offX, oy = PRINT ? 0 : offY;
+      const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+      if (cv.width === pw && cv.height === ph && o.s === s && o.ox === ox && o.oy === oy) return;
+      Object.assign(o, { w, h, s, ox, oy, dirty: true });
+      cv.width = pw; cv.height = ph;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      o.dirty = true;
     };
-    fitters.push(fit);
-    fit();
-    return o;
+    // onFree: set by the drawing, to drop what it derived from the canvas (an offscreen copy, for example)
+    o.free = () => { cv.width = cv.height = 0; o.w = o.h = 0; o.dirty = true; if (o.onFree) o.onFree(); };
+    return own(o);
   };
 
   // ---- SHA-256, so that every slide can carry the hash of its own text ------
@@ -167,7 +196,8 @@
 
   // ---- runtime -------------------------------------------------------------
   let scale = 1, offX = 0, offY = 0;
-  const fitters = [];
+  let building = null; // the slide whose setup is running
+  const loose = []; // canvases made outside a setup: always sized
   const S = []; // slide states
   let cur = -1, step = 0, busy = false, t0 = null;
   let deckEl, railEl, uiEl, wipeEl;
@@ -180,7 +210,8 @@
     st.setProperty("--s", PRINT ? 1 : scale);
     st.setProperty("--ox", (PRINT ? 0 : offX) + "px");
     st.setProperty("--oy", (PRINT ? 0 : offY) + "px");
-    fitters.forEach((f) => f());
+    loose.forEach((c) => c.fit());
+    S.forEach((s, i) => { if (PRINT || i === cur) s.canvases.forEach((c) => c.fit()); });
   }
 
   function mkCtx(s) {
@@ -192,12 +223,47 @@
       $: (q) => s.el.querySelector(q),
       $$: (q) => [...s.el.querySelectorAll(q)],
       // runs fn(t, dt) on every frame while this slide is on screen; t in seconds since the slide was entered
+      // dt is the time since the previous frame, in seconds, never more than 0.1: ease with it, not per frame
       loop: (fn) => s.loops.push(fn),
       // a timer that is cancelled when the step changes or the slide is left
       after: (sec, fn) => { if (ctx.instant) return fn(); const id = setTimeout(() => { timers.delete(id); fn(); }, sec * 1000); timers.add(id); },
       clear: () => { timers.forEach(clearTimeout); timers.clear(); },
     };
     return ctx;
+  }
+
+  // Balanced text, the same in every browser: for each block of text marked --bal that runs over more than one line,
+  // the narrowest width that keeps its number of lines and lets no word stick out. Fonts are embedded and loaded
+  // before this runs. Lines are counted from the boxes of the text itself, so a box of fixed height is not mistaken
+  // for a long text, and a superscript is not mistaken for a line.
+  function balance(root) {
+    const range = document.createRange();
+    for (const e of root.querySelectorAll("*")) {
+      if (![...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim())) continue;
+      const cs = getComputedStyle(e);
+      if (cs.getPropertyValue("--bal").trim() !== "1" || cs.display.startsWith("inline") || cs.display === "contents") continue;
+      const line = parseFloat(cs.lineHeight);
+      if (!e.offsetHeight || !(line > 0)) continue;
+      const tol = 0.45 * line * (e.getBoundingClientRect().height / e.offsetHeight);
+      const lines = () => {
+        range.selectNodeContents(e);
+        const mids = [];
+        for (const q of range.getClientRects()) { if (q.width < 0.5) continue; const m = (q.top + q.bottom) / 2; if (!mids.some((t) => Math.abs(t - m) < tol)) mids.push(m); }
+        return mids.length;
+      };
+      const n = lines();
+      if (n < 2) continue; // one line: nothing to balance
+      const was = e.style.maxWidth;
+      const narrow = () => lines() > n || e.scrollWidth > e.clientWidth + 1;
+      let lo = 0, hi = Math.ceil(e.offsetWidth);
+      while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1;
+        e.style.maxWidth = mid + "px";
+        if (narrow()) lo = mid; else hi = mid;
+      }
+      e.style.maxWidth = hi + "px";
+      if (narrow()) e.style.maxWidth = was; // never make a block worse
+    }
   }
 
   function build() {
@@ -207,14 +273,17 @@
       el.className = "slide g-" + (def.ground || "paper");
       el.dataset.id = def.id;
       el.innerHTML = '<div class="bg"></div><div class="frame"><div class="body"></div></div>';
-      const s = { def, i, el, bg: el.children[0], frame: el.children[1], body: el.children[1].children[0], loops: [], k: -1, tEnter: 0 };
+      const s = { def, i, el, bg: el.children[0], frame: el.children[1], body: el.children[1].children[0], loops: [], canvases: [], k: -1, tEnter: 0 };
       s.body.innerHTML = typeof def.html === "function" ? def.html(K) : def.html || "";
       deckEl.appendChild(el);
+      balance(s.body);
       // the bottom of the heading (kicker, title, lead) in frame pixels: modules place their content below --hy
       s.hy = Math.round(Math.max(0, ...[...s.body.querySelectorAll(".pad > .kicker, .pad > h1.t, .pad > .lead, .pad > .qrc")].map((e) => e.offsetParent.offsetTop + e.offsetTop + e.offsetHeight)));
       el.style.setProperty("--hy", s.hy + "px");
       s.ctx = mkCtx(s);
+      building = s;
       if (def.setup) def.setup(s.ctx);
+      building = null;
       let max = 0;
       s.el.querySelectorAll("[data-at],[data-until],[data-dim]").forEach((e) => { for (const a of ["at", "until", "dim"]) if (e.dataset[a] != null) max = Math.max(max, +e.dataset[a]); });
       s.steps = def.steps || max + 1;
@@ -241,7 +310,7 @@
     s.el.dataset.step = k;
     const prev = s.k;
     s.k = k;
-    s.ctx.instant = instant || REDUCED || HEADLESS || PRINT;
+    s.ctx.instant = instant || CALM || HEADLESS || PRINT;
     s.ctx.dir = dir;
     s.ctx.prev = prev;
     if (s.def.onStep) s.def.onStep(k, s.ctx);
@@ -255,20 +324,26 @@
   }
 
   function show(i, k = 0, { instant = false, dir = 1 } = {}) {
+    if (CALM) instant = true;
     i = K.clamp(i, 0, S.length - 1);
     const to = S[i], from = S[cur];
     k = K.clamp(k, 0, to.steps - 1);
     if (to === from) { apply(to, k, { instant, dir }); step = k; return sync(); }
     const swap = () => {
-      if (from) { from.el.classList.remove("cur"); from.ctx.clear(); if (from.def.onLeave) from.def.onLeave(from.ctx); }
+      if (from) {
+        from.el.classList.remove("cur"); from.ctx.clear(); if (from.def.onLeave) from.def.onLeave(from.ctx);
+        // once the outgoing slide has faded, its canvases give their memory back
+        if (!PRINT) setTimeout(() => { if (S[cur] !== from) from.canvases.forEach((c) => c.free()); }, 800);
+      }
       cur = i; step = k;
+      to.canvases.forEach((c) => c.fit());
       to.el.classList.add("cur");
       document.body.classList.toggle("dark", (to.def.ground || "paper") === "navy");
       document.body.classList.toggle("norail", to.def.rail === false);
       enter(to, k, instant);
       sync();
     };
-    const wipe = !instant && !REDUCED && !HEADLESS && from && dir > 0 && to.def.wipe !== false && (to.def.wipe || to.def.section !== from.def.section);
+    const wipe = !instant && !HEADLESS && from && dir > 0 && to.def.wipe !== false && (to.def.wipe || to.def.section !== from.def.section);
     if (wipe) hexWipe(swap, to.def.ground === "navy"); else swap();
   }
 
@@ -332,7 +407,8 @@
     const s = S[cur];
     if (!s) return;
     [...railEl.children].forEach((b, i) => { b.classList.toggle("past", i < cur); b.classList.toggle("now", i === cur); });
-    if (!PRINT) history.replaceState(null, "", "#" + s.def.id + (step ? "." + step : ""));
+    // some browsers refuse to rewrite the address of a local file; the deck works without it
+    if (!PRINT) try { history.replaceState(null, "", "#" + s.def.id + (step ? "." + step : "")); } catch (e) {}
     if (notesEl) drawNotes();
     document.title = (s.def.title ? s.def.title + " · " : "") + D.meta.title;
   }
@@ -361,11 +437,16 @@
       b.innerHTML = `<div class="th"></div><span><i>${String(i + 1).padStart(2, "0")}</i>${K.esc(s.def.title || s.def.id)}</span>`;
       b.addEventListener("click", (e) => { e.stopPropagation(); toggleOver(); jump(i); });
       overEl.appendChild(b);
-      // the thumbnail is a copy of the slide at its last step
-      if (i !== cur) apply(s, s.steps - 1, { instant: true });
+      // the thumbnail is a copy of the slide at its last step; its canvases are drawn once and copied small
+      if (i !== cur) { s.canvases.forEach((c) => c.fit()); apply(s, s.steps - 1, { instant: true }); s.loops.forEach((fn) => fn(4, s.ctx, 0)); }
       const th = b.firstChild, copy = s.el.cloneNode(true);
       copy.classList.add("cur", "instant");
-      copy.querySelectorAll("canvas").forEach((c, j) => { const src = s.el.querySelectorAll("canvas")[j]; try { c.getContext("2d").drawImage(src, 0, 0); } catch (e) {} });
+      copy.querySelectorAll("canvas").forEach((c, j) => {
+        const src = s.el.querySelectorAll("canvas")[j], f = Math.min(1, 480 / (src.width || 1));
+        c.width = Math.max(1, Math.round(src.width * f)); c.height = Math.max(1, Math.round(src.height * f));
+        try { c.getContext("2d").drawImage(src, 0, 0, c.width, c.height); } catch (e) {}
+      });
+      if (i !== cur) s.canvases.forEach((c) => c.free());
       th.appendChild(copy);
       requestAnimationFrame(() => { copy.style.transform = "scale(" + th.clientWidth / W + ")"; copy.style.setProperty("--s", 1); copy.style.setProperty("--ox", "0px"); copy.style.setProperty("--oy", "0px"); });
     });
@@ -373,7 +454,7 @@
     const c = overEl.querySelector('[aria-current="true"]');
     if (c) c.scrollIntoView({ block: "center" });
   }
-  const KEYS = [["Right arrow, space, click", "next step"], ["Left arrow, right click", "back"], ["O", "all slides"], ["N", "speaker notes and clock"], ["F", "full screen"], ["B", "black screen"], ["T", "restart the clock"], ["Home, End", "first slide, last slide"], ["?", "this list"]];
+  const KEYS = [["Right arrow, space, click or tap, swipe left", "next step"], ["Left arrow, right click, swipe right", "back"], ["O", "all slides"], ["N", "speaker notes and clock"], ["F", "full screen"], ["B", "black screen"], ["T", "restart the clock"], ["Home, End", "first slide, last slide"], ["?", "this list"]];
   function toggleHelp() {
     if (helpEl) { helpEl.remove(); helpEl = null; return; }
     helpEl = document.createElement("div");
@@ -394,27 +475,42 @@
       else if (k === "End") jump(S.length - 1, 99);
       else if (k === "o" || k === "O") toggleOver();
       else if (k === "n" || k === "N") toggleNotes();
-      else if (k === "f" || k === "F") { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }
+      else if (k === "f" || k === "F") { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); }
       else if (k === "b" || k === "B" || k === ".") document.body.classList.toggle("blk");
       else if (k === "t" || k === "T") { t0 = performance.now(); notesEl && drawNotes(); }
       else if (k === "?" || k === "/") toggleHelp();
     });
-    deckEl.addEventListener("click", (e) => { if (e.target.closest("a,button,[data-nonav]")) return; next(); });
+    // touch: a tap is a click and steps forward; a swipe to the left steps forward, a swipe to the right steps back
+    let touch = null, swiped = 0;
+    deckEl.addEventListener("touchstart", (e) => { touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+    deckEl.addEventListener("touchend", (e) => {
+      if (!touch || overEl) return;
+      const t = e.changedTouches[0], dx = t.clientX - touch.x, dy = t.clientY - touch.y;
+      touch = null;
+      if (Math.abs(dx) < 44 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+      swiped = performance.now();
+      if (dx < 0) next(); else prev();
+    }, { passive: true });
+    deckEl.addEventListener("click", (e) => { if (e.target.closest("a,button,[data-nonav]") || performance.now() - swiped < 500) return; next(); });
     addEventListener("contextmenu", (e) => { if (e.target.closest("#deck")) { e.preventDefault(); prev(); } });
     let idle;
     const wake = () => { document.body.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add("idle"), 2600); };
     addEventListener("pointermove", wake);
     wake();
     addEventListener("resize", layout);
+    addEventListener("orientationchange", () => setTimeout(layout, 250));
+    if (window.visualViewport) visualViewport.addEventListener("resize", layout);
     addEventListener("hashchange", () => { const [i, k] = fromHash(); if (i >= 0 && (i !== cur || k !== step)) jump(i, k); });
   }
   const fromHash = () => { const m = /^#([\w-]+)(?:\.(\d+))?$/.exec(location.hash); return m ? [S.findIndex((s) => s.def.id === m[1]), +(m[2] || 0)] : [-1, 0]; };
 
+  let lastFrame = 0;
   function frameLoop(now) {
-    const s = S[cur];
+    const s = S[cur], dt = K.clamp((now - lastFrame) / 1000, 0, 0.1);
+    lastFrame = now;
     if (s && s.loops.length && !document.body.classList.contains("blk")) {
       const t = (now - s.tEnter) / 1000;
-      for (const fn of s.loops) fn(t, s.ctx);
+      for (const fn of s.loops) fn(t, s.ctx, dt);
     }
     requestAnimationFrame(frameLoop);
   }
@@ -424,13 +520,14 @@
       uiEl = document.getElementById("ui");
       wipeEl = document.getElementById("wipe");
       if (PRINT) document.body.classList.add("print");
+      if (CALM) document.body.classList.add("calm");
       if (document.fonts && document.fonts.load) await Promise.all(['600 40px "Plex Sans"', '400 40px "Plex Sans"', '500 20px "Plex Mono"', 'italic 400 40px "Plex Serif"'].map((f) => document.fonts.load(f).catch(() => {})));
       layout();
       build();
       buildRail();
       layout();
       if (PRINT) {
-        S.forEach((s) => { apply(s, s.steps - 1, { instant: true }); s.loops.forEach((fn) => fn(4, s.ctx)); });
+        S.forEach((s) => { apply(s, s.steps - 1, { instant: true }); s.loops.forEach((fn) => fn(4, s.ctx, 0)); });
       } else {
         controls();
         const [i, k] = fromHash();
