@@ -114,13 +114,16 @@ The frame is 1920 by 1080 and is scaled to the window. `K.head(options, K, maxWi
 | `plan` | text.js | One sentence, then the parts of the talk as stations | 2 |
 | `statements` | text.js | Statements that arrive one at a time; optional drawing of guidelines, gap and practice | one per line |
 | `split` | text.js | Numbered statements beside a photograph; a line with `close: true` is drawn as the closing band | one per line |
-| `quotes` | text.js | One quotation with its author, then a second | 2 |
+| `quotes` | text.js | One quotation with its author, then a second; long quotations are set smaller | 2 |
+| `pairs` | text.js | Rows that set two things side by side (what is asked, what is checked), one step for each side, then a closing band | 3 |
+| `discuss` | text.js | A statement with a short list, then numbered questions for the room on a navy panel | 2 |
 | `roadmap` | text.js | What comes next in columns, a question, contact lines | columns + 1 |
 | `people` | people.js | Portraits in hexagons, with counts of people and institutions | 1 |
 | `stories` | people.js | People in rows, each with what they did | one per row |
 | `stages` | curriculum.js | Stages on one track | one per stage |
-| `honeycomb` | curriculum.js | Units as hexagons that turn over to show what trainees do | 2 |
+| `honeycomb` | curriculum.js | Units as hexagons that turn over to show what trainees do; for six cells or fewer, an optional column on the right (a list, a note, a closing band) | 2 |
 | `timeline` | curriculum.js | Years down a line | one per year |
+| `hive` | curriculum.js | Units and years on one slide: a cluster of hexagons beside the title (rows of 3, 2, 3), the years in a column; the cells turn over; a unit may carry a mark such as "Shown today" | 2 |
 | `alignment` | alignment.js | Outcomes, tasks and criteria join into a triangle, then stop agreeing | 3 |
 | `slo` | alignment.js | A weak outcome is examined against four parts, then rewritten | 2 per example + 1 |
 | `admissible` | alignment.js | Personalized paths wander; with a specification they stay in the course | 2 |
@@ -130,15 +133,17 @@ The frame is 1920 by 1080 and is scaled to the window. `K.head(options, K, maxWi
 | `followup` | data.js | Response dots, ring gauges, a callout (a number, a pair `[a, b]` or a string such as `"87.5%"`) | 3 |
 | `case` | data.js | One person and one measure, before and after | 3 |
 | `mosaic` | data.js | Numbers in hexagons | 1 |
+| `snapshot` | data.js | A program on one slide: towers of dots by year, bars of shares on one scale, one share as the main number, projects by kind. Every mark starts at the same moment | 1 |
 | `board` | answers.js | A question, then every answer on a board of tiles; the most frequent answer lights up | 3 |
 | `spread` | answers.js | The same answers as dots on a logarithmic axis, why they differ, what follows | points + 2 |
+| `answers` | answers.js | `board` and `spread` on one slide: the question and the board; every tile travels to its place on the axis and becomes a dot; a closing band | 3 |
 | `cloud` | polls.js | The words of a poll as tiles in three sizes; the rarest arrive first | 1 |
 | `questions` | polls.js | Numbered questions in columns, each with its points | one per question |
 | `polls` | polls.js | One poll as bars, one as shares with a mark per respondent, then a closing band | 3 |
 | `highlight` | project.js | One project: who and the question, what helped, a funnel with one square per record, a closing band | 3 + funnel stages |
 | `samples` | project.js | Projects in columns, one of each kind, with portraits | one per column |
 | `tour` | showcase.js | A list of capabilities with a drawing for the one in focus | one per item |
-| `feature` | showcase.js | A lead, cards, and optionally sources on an axis of years | 2 or 3 |
+| `feature` | showcase.js | A lead, cards, and optionally sources on an axis of years, or a strip of numbered steps under the cards | 2 or 3 |
 | `demo` | showcase.js | The slide that stands while a live demonstration runs | 1 |
 | `settings` | settings.js | The choices a viewer can make: the palette for color vision, and motion or stillness. Put it last | 1 |
 
@@ -146,7 +151,7 @@ Any module that draws its heading with `K.head` also accepts `qr: "https://..."`
 
 The options of each module are listed in the comment at the top of its file. `.band` (in `engine/theme.css`) is the navy band with a maize edge that closes a slide with one sentence. `K.boxCanvas(parent, w, h)` gives a canvas inside the layout for a drawing with many marks (the 2,042 squares of `highlight`). `K.hexfield(ctx, options)` in `00-hexfield.js` draws the animated hexagon ground used by the navy slides. The drawings of the `tour` module are functions in `DAIR3.kit.art`; an item may also give its own HTML.
 
-Limits to know: `honeycomb`, `timeline`, `towers` and `mosaic` fill the height of the frame and expect a title of one line.
+Limits to know: `honeycomb`, `timeline`, `towers`, `mosaic`, `snapshot` and `answers` fill the height of the frame and expect a title of one line. `hive` expects a title of at most two lines, 740 px wide, and draws its cluster for up to eight units.
 
 ## Look
 

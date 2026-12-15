@@ -8,6 +8,12 @@
 //                 { id, section, kicker, title, lines: [{ head, text, close }], photo, notes }
 //   "quotes"      one quotation with its author, and a second, shorter one
 //                 { id, section, kicker, title, main: { text, name, role, img }, side: { text, by }, notes }
+//                 long quotations are set smaller, so that both fit
+//   "pairs"       rows that set two things side by side (what is asked, what is checked), one step for each side, then a band
+//                 { id, section, kicker, title, cols: [label of the rows, label of side a, label of side b],
+//                   rows: [{ name, a, b }], close: { head, text }, notes }
+//   "discuss"     a statement with a short list on the left, then questions for the room on a navy panel
+//                 { id, section, kicker, title, head, text, listCap, list: [..], panelCap, questions: [..], notes }
 //   "roadmap"     columns of what comes next, a question for the room, and contact lines
 //                 { id, section, kicker, title, cols: [{ tag, head, text }], ask, contact: [..], notes }
 "use strict";
@@ -55,6 +61,33 @@
   .spl-photo.on { clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%); }
   .spl-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; }
 
+  .pr { display: flex; flex-direction: column; }
+  .pr-head, .pr-row { display: grid; grid-template-columns: 350px 1fr 1fr; gap: 0 40px; }
+  .pr-head { padding: 0 0 14px; }
+  .pr-head .cap.b { color: var(--acc); padding-left: 26px; }
+  .pr-row { padding: 18px 0 20px; border-top: 2px solid var(--line); align-items: start; }
+  .pr-row h3 { display: grid; grid-template-columns: 46px 1fr; gap: 0 16px; align-items: start; font: 600 31px/1.14 var(--sans); letter-spacing: -0.012em; margin: 0; }
+  .pr-row h3 i { width: 46px; height: 52px; background: var(--ink); color: var(--paper); display: grid; place-items: center; font: 600 22px/1 var(--sans); font-style: normal; }
+  .pr-row h3 span { padding-top: 8px; text-wrap: balance; }
+  .pr-row p { font: 400 26px/1.3 var(--sans); color: var(--fg2); margin: 6px 0 0; }
+  .pr-row p.b { color: var(--fg); font-weight: 500; padding-left: 20px; border-left: 6px solid var(--maize); }
+  .pr .pr-close { margin-top: auto; }
+
+  .dq { display: grid; grid-template-columns: 640px 1fr; gap: 0 76px; }
+  .dq-left h3 { font: 600 52px/1.1 var(--sans); letter-spacing: -0.02em; margin: 6px 0 20px; text-wrap: balance; }
+  .dq-left h3 em { font-style: normal; color: var(--acc); }
+  .dq-left p { font: 400 30px/1.3 var(--sans); color: var(--fg2); margin: 0; text-wrap: pretty; }
+  .dq-left .cap { margin: 44px 0 16px; padding-top: 26px; border-top: 4px solid var(--acc); }
+  .dq-left ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .dq-left li { position: relative; padding-left: 34px; font: 500 31px/1.2 var(--sans); }
+  .dq-left li::before { content: ""; position: absolute; left: 0; top: 8px; width: 18px; height: 21px; background: var(--slate); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .dq-panel { box-sizing: border-box; padding: 40px 48px 44px; background: var(--navy); color: var(--light); display: flex; flex-direction: column; }
+  .dq-panel .cap { color: var(--maize); margin: 0 0 8px; }
+  .dq-panel ol { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; justify-content: space-around; }
+  .dq-panel li { display: grid; grid-template-columns: 50px 1fr; gap: 0 24px; align-items: center; font: 500 33px/1.2 var(--sans); letter-spacing: -0.008em; }
+  .dq-panel li i { width: 50px; height: 57px; background: var(--maize); color: var(--navy); display: grid; place-items: center; font: 600 24px/1 var(--sans); font-style: normal; }
+  .dq-panel li span { text-wrap: balance; }
+
   .qt { display: grid; grid-template-columns: 1090px 1fr; gap: 70px; }
   .qt-main { position: relative; box-sizing: border-box; padding: 58px 64px; background: var(--navy); color: var(--light); }
   .qt-main q { display: block; quotes: none; font: 400 italic 58px/1.2 var(--serif); letter-spacing: -0.008em; text-wrap: balance; }
@@ -66,6 +99,10 @@
   .qt-side { padding-top: 30px; }
   .qt-side .mk { color: var(--teal); }
   .qt-side q { display: block; quotes: none; font: 400 italic 42px/1.26 var(--serif); color: var(--ink); }
+  .qt.long .qt-main { padding: 46px 56px; }
+  .qt.long .qt-main q { font-size: 36px; line-height: 1.3; text-wrap: wrap; }
+  .qt.long .qt-main .mk { height: 50px; }
+  .qt.long .qt-side q { font-size: 32px; line-height: 1.32; }
   .qt-side p { margin: 34px 0 0; font: 500 20px/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--teal); }
 
   .rd { display: flex; flex-direction: column; top: calc(var(--hy) + 70px); bottom: 90px; }
@@ -132,9 +169,34 @@
   DAIR3.module("quotes", (o, K) => ({
     ...meta(o),
     html: () => `${head(o, K)}
-      <div class="area qt"><div class="qt-main" data-at="0" data-fx="wipe" style="--d:.3s"><span class="mk">“</span><q data-at="0" data-fx="rise" style="--d:.9s">${K.md(o.main.text)}</q>
+      <div class="area qt${(o.main.text + o.side.text).length > 330 ? " long" : ""}"><div class="qt-main" data-at="0" data-fx="wipe" style="--d:.3s"><span class="mk">“</span><q data-at="0" data-fx="rise" style="--d:.9s">${K.md(o.main.text)}</q>
         <div class="qt-who" data-at="0" data-fx="rise" style="--d:1.4s">${o.main.img ? `<img alt="" src="${K.asset(o.main.img)}">` : ""}<div><b>${K.esc(o.main.name)}</b><span>${K.md(o.main.role)}</span></div></div></div>
       <div class="qt-side" data-at="1" data-fx="rise"><span class="mk">“</span><q>${K.md(o.side.text)}</q><p>${K.esc(o.side.by)}</p></div></div>`,
+  }));
+
+  DAIR3.module("pairs", (o, K) => ({
+    ...meta(o), steps: o.close ? 3 : 2,
+    html: () => `${head(o, K, 1696)}
+      <div class="area pr">
+        <div class="pr-head"><span class="cap" data-at="0" data-fx="fade" style="--d:.3s">${K.esc(o.cols[0])}</span><span class="cap" data-at="0" data-fx="fade" style="--d:.3s">${K.esc(o.cols[1])}</span><span class="cap b" data-at="1" data-fx="fade">${K.esc(o.cols[2])}</span></div>
+        ${o.rows.map((r, i) => `<div class="pr-row" data-at="0" data-fx="rise" style="--d:${(0.35 + i * 0.12).toFixed(2)}s"><h3><i class="hex">${i + 1}</i><span>${K.md(r.name)}</span></h3><p>${K.md(r.a)}</p><p class="b" data-at="1" data-fx="left" style="--d:${(i * 0.12).toFixed(2)}s">${K.md(r.b)}</p></div>`).join("")}
+        ${o.close ? `<div class="band pr-close" data-at="2" data-fx="wipe"><h3>${K.md(o.close.head)}</h3>${o.close.text ? `<p>${K.md(o.close.text)}</p>` : ""}</div>` : ""}
+      </div>`,
+  }));
+
+  DAIR3.module("discuss", (o, K) => ({
+    ...meta(o), steps: 2,
+    html: () => `${head(o, K, 1696)}
+      <div class="area dq">
+        <div class="dq-left">
+          <h3 data-at="0" data-fx="rise" style="--d:.3s">${K.md(o.head)}</h3>
+          ${o.text ? `<p data-at="0" data-fx="rise" style="--d:.45s">${K.md(o.text)}</p>` : ""}
+          <div class="cap" data-at="0" data-fx="fade" style="--d:.8s">${K.esc(o.listCap || "")}</div>
+          <ul>${(o.list || []).map((t, i) => `<li data-at="0" data-fx="left" style="--d:${(0.9 + i * 0.1).toFixed(2)}s">${K.md(t)}</li>`).join("")}</ul>
+        </div>
+        <div class="dq-panel" data-at="1" data-fx="wipe"><div class="cap">${K.esc(o.panelCap || "")}</div>
+          <ol>${o.questions.map((q, i) => `<li data-at="1" data-fx="rise" style="--d:${(0.4 + i * 0.13).toFixed(2)}s"><i class="hex">${i + 1}</i><span>${K.md(q)}</span></li>`).join("")}</ol></div>
+      </div>`,
   }));
 
   DAIR3.module("roadmap", (o, K) => ({

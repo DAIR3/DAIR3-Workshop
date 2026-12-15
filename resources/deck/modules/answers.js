@@ -9,6 +9,11 @@
 //              { id, section, kicker, title, answers, modal, decades: 7, range, ratio,
 //                points: [{ head, text }, ...], close: { head, text }, notes }
 //              one step for the plot, one for each point, one for the close
+//   "answers"  both on one slide, in three steps: the question and the board; every tile travels to its place on the
+//              logarithmic axis and becomes a dot; the closing band
+//              { id, section, kicker, title, label, question, lines: [text under the board, text under the plot],
+//                answers, modal, decades: 7, range, ratio, close: { head, text }, notes }
+//              a person who reported two numbers keeps both tiles in one row, so the board may show that person one place later
 "use strict";
 (() => {
   DAIR3.css(`
@@ -55,6 +60,29 @@
   .sp-close h3 { font: 600 40px/1.16 var(--sans); letter-spacing: -0.014em; margin: 0 0 14px; text-wrap: balance; }
   .sp-close h3 em { font-style: normal; color: var(--maize); }
   .sp-close p { font: 400 28px/1.3 var(--sans); color: var(--mist); margin: 0; }
+
+  .mg-top .cap { margin: 0 0 12px; }
+  .mg-q { font: 400 italic 42px/1.15 var(--serif); margin: 0; white-space: nowrap; }
+  .mg-stage { position: absolute; left: 0; top: 100px; width: 1696px; height: 430px; }
+  .mg-stage .sp-range { top: 44px; }
+  .mg-stage .mg-ax { position: absolute; left: 0; top: 0; width: 1696px; height: 430px; overflow: visible; }
+  /* one element for each answer: a tile of the board at step 0, a dot of the plot from step 1 on */
+  .mg .mg-it { position: absolute; box-sizing: border-box; left: var(--tx); top: var(--ty); width: var(--tw); height: 108px; border-radius: var(--tr, 6px); background-color: var(--navy); color: var(--paper); display: grid; place-items: center; font: 500 37px/1 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; transform-origin: 50% 0; transform: perspective(700px) rotateX(-88deg); }
+  .mg .mg-it.on { transform: none; transition: opacity 0.3s ease var(--d), transform 0.7s var(--e-back) var(--d), left 1s var(--e-io) var(--m), top 1s var(--e-io) var(--m), width 0.7s var(--e-io) var(--m), height 0.7s var(--e-io) var(--m), border-radius 0.7s ease var(--m), background-color 0.6s ease var(--m), box-shadow 0.6s ease var(--m); }
+  .mg-it b { font-weight: 500; transition: opacity 0.25s ease var(--m); }
+  .mg-it::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: rgba(250, 248, 243, 0.22); transition: opacity 0.25s ease; }
+  .mg:not([data-s="0"]) .mg-it { left: var(--dx); top: var(--dy); width: 22px; height: 22px; border-radius: 11px; }
+  .mg:not([data-s="0"]) .mg-it b, .mg:not([data-s="0"]) .mg-it::after { opacity: 0; }
+  .mg:not([data-s="0"]) .mg-it.m { background-color: var(--teal); }
+  .mg:not([data-s="0"]) .mg-it.h { background-color: var(--paper); box-shadow: inset 0 0 0 2.5px var(--navy); }
+  .mg-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 172px; }
+  .mg-lines { position: absolute; inset: 0; display: grid; grid-template-columns: 660px 1fr; gap: 0 80px; align-items: center; border-top: 2px solid var(--line); }
+  .mg-l1 { font: 400 32px/1.3 var(--sans); color: var(--fg2); margin: 0; text-wrap: pretty; }
+  .mg-l1 em { font-style: normal; font-weight: 600; color: var(--fg); }
+  .mg-l2 { font: 600 46px/1.14 var(--sans); letter-spacing: -0.016em; margin: 0; text-wrap: balance; }
+  .mg-l2 em { font-style: normal; color: var(--acc); }
+  .mg-foot .mg-close { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; }
+  .mg-foot .mg-close h3 { font-size: 40px; }
   `);
 
   const meta = (o) => ({ id: o.id, title: o.title.replace(/[*^]/g, ""), section: o.section, notes: o.notes });
@@ -97,6 +125,86 @@
           let busy = false;
           cells.forEach((c, i) => {
             if (t < 0.9 + i * 0.05) { busy = true; if (n % 3 === 0) c.textContent = c.dataset.v.replace(/\d/g, () => Math.floor(rnd() * 10)); } else if (c.textContent !== c.dataset.v) c.textContent = c.dataset.v;
+          });
+          n++;
+          if (busy) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      },
+      onLeave() { cancelAnimationFrame(raf); },
+    };
+  });
+
+  DAIR3.module("answers", (o, K) => {
+    const COLS = 7, TW = 228, TH = 108, GX = (1696 - COLS * TW) / (COLS - 1), GY = 18, TY = 30;
+    const AX = 70, AW = 1556, N = o.decades || 7, DEC = AW / N, AY = 318, R = 11, STEP = 24, BY = AY + 70;
+    const X = (v) => AX + Math.log10(v) * DEC;
+    // the board: one place for each number; the two numbers of one person stay side by side in one row
+    const its = [], queue = o.answers.map((a) => a.split(" or "));
+    let slot = 0;
+    while (queue.length) {
+      let i = 0;
+      if ((slot % COLS) + queue[0].length > COLS) { i = queue.findIndex((q) => q.length === 1); if (i < 0) { slot += COLS - (slot % COLS); i = 0; } }
+      const parts = queue.splice(i, 1)[0];
+      parts.forEach((p, j) => {
+        const col = slot % COLS, row = Math.floor(slot / COLS), join = parts.length > 1;
+        its.push({ s: j ? "or " + p : p, v: +p.replace(/,/g, ""), modal: !j && p === o.modal, hollow: j > 0,
+          tx: col * (TW + GX) - (join && j ? GX / 2 : 0), ty: TY + row * (TH + GY), tw: TW + (join ? GX / 2 : 0), tr: !join ? "" : j ? "0 6px 6px 0" : "6px 0 0 6px" });
+        slot++;
+      });
+    }
+    // the plot: equal and nearly equal answers pile up
+    const byValue = [...its].sort((a, b) => a.v - b.v), placed = [];
+    byValue.forEach((d, i) => {
+      d.x = X(d.v); d.rank = i;
+      let lvl = 0;
+      while (placed.some((p) => Math.hypot(p.x - d.x, p.y - (AY - R - 10 - lvl * STEP)) < STEP - 0.5)) lvl++;
+      d.y = AY - R - 10 - lvl * STEP;
+      placed.push(d);
+    });
+    const lo = byValue[0], hi = byValue[byValue.length - 1], mod = byValue.filter((d) => d.modal);
+    const topAt = (v) => Math.min(...byValue.filter((d) => d.v === v).map((d) => d.y));
+    let raf = 0;
+    return {
+      ...meta(o), steps: o.close ? 3 : 2,
+      html: () => `${K.head(o, K, 1696)}
+        <div class="area mg" data-s="0">
+          <div class="mg-top"><div class="cap" data-at="0" data-fx="fade" style="--d:.2s">${K.esc(o.label || "")}</div><p class="mg-q" data-at="0" data-fx="rise" style="--d:.25s">${K.md(o.question)}</p></div>
+          <div class="mg-stage">
+            <svg class="sp-plot mg-ax" viewBox="0 0 1696 430">
+              <line class="ax" data-at="1" x1="${AX - 30}" y1="${AY}" x2="${AX + AW + 30}" y2="${AY}"/>
+              ${Array.from({ length: N + 1 }, (_, k) => `<line class="tk" data-at="1" x1="${AX + k * DEC}" y1="${AY}" x2="${AX + k * DEC}" y2="${AY + 14}" style="--d:${(0.1 + k * 0.04).toFixed(2)}s"/><text class="tl" data-at="1" x="${AX + k * DEC}" y="${AY + 44}" text-anchor="middle" style="--d:${(0.15 + k * 0.04).toFixed(2)}s">${(10 ** k).toLocaleString("en-US")}</text>`).join("")}
+              <text data-at="1" x="${lo.x.toFixed(1)}" y="${topAt(lo.v) - R - 12}" text-anchor="middle" style="--d:1.2s">${K.esc(lo.s)}</text>
+              <text data-at="1" x="${hi.x.toFixed(1)}" y="${topAt(hi.v) - R - 12}" text-anchor="middle" style="--d:1.2s">${K.esc(hi.s)}</text>
+              ${mod.length ? `<text class="md" data-at="1" x="${(mod[0].x + R + 16).toFixed(1)}" y="${(mod[0].y + mod[mod.length - 1].y) / 2 + 9}" style="--d:1.2s">${K.esc(o.modal)}</text>` : ""}
+              <path class="sp-br" data-at="1" d="M${lo.x.toFixed(1)} ${BY - 14}V${BY}H${hi.x.toFixed(1)}V${BY - 14}" style="--len:${Math.ceil(hi.x - lo.x + 28)};--d:1.3s"/>
+              ${o.ratio ? `<text class="rt" data-at="1" x="${((lo.x + hi.x) / 2).toFixed(1)}" y="${BY + 34}" text-anchor="middle" style="--d:1.9s">${K.esc(o.ratio)}</text>` : ""}
+            </svg>
+            ${o.range ? `<p class="sp-range" data-at="1" data-fx="rise" style="--d:1.2s">${K.md(o.range)}</p>` : ""}
+            ${its.map((d, i) => `<div class="mg-it${d.modal ? " m" : ""}${d.hollow ? " h" : ""}" data-at="0" style="--tx:${d.tx.toFixed(1)}px;--ty:${d.ty}px;--tw:${d.tw.toFixed(1)}px;${d.tr ? `--tr:${d.tr};` : ""}--dx:${(d.x - R).toFixed(1)}px;--dy:${d.y - R}px;--d:${(0.3 + i * 0.04).toFixed(2)}s;--m:${(d.rank * 0.02).toFixed(2)}s"><b data-v="${K.esc(d.s)}">${K.esc(d.s)}</b></div>`).join("")}
+          </div>
+          <div class="mg-foot">
+            <div class="mg-lines" data-at="0" ${o.close ? 'data-until="2"' : ""} data-fx="fade">
+              <p class="mg-l1" data-at="0" data-fx="rise" style="--d:.6s">${K.md(o.lines[0])}</p>
+              <p class="mg-l2" data-at="1" data-fx="rise" style="--d:.9s">${K.md(o.lines[1])}</p>
+            </div>
+            ${o.close ? `<div class="band mg-close" data-at="2" data-fx="wipe" style="--d:.25s"><h3>${K.md(o.close.head)}</h3>${o.close.text ? `<p>${K.md(o.close.text)}</p>` : ""}</div>` : ""}
+          </div>
+        </div>`,
+      onStep(k, ctx) {
+        ctx.$(".mg").dataset.s = Math.max(0, k);
+        const cells = ctx.$$(".mg-it b");
+        cancelAnimationFrame(raf);
+        cells.forEach((c) => { c.textContent = c.dataset.v; });
+        if (k !== 0 || ctx.prev >= 0 || ctx.instant) return;
+        // the tiles turn like a departures board: digits run until each tile settles on its answer
+        const rnd = K.rng(11), t0 = performance.now();
+        let n = 0;
+        const tick = (now) => {
+          const t = (now - t0) / 1000;
+          let busy = false;
+          cells.forEach((c, i) => {
+            if (t < 0.8 + i * 0.04) { busy = true; if (n % 3 === 0) c.textContent = c.dataset.v.replace(/\d/g, () => Math.floor(rnd() * 10)); } else if (c.textContent !== c.dataset.v) c.textContent = c.dataset.v;
           });
           n++;
           if (busy) raf = requestAnimationFrame(tick);

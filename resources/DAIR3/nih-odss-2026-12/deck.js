@@ -1,7 +1,9 @@
 // DAIR3 briefing for NIH program officers and R25 training programs, December 2026.
 //
 // The running order and all the text. Every slide is a reusable module from resources/deck/modules.
-// Base: "DAIR3-NIH-ODSS presentation Dec. 2026.pptx-Ver2.pdf" (one folder up), the second version of the base deck.
+// Base: "DAIR3-NIH-ODSS presentation Dec. 2026.pptx-Ver3.pdf" (one folder up), the third version of the base deck. It differs from the
+// second in the quotations of "What trainees valued" and in one corrected word. Also one folder up: johann_demo.md (third
+// demonstration) and JHS_Rigor_and_Reproducibility_Unit.pdf (Unit 8).
 // In the notes:
 //   BASE   wording and numbers taken from the base deck
 //   NEW    drafted for this candidate; the team has not seen it
@@ -31,13 +33,13 @@
     id: "plan", section: "Opening", kicker: "Today",
     title: "Guidelines for rigor are plentiful. DAIR^3^ trains *the practice*.",
     parts: [
-      { name: "The program", tag: "Whom we train, and how we train them." },
-      { name: "The curriculum", tag: "Its design, its data and its tools. Three live demonstrations." },
-      { name: "The results", tag: "Reach, what trainees did next, and the plan to go online." },
+      { name: "The program", tag: "Whom we train, how we train them, and who has come." },
+      { name: "The curriculum", tag: "Its design, its tools and its data. Three live demonstrations." },
+      { name: "The results", tag: "What trainees did next, and the plan to go online." },
     ],
     notes: [
       "One sentence for the whole briefing: guidelines exist; what researchers lack is the practice, and the practice is what DAIR-3 trains.\n\nNEW: this slide and its sentence. The base deck has no agenda slide.",
-      "Click. Three parts. The program: who we train and how. The curriculum: how it is designed, the data it uses, the platform, and three short demonstrations. The results: who came, what they did afterwards, and where we go in years 4 and 5.\n\nNEW: the three parts and their wording.",
+      "Click. Three parts. The program: who we train, how, and who has come in three years. The curriculum: how it is designed, the platform, the data challenge, the eight units, three short demonstrations of what we teach, and the Jackson Heart Study. The results: what trainees did afterwards, and where we go in years 4 and 5.\n\nNEW: the three parts and their wording, revised on December 15, 2026 for the new running order (reach and participants now belong to the first part).",
     ],
   });
 
@@ -102,51 +104,34 @@
   D.use("stages", {
     id: "components", section: "The program", kicker: "How we train", title: "Training components",
     stages: [
-      { when: "Before the bootcamp", head: "Preparation", text: "Trainees complete a data challenge." },
+      { when: "Before the bootcamp", head: "Preparation", text: "Trainees complete the environment setup and a data challenge." },
       { when: "Six-day bootcamp", head: "Intensive learning", text: "Teams work through hands-on exercises. Each trainee leaves with an implementation plan." },
       { when: "Year after the bootcamp", head: "Implementation", text: "Trainees work on a research or teaching project with a mentor, then share methods at home." },
     ],
     notes: [
-      "Three components: preparation, intensive learning, implementation. Before the bootcamp, trainees complete a data challenge, so that everyone arrives having touched the same data.\n\nBASE: all text on this slide.",
+      "Three components: preparation, intensive learning, implementation. Before the bootcamp, trainees set up their computing environment and complete a data challenge, so that everyone arrives with working tools and having touched the same data.\n\nBASE: all text on this slide, except \"the environment setup\", added by the speaker on December 15, 2026.",
       "Click. Six days in person. Teams work through hands-on exercises, and each trainee leaves with an implementation plan.",
       "Click. Then a year with a mentor, on a research or teaching project, and the methods go home with them.",
     ],
   });
 
-  // ------------------------------------------------------------------ the curriculum
-  D.use("honeycomb", {
-    id: "curriculum", section: "The curriculum", kicker: "Eight units", title: "The curriculum", flipLabel: "What trainees do in each unit",
-    units: [
-      { name: "Responsible conduct and ethics", does: "Evaluate consent, representation and potential harms." },
-      { name: "Data management", does: "Document variables, provenance and conditions for sharing." },
-      { name: "Rigorous statistical design", does: "Define the population, comparison and analysis." },
-      { name: "Interpretable predictive models", does: "Justify features and report model performance." },
-      { name: "Reproducible workflows", does: "Version code and rebuild the analysis environment." },
-      { name: "Data integration and meta-analysis", does: "Assess whether findings can be combined across studies." },
-      { name: "Large language models and agents", does: "Check model outputs and document human review." },
-      { name: "Jackson Heart Study", does: "Use cohort documentation to interpret variables." },
-    ],
-    notes: [
-      "Eight units, from responsible conduct to the Jackson Heart Study. The next slide says what changed each year.\n\nBASE: the eight titles and the eight descriptions.",
-      "Click. Every cell turns over. The front is the topic; the back is what a trainee does. Each of these is a verb that we can observe. Hold that thought for three slides.",
-    ],
+  // Reach, participants and projects on one slide (three slides of the earlier candidate). One step: every mark starts at once.
+  D.use("snapshot", {
+    id: "reach", section: "The program", kicker: "Reach and participants", title: "Six bootcamps and *225 trainees* in three years",
+    cohorts: { cap: "Trainees by year", unit: "One dot is one trainee", groups: [{ label: "2024", n: 67 }, { label: "2025", n: 69 }, { label: "2026", n: 89 }] },
+    stat: { num: 58, text: "institutions represented" },
+    roles: { cap: "Professional roles", rows: [{ label: "Faculty", pct: 36 }, { label: "Staff", pct: 22 }, { label: "Postdocs and graduate students", pct: 40 }] },
+    hero: { num: 89, suf: "%", text: "of trainees were at *public research universities*", parts: [{ pct: 89 }, { pct: 10, label: "at private research universities" }, { pct: 1, label: "at liberal arts colleges" }] },
+    areas: {
+      cap: "Primary research area",
+      rows: [{ label: "Clinical or healthcare research", pct: 35 }, { label: "Population / epidemiology", pct: 23 }, { label: "Omics", pct: 16 }, { label: "Molecular / cellular research", pct: 8 }, { label: "Physiology", pct: 8 }, { label: "Other", pct: 10, quiet: true }],
+    },
+    projects: { cap: "Implementation projects\n2024 and 2025 cohorts", total: 82, parts: [{ n: 47, label: "Biomedical research" }, { n: 22, label: "Research resources" }, { n: 13, label: "Teaching" }] },
+    notes:
+      "The program in numbers; everything arrives at once, so speak over it. Six bootcamps in three years: 67, 69 and 89 trainees, 225 in all, from 58 institutions. By role: faculty 36 percent, staff 22 percent, postdocs and graduate students 40 percent. That is the team model: the people who design studies and the people who run them. The number to dwell on: 89 percent were at public research universities. By research area, clinical and healthcare research leads, then population research and epidemiology, then omics. And the first two cohorts carried out 82 implementation projects; we come back to them after the demonstrations.\n\nBASE: every number and label (67 + 69 + 89 = 225; 47 + 22 + 13 = 82; 89%, 10% and 1% from the sentence \"89% were at public research universities, 10% at private research universities and 1% at liberal arts colleges\"). NEW: this slide, which joins three slides of the earlier candidate (reach, who participated, projects) at the speaker's request of December 15, 2026; the title; the bars, all on one scale. CHECK: the three roles add to 98 percent in the base deck. CHECK: the base deck names no cohort and no number of trainees for the percentages. CHECK: the base title reads \"from more than 50 institutions\"; the slide gives the number of the base deck, 58. The research areas are in order of size with \"Other\" last; the base deck lists omics before population research.",
   });
 
-  D.use("timeline", {
-    id: "changes", section: "The curriculum", kicker: "Three cohorts", title: "How the curriculum changed each year",
-    years: [
-      { year: "2024", head: "Launched the bootcamps", text: "Introduced the core curriculum and the digital learning system. Added content on large language models.", chips: ["Core curriculum", "Digital learning system", "Large language models"] },
-      { year: "2025", head: "Refined preparation and assessment", text: "Revised learning objectives, assessments and pre-bootcamp materials. Expanded the curriculum to include agentic systems.", chips: ["Learning objectives", "Assessments", "Pre-bootcamp materials", "Agentic systems"] },
-      { year: "2026", head: "Added a common data challenge", text: "Relaunched a newly designed digital learning system.", chips: ["Data challenge", "New learning system"] },
-    ],
-    notes: [
-      "2024: the first bootcamps, with the core curriculum and the digital learning system, and content on large language models from the start.\n\nBASE: the three rows, as revised by the speaker on December 14, 2026: the agentic systems moved from 2026 to 2025, and the hackathon and the Jackson Heart Study unit left the 2026 row (the unit has been in the curriculum since the first year). The first row of the base deck is one sentence joined by a comma; here it is two sentences. NEW: the labels under each row repeat words of the row.",
-      "Click. 2025: we revised the learning objectives, the assessments and the materials that trainees receive before the bootcamp, and we expanded the curriculum to include agentic systems. The next three slides show the method behind that revision.",
-      "Click. 2026: a common data challenge for everyone, and the digital learning system relaunched with a new design. That system is ALICE, four slides ahead.",
-    ],
-  });
-
-  // ------------------------------------------------------------------ design
+  // ------------------------------------------------------------------ pedagogy: the design of the curriculum
   D.use("alignment", {
     id: "three", section: "Curriculum design", kicker: "How the curriculum is designed",
     title: "Every lesson states *three things*. They must describe the same course.",
@@ -253,88 +238,60 @@
     ],
   });
 
-  // ------------------------------------------------------------------ data
-  D.use("feature", {
-    id: "jhs", section: "Data", kicker: "Powerful datasets that we leverage",
-    title: "Jackson Heart Study: comprehensive data for *in-depth projects*",
-    lead: "Unit 8 gives trainees three hours on the cohort, its data and the way to request them.",
-    cards: [
-      { cap: "Lesson 1", head: "Read the study design", text: "The purpose, population and exams of the cohort. Clinical, survey and genetic data across study phases." },
-      { cap: "Lesson 1", head: "Use the codebooks", text: "Trainees locate the variables for a research question and justify each choice." },
-      { cap: "Lesson 2", head: "Request the data", text: "Manuscript proposals, data use agreements and ethical considerations. Trainees draft a mock proposal." },
-    ],
-    notes: [
-      "The Jackson Heart Study is the data set for in-depth projects. The unit has been part of the curriculum since the first year.\n\nBASE: the kicker and the title (\"Powerful datasets that we leverage: Jackson Heart Study: comprehensive data for in-depth projects\"). The base slide has no other content.",
-      "Click. Three things trainees do: read the study design, use the codebooks to find the variables for a question, and learn how data are requested, with a mock manuscript proposal.\n\nNEW: the lead and the three cards, from curriculum/unit8_JHS.tex (time, learning objectives and assessment instruments). CHECK: add what the Jackson State colleagues want said about the cohort itself; nothing about its size or history is on this slide because the repository does not state it.",
-    ],
-  });
-
-  D.use("feature", {
-    id: "challenge", section: "Data", kicker: "Data challenge · Texas birth data",
-    title: "The complexity of *seemingly simple* data",
-    lead: "The task: project underweight newborns and newborn mortality, by county in Texas, for *2030*.",
-    axis: {
-      from: 1969, to: 2100, ticks: [1969, 1990, 2020, 2050, 2075, 2100],
-      bars: [
-        { label: "NCHS", sub: "birth records, 100+ variables", a: 1969, b: 1989, fade: true },
-        { label: "SEER", sub: "county population estimates", a: 1969, b: 2020 },
-        { label: "SEDAC", sub: "county population projections", a: 2020, b: 2100 },
-      ],
-      mark: { year: 2030, label: "2030" },
-    },
-    cards: [
-      { cap: "The request", head: "Projections by county", text: "A planning commission also asks for the socioeconomic factors associated with both outcomes, and a comparison with other states." },
-      { cap: "The difficulty", head: "Three sources, chained", text: "Individual births, population estimates and projections do not share units, years or categories." },
-      { cap: "The product", head: "An executive report", text: "Accompanied by an appendix of technical material." },
-    ],
-    notes: [
-      "The common data challenge of 2026. Every trainee receives it before the bootcamp. The task sounds simple: project underweight newborns and newborn mortality by county in Texas for 2030.\n\nBASE: the kicker and the title (\"Data challenge: Texas birth rate data: showcasing the complexity of seemingly simple data\"), divided here between the line above the title and the title. NEW: everything else, from data_challenge/DataChallenge.tex.",
-      "Click. The data. Individual birth records from the National Center for Health Statistics, from 1969, with over a hundred variables. County population estimates from SEER, 1969 to 2020. County projections from SEDAC, 2020 to 2100. No single source reaches the question.\n\nCHECK: the challenge document gives two end years for the birth records (1986 and 1988). The bar fades out near 1988 and the slide states no end year.",
-      "Click. The target is 2030, beyond the birth records by four decades. Trainees must chain three sources that do not share units, years or categories, and deliver an executive report with a technical appendix. A birth certificate looks simple. The analysis has every problem the eight units address.\n\nCHECK: \"do not share units, years or categories\" is a summary made in drafting.",
-    ],
-  });
-
+  // ------------------------------------------------------------------ the data challenge
   // The answers to the question sent before the bootcamp. Adapted from the talk "The Flaws of Others"
   // (UT Health San Antonio, December 2026), slides "nineteen" and "spread"; the counts are in the order of that talk.
   const COUNTS = ["112,565", "113,310", "29,124", "112,565", "112,565", "95,708", "112,565 or 43,453", "112,565", "180,103", "1,387", "1,800,103", "112,565", "34,267", "6", "6", "113,310", "112,565", "113,310", "108,770"];
 
-  D.use("board", {
-    id: "answers", section: "Data", kicker: "Pre-bootcamp data challenge · the first hour",
-    title: "The bootcamp opens with *every answer* on one board",
+  // The board and the spread on one slide (two slides of the earlier candidate; the slide on the challenge itself was removed).
+  D.use("answers", {
+    id: "answers", section: "Data challenge", kicker: "Pre-bootcamp data challenge · Texas birth data · the first hour of the bootcamp",
+    title: "Why is reproducibility *so hard?*",
     label: "The question, sent before the bootcamp",
     question: "How many live births occurred in Texas in 1969 to mothers residing in Texas?",
     lines: [
       "*Nineteen analysts.* The same file. The same data dictionary. The same source code.",
-      "Seven agree on *112,565*. The board holds *eleven* different answers.",
+      "Seven agree on *112,565*.\nThere are *eleven* different answers.",
     ],
-    answers: COUNTS, modal: "112,565",
+    answers: COUNTS, modal: "112,565", decades: 7,
+    range: "Range: 6 to 1,800,103", ratio: "about 300,000×",
+    close: {
+      head: "The dataset did not support the question, yet it was answered *by humans and machines*.",
+      text: "No field of the file says “live birth”, and “residing in Texas” has three readings in the data dictionary.",
+    },
     notes: [
-      "Before the bootcamp every participant receives one question with the challenge: how many live births occurred in Texas in 1969 to mothers residing in Texas? In the first hour of the bootcamp they find all the answers side by side. Read the question aloud.\n\nADAPTED from the talk \"The Flaws of Others\" (UT Health San Antonio, December 2026), slide \"nineteen\": the question, the nineteen counts and their order. The question is item R3 of data_challenge/Assessment.tex, and Unit 7, Block B, returns to it. NEW: the title, and the tiles that turn like a departures board.\n\nCHECK: the source of the nineteen counts. The notes of the San Antonio talk say that they come from the ELEVATE workshop (nineteen instructors, each one working with a language model). If the board should show the answers of a DAIR-3 cohort, replace the list COUNTS in deck.js; both slides are drawn from it.",
-      "Click. Nineteen analysts. Everyone opened the same file, with the same data dictionary and the same source code.\n\nCHECK: \"the same source code\" follows the speaker's description of the challenge. The challenge document gives the code that opens the file (data_challenge/DataChallenge_Analysis.tex).",
-      "Click. Seven agree on 112,565. Eight values appear once. One analyst reported two numbers. Eleven different answers to one question about one file. So the first question of the bootcamp is theirs: why so many?\n\nADAPTED: \"Seven agree on 112,565. Eleven different answers.\" Eleven counts the distinct values on the board, the second number of the analyst who reported two (43,453) included.",
+      "Before the bootcamp every participant receives a data challenge on Texas birth records, and with it one question: how many live births occurred in Texas in 1969 to mothers residing in Texas? In the first hour of the bootcamp they find all the answers side by side. Read the question aloud. Nineteen analysts; everyone opened the same file, with the same data dictionary and the same source code.\n\nADAPTED from the talk \"The Flaws of Others\" (UT Health San Antonio, December 2026), slides \"nineteen\" and \"spread\": the question, the nineteen counts, the plot, the range and the ratio. The question is item R3 of data_challenge/Assessment.tex, and Unit 7, Block B, returns to it. NEW: one slide in place of two, and the removal of the slide that described the challenge itself, at the speaker's request of December 15, 2026; the title, from the speaker's description of the first hour (\"Why is reproducibility so hard?\"); the tiles that turn like a departures board. The analyst who reported two numbers is shown one place later than in the San Antonio talk, so that both numbers stay in one row.\n\nCHECK: the source of the nineteen counts. The notes of the San Antonio talk say that they come from the ELEVATE workshop (nineteen instructors, each one working with a language model). If the board should show the answers of a DAIR-3 cohort, replace the list COUNTS in deck.js. CHECK: \"the same source code\" follows the speaker's description of the challenge.",
+      "Click. Every answer goes to its place on one axis, logarithmic, from one to ten million. Each dot is an analyst. Seven agree on 112,565; the tower is that answer and its near neighbors. Two analysts reported six births in Texas in 1969. The range is 6 to 1,800,103: a ratio of about 300,000. Eleven different answers to one question about one file. So the first question of the bootcamp is theirs: why so many?\n\nADAPTED: \"Seven agree on 112,565. Eleven different answers.\" Eleven counts the distinct values, the second number of the analyst who reported two (43,453, the hollow dot) included. NEW: the tiles travel to the axis and become the dots.",
+      "Click. The dataset did not support the question, yet it was answered by humans and machines. The file has no flag for a live birth; it is the absence of certain mortality indicators, which were encoded differently across years. And \"residing in Texas\" has three readings: the resident flag, the place-of-residence field and the reporting-area field. Three readings, three counts. Nobody wrote back that the question needed a decision before it could be answered, and a count that does not state its decisions cannot be reproduced. The bootcamp starts here: in Unit 7 each team returns to this count and delivers annotated code that explains each decision.\n\nThe sentence on the band was given by the speaker on December 15, 2026; it replaces \"The variance is in the interpretation, and the interpretation was never written down.\" NEW: the line under it, shortened from the two reasons of the earlier candidate (source: the notes of the San Antonio talk, and curriculum/unit7_LLMs.tex, Block B). CHECK: the DAIR-3 curriculum speaks of \"different correct implementations\" and of \"the most defensible interpretation\"; the band now says that the dataset did not support the question.",
     ],
   });
 
-  D.use("spread", {
-    id: "spread", section: "Data", kicker: "Pre-bootcamp data challenge · the same nineteen answers",
-    title: "Why so many answers? *Why is reproducibility so hard?*",
-    answers: COUNTS, modal: "112,565", decades: 7,
-    range: "Range: 6 to 1,800,103", ratio: "about 300,000×",
-    points: [
-      { head: "The question leaves decisions open", text: "No field says “live birth”. “Residing in Texas” has three readings in the data dictionary." },
-      { head: "Nineteen people answered anyway", text: "A count that does not state its decisions cannot be checked, and cannot be reproduced." },
+  // ------------------------------------------------------------------ the curriculum
+  // The eight units and the three years on one slide (two slides of the earlier candidate).
+  D.use("hive", {
+    id: "curriculum", section: "The curriculum", kicker: "The curriculum", title: "Eight units, *revised every year*",
+    markLabel: "Shown today", flipLabel: "Turned over: what trainees do",
+    units: [
+      { name: "Responsible conduct and ethics", does: "Evaluate consent, representation and potential harms.", mark: true },
+      { name: "Data management", does: "Document variables, provenance and conditions for sharing." },
+      { name: "Rigorous statistical design", does: "Define the population, comparison and analysis." },
+      { name: "Interpretable predictive models", does: "Justify features and report model performance." },
+      { name: "Reproducible workflows", does: "Version code and rebuild the analysis environment.", mark: true },
+      { name: "Data integration and meta-analysis", does: "Assess whether findings can be combined across studies." },
+      { name: "Large language models and agents", does: "Check model outputs and document human review.", mark: true },
+      { name: "Jackson Heart Study", does: "Use cohort documentation to interpret variables.", mark: true },
     ],
-    close: {
-      head: "The variance is in the interpretation, and the interpretation was *never written down*.",
-      text: "The bootcamp starts here. In Unit 7 each team returns to this count and delivers code that states every decision.",
-    },
+    years: [
+      { year: "2024", head: "Launched the bootcamps", text: "Introduced the core curriculum and the digital learning system. Added content on large language models." },
+      { year: "2025", head: "Refined preparation and assessment", text: "Revised learning objectives, assessments and pre-bootcamp materials. Expanded the curriculum to include agentic systems." },
+      { year: "2026", head: "Added a common data challenge", text: "Relaunched a newly designed digital learning system." },
+    ],
     notes: [
-      "The same nineteen answers on one axis, logarithmic, from one to ten million. Each dot is an analyst. The tower is the most frequent answer and its near neighbors. The two dots at the far left reported six births in Texas in 1969. The range is 6 to 1,800,103: a ratio of about 300,000.\n\nADAPTED from \"The Flaws of Others\", slide \"spread\": the plot, the range and the ratio. The analyst who reported two numbers appears at both, hollow at 43,453. NEW: the title, which is the question put to the participants.",
-      "Click. Why they differ. The file has no flag for a live birth; it is the absence of certain mortality indicators, which were encoded differently across years. And \"residing in Texas\" has three readings: the resident flag records whether the mother resides in the reporting area; the place-of-residence field encodes the mother's state; the reporting-area field records where the birth was registered. Three readings, three counts.\n\nADAPTED: the two reasons, from the notes of the San Antonio talk; the same account is in curriculum/unit7_LLMs.tex, Block B (in a commented paragraph). CHECK: the San Antonio slide reads \"The question was ill-posed. It cannot be answered from the file as asked.\" The DAIR-3 curriculum reads \"different correct implementations of this query return different counts\" and asks for \"the most defensible interpretation\". This slide follows the curriculum: \"The question leaves decisions open.\"",
-      "Click. Nineteen people answered anyway. Nobody wrote back that the question needed a decision before it could be answered. A count that does not state its decisions cannot be checked, and it cannot be reproduced. An AI agent will do the same: it follows the instruction that it is given, and the instruction was to count.\n\nADAPTED: \"Nineteen people answered anyway.\" NEW: the sentence under it, drafted for this deck; the San Antonio slide reads \"No answer can be justified.\" The remark on agents is from the San Antonio slide and is left to the speaker.",
-      "Click. This is why reproducibility is hard: the variance is in the interpretation, and the interpretation was never written down. Everything in the eight units follows from this hour. In Unit 7 each team returns to this count, and its deliverable is annotated code that explains each decision; that code then enters the reproducible pipeline of Unit 5.\n\nADAPTED: the first sentence, from the keynote sentence recorded in the notes of the San Antonio talk. NEW: the second sentence, from curriculum/unit7_LLMs.tex, Block B (\"annotated, executable code ... with comments explaining each disambiguation decision\").",
+      "Eight units, from responsible conduct to the Jackson Heart Study. The four marked units are the ones shown today: ethics, reproducible workflows, large language models, and the Jackson Heart Study. On the left, what changed each year. 2024: the first bootcamps, with the core curriculum, the digital learning system, and content on large language models from the start. 2025: we revised the learning objectives, the assessments and the pre-bootcamp materials, and expanded the curriculum to include agentic systems. 2026: a common data challenge for everyone, the one you just saw, and the digital learning system relaunched with a new design; that system is ALICE. The revision of 2025 followed the method of the slides on outcomes, tasks and criteria.\n\nBASE: the eight titles, the eight descriptions and the three rows of years (as revised by the speaker on December 14, 2026). NEW: one slide in place of two, at the speaker's request of December 15, 2026; the title. Placed after the data challenge and directly before the demonstrations, the order proposed by Jing Liu (pedagogy, ALICE, pre-bootcamp challenge, curriculum overview, demos, then JHS). NEW: the mark \"Shown today\" on units 1, 5, 7 and 8, from the comment of Jing Liu (\"highlight the units that we will show in the demo: ethics, LLM, workflow, JHS\"). CHECK: that these are the four.",
+      "Click. Every cell turns over. The front is the topic; the back is what a trainee does. Each of these is a verb that we can observe, as the slides on outcomes asked. The four marked units come next.",
     ],
   });
+
 
   // ------------------------------------------------------------------ demos
   D.use("demo", {
@@ -405,6 +362,28 @@
     lead: "Unit 7 · Large language models and agents",
     notes: "Live demonstration. This slide stays up while it runs.\n\nBASE: the title \"Demo: generative AI\". CHECK: the presenter, and one line on what the room will see.",
   });
+  // What trainees do with language models in Unit 7, and what the unit asks them to check. From curriculum/unit7_LLMs.tex.
+  D.use("pairs", {
+    id: "genai-tasks", section: "Demonstrations", kicker: "Demo 2 · Generative AI · Unit 7 in practice",
+    title: "Trainees use LLMs on real research tasks and *verify every output*",
+    cols: ["The task", "What trainees ask an LLM ensemble to do", "What we guide them to do"],
+    rows: [
+      { name: "Query a data dictionary", a: "Identify every field behind the Texas birth count, flag ambiguous wording, and write the query.", b: "Run the query, compare counts across teams, and deliver code that explains each decision." },
+      { name: "Critique their own model report", a: "Find claims in the methods that cannot be reproduced from the text, or that conflict with a stated limitation.", b: "Check each critique against the model code before accepting or rejecting it." },
+      { name: "Review an NIH grant", a: "Review a public proposal with one prompt for each of the five NIH review criteria.", b: "Compare with the actual panel summary: what the ensemble detected and what it missed." },
+      { name: "Draft Specific Aims", a: "Given a Jackson Heart Study question and three candidate aims, evaluate which is most defensible.", b: "Verify every claim against the published papers, revise, and write the disclosure statement." },
+    ],
+    close: {
+      head: "Every interaction is logged. Every failure is classified: *factual, logical, normative or structural*.",
+      text: "The log, a governance protocol and a disclosure statement are deliverables of the unit.",
+    },
+    notes: [
+      "What we teach in Unit 7, by example. Four tasks that trainees give to an ensemble of language models: several models answer, and each critiques the others. First, the data dictionary: identify every field behind the Texas birth count, flag ambiguous wording, write the query. Second, their own model report from Unit 4: find claims that cannot be reproduced from the text or that conflict with a stated limitation. Third, a public NIH proposal, with one prompt for each of the five review criteria. Fourth, a Specific Aims page on Jackson Heart Study data; the prompt we teach never says \"write my Specific Aims\". It gives the question, the prior work and three candidate aims, and asks which structure is most defensible.\n\nNEW: this slide, made on December 15, 2026 after the comment of Jing Liu (\"examples of what we ask students to use LLM to do and then what we guide them for\"). Source: curriculum/unit7_LLMs.tex, section \"AI Agents for Technical Tasks\" (Block B and the model report critique) and section \"AI Agents for Grant Review and Manuscript Preparation\" (Blocks A and B). The sentences are shortened from that text. CHECK: with the presenter of this demonstration, that these four are the examples to show.",
+      "Click. And what we guide them to do with each answer. Run the query and compare counts across teams; the deliverable is code that explains each decision. Check each critique against the model code before accepting or rejecting it. Compare the ensemble's review with the actual summary statement of the panel: what it detected, what it missed. Verify every claim about the Jackson Heart Study against the published papers, revise, and write the disclosure statement. One rule to say aloud: federal agencies prohibit uploading unpublished proposals to unapproved AI systems; the proposals used in class are public examples.\n\nSource: the same sections; the rule on unpublished proposals is in the introduction of the section on grant review.",
+      "Click. The frame around all four: every interaction with the ensemble is logged, and every failure of a model is classified as factual, logical, normative or structural, each with its own way of verification. The log, the governance protocol of the team and a disclosure statement fit for a publication are deliverables of the unit.\n\nSource: curriculum/unit7_LLMs.tex, section \"The Ethics of AI Agents\" (the four types of invalidation; assessment items 2, 4 and 9). The curriculum's word is \"invalidation\"; the slide says \"failure\".",
+    ],
+  });
+
   D.use("demo", {
     id: "demo-repro", section: "Demonstrations", n: 3, of: 3, title: "Reproducible workflow",
     lead: "Unit 5 · Reproducible workflows",
@@ -412,37 +391,84 @@
     notes: "Live demonstration. This slide stays up while it runs. The two links open in the browser.\n\nBASE: the title and the two links.",
   });
 
+  // The content of the third demonstration, from ../johann_demo.md ("Everyday Reproducibility": reproducibility and its goals).
+  D.use("honeycomb", {
+    id: "repro-goals", section: "Demonstrations", kicker: "Demo 3 · Reproducible workflow · what are we really trying to achieve?",
+    title: "Reproducibility has *six distinct goals*", backLabel: "GOAL",
+    units: [
+      { name: "Exactly reproducible", does: "The code produces every plot, table and number in the paper, from the most original data." },
+      { name: "User friendly", does: "Easy to access, install and run, with minimal disruption to the user’s system." },
+      { name: "Transparent", does: "Easy to inspect, understand and modify. Key analytical choices are highlighted." },
+      { name: "Reusable", does: "Portable and modular, so that others may build upon the project." },
+      { name: "Archived", does: "In file and physical formats suitable for long-term preservation." },
+      { name: "Version controlled", does: "This aids transparency. Ultimately, it is most valuable for you." },
+    ],
+    side: {
+      cap: "Words that start with R", items: ["Reproducibility", "Replicability", "Repeatability", "Robustness", "Rigor"], mark: 0,
+      note: "Our focus: *computational reproducibility*",
+      close: "These are distinct goals.\nThey pose\n*distinct challenges*.",
+    },
+    notes: [
+      "The opening of the unit on reproducible workflows. Reproducibility, and other words that start with R: replicability, repeatability, robustness, rigor. Our focus is computational reproducibility. Then the question of the unit: what are we really trying to achieve? Six goals: exactly reproducible, user friendly, transparent, reusable, archived, version controlled.\n\nNEW: this slide, made on December 15, 2026 from johann_demo.md (\"Everyday Reproducibility\", sections \"Reproducibility...\" and \"Goals\"), so that the content of the demonstration is in the deck. The five words, the focus and the six goals are from that file, in its order. CHECK: with the presenter, whether the demonstration uses these slides or the slides at github.com/gjhunt/repro_course.",
+      "Click. Each goal turned over, with what it asks of a project. Exactly reproducible: all the code from the most original data to the final results, producing the plots, tables and numbers of the paper, with dependencies and random seeds specified. User friendly: minimal effort to install and run. Transparent: organized and documented, with the key analytical choices highlighted. Reusable: portable and modular. Archived: in formats suitable for long-term preservation. Version controlled: it aids transparency, and it is most valuable for you. These are distinct goals, and they pose distinct challenges.\n\nSource: johann_demo.md, one section for each goal; each back is shortened from its section. \"These are distinct goals. They pose distinct challenges.\" is from the file.",
+    ],
+  });
+
+  D.use("discuss", {
+    id: "repro-everyday", section: "Demonstrations", kicker: "Demo 3 · Reproducible workflow · the focus of the unit",
+    title: "Start with *everyday reproducibility*",
+    head: "Most of these goals are readily achievable for *everyday projects*.",
+    listCap: "The harder challenges",
+    list: ["Restricted-access datasets", "Massive datasets", "Proprietary software", "Highly computationally intensive code"],
+    panelCap: "Discussion · try it with your own team",
+    questions: [
+      "Which reproducibility goals have you attempted on a project? Which do you regularly strive for?",
+      "What challenges have you run into?",
+      "Any interesting or notable experiences?",
+      "What lessons have you learned?",
+      "What tools do you find helpful?",
+    ],
+    notes: [
+      "The focus of the unit is everyday reproducibility: most of the six goals are readily achievable for everyday projects. The harder challenges are named and set aside: restricted-access datasets, massive datasets, proprietary software, and highly computationally intensive code.\n\nNEW: this slide, from johann_demo.md, section \"Focus: Everyday reproducibility\". The title was drafted for this deck.",
+      "Click. The unit opens with a discussion, and the same five questions work in any research group. Which goals have you attempted, and which do you regularly strive for? What challenges have you run into? Any notable experiences? What lessons have you learned? What tools do you find helpful? Put one or two to the room.\n\nSource: johann_demo.md, section \"Discussion\", word for word except \"interesting or notable\" for \"interesting / notable\". NEW: the label \"try it with your own team\", after the request of ODSS for something attendees could reuse with their own teams.",
+    ],
+  });
+
+  // ------------------------------------------------------------------ data for in-depth projects
+  // From ../JHS_Rigor_and_Reproducibility_Unit.pdf (Unit 8: "Rigor & Reproducibility with Jackson Heart Study Data", three pages).
+  D.use("feature", {
+    id: "jhs", section: "Data", kicker: "Powerful datasets that we leverage · Unit 8",
+    title: "Jackson Heart Study: comprehensive data for *in-depth projects*",
+    lead: "The study investigates genetic and environmental risk factors for cardiovascular disease in African American adults, paired with community outreach and biomedical research training.",
+    cards: [
+      { cap: "Theory to practice", head: "Units 1 to 7 on real data", text: "Trainees apply the data science skills of the earlier units directly to authentic Jackson Heart Study datasets." },
+      { cap: "Data architecture", head: "Exam cycles and codebooks", text: "Exams, follow-up, surveillance, biomarkers and multi-omics. Trainees match research questions to exact variables." },
+      { cap: "Research pathways", head: "Governance and ethics", text: "Proposals, data use agreements and repositories, so that scholars can launch their own projects." },
+    ],
+    path: {
+      cap: "From data access to a scholar-led project",
+      steps: [
+        { head: "Proposal review", text: "To the JHS Publications and Presentations Subcommittee." },
+        { head: "Data use agreement", text: "Data request form, agreements, and human subjects ethics." },
+        { head: "Repository retrieval", text: "Approved data or specimens from a JHS or NIH repository." },
+        { head: "Scholar outcome", text: "A reproducible analysis, then a JHS project or manuscript." },
+      ],
+      foot: "Access taught: *JHS Coordinating Center*, *NIH BioLINCC*, *NIH dbGaP*",
+    },
+    notes: [
+      "After the three demonstrations, the fourth unit shown today. The Jackson Heart Study investigates genetic and environmental risk factors for cardiovascular disease in African American adults, paired with community outreach and biomedical research training. It is the data set for in-depth projects, and the unit has been part of the curriculum since the first year.\n\nBASE: the title (\"Powerful datasets that we leverage: Jackson Heart Study: comprehensive data for in-depth projects\"). The sentence on the study is from JHS_Rigor_and_Reproducibility_Unit.pdf, page 1 (\"About the Jackson Heart Study\"), nearly word for word. The slide was rewritten from that file on December 15, 2026; the earlier version followed curriculum/unit8_JHS.tex.",
+      "Click. The three objectives of the unit. Theory to practice: apply the skills of Units 1 to 7 to authentic JHS datasets. Data architecture: the three longitudinal exams, annual follow-up, surveillance of cardiovascular events and mortality, clinical biomarkers, whole-genome and exome sequencing, and the TOPMed multi-omics; the hands-on exercise matches research questions to exact variables across exam cycles, using the codebooks. Research pathways: governance, ethics and repositories.\n\nSource: the same file, page 1 (\"Core unit objectives\") and page 2 (\"Mastering JHS Data Architecture & Codebooks\"). The text of the cards is shortened from those pages.",
+      "Click. From data access to a scholar-led project, in four steps: a manuscript or ancillary study proposal to the Publications and Presentations Subcommittee; the data request form, data use agreements and human subjects ethics; retrieval from the appropriate repository; and a reproducible analysis that becomes a project or a manuscript after the bootcamp. The unit teaches three access pathways: the JHS Coordinating Center, NIH BioLINCC for phenotype data and biospecimens, and NIH dbGaP for genotype and multi-omics data. From here to what trainees did after the bootcamp.\n\nSource: the same file, page 3 (\"From Data Access to Scholar Research Outcomes\"). CHECK with the Jackson State colleagues: the wording of the four steps, shortened here; the second step is headed \"Governance & Ethics\" in the file and \"Data use agreement\" on the slide, because the third card already carries the words governance and ethics.",
+    ],
+  });
+
   // ------------------------------------------------------------------ results
-  D.use("towers", {
-    id: "reach", section: "Results", kicker: "Reach", title: "Six bootcamps, *225 trainees* from more than 50 institutions", unit: "One dot is one trainee",
-    groups: [{ label: "2024", n: 67 }, { label: "2025", n: 69 }, { label: "2026", n: 89 }],
-    callout: { num: 58, text: "institutions represented", sub: "Bootcamp sites across three years: Ann Arbor, Jackson and San Antonio." },
-    notes: [
-      "Six bootcamps in three years. Each dot is one trainee: 67, 69 and 89. Two hundred twenty-five in all.\n\nBASE: the title and the three counts (67 + 69 + 89 = 225).",
-      "Click. They came from 58 institutions. The bootcamps were held in Ann Arbor, Jackson and San Antonio.\n\nBASE: the number 58 and \"institutions represented\". CHECK: the sentence about the three sites is from the first version of the base deck; the second version does not carry it.",
-    ],
-  });
-
-  D.use("regroup", {
-    id: "who", section: "Results", kicker: "Trainees", title: "Who participated?", n: 100,
-    views: [
-      { name: "Professional roles", groups: [{ label: "Faculty", pct: 36, n: 36 }, { label: "Staff", pct: 22, n: 22 }, { label: "Postdocs and graduate students", pct: 40, n: 40 }] },
-      { name: "Primary research area", groups: [{ label: "Clinical or healthcare research", pct: 35, n: 35 }, { label: "Population / epidemiology", pct: 23, n: 23 }, { label: "Omics", pct: 16, n: 16 }, { label: "Molecular / cellular research", pct: 8, n: 8 }, { label: "Physiology", pct: 8, n: 8 }, { label: "Other", pct: 10, n: 10 }] },
-    ],
-    foot: "89% were at public research universities, 10% at private research universities and 1% at liberal arts colleges.",
-    source: "One dot is one percent of trainees. Percentages are rounded.",
-    notes: [
-      "Who they are, by role. Faculty 36 percent, staff 22 percent, postdocs and graduate students 40 percent. This is the team model: the people who design studies and the people who run them.\n\nBASE: the title, the percentages and the sentence about institutions. NEW: one dot for each percent. CHECK: the base deck no longer names a cohort or a number of trainees for these percentages, so the dots show percent and not people. CHECK: the three roles add to 98 percent in the base deck.",
-      "Click. The same trainees by primary research area. Clinical or healthcare research leads, then population research and epidemiology, then omics.\n\nBASE: the six areas and their percentages (they add to 100). NEW: the rows are in order of size, with \"Other\" last; the base deck lists omics before population research.",
-    ],
-  });
-
   D.use("tally", {
     id: "projects", section: "Results", kicker: "The year after", title: "What trainees did after the bootcamp",
     total: { n: 82, text: "implementation projects by the 2024 and 2025 cohorts" },
     parts: [{ n: 47, label: "Biomedical research projects" }, { n: 22, label: "Research-resource projects" }, { n: 13, label: "Teaching projects" }],
     notes: [
-      "The third component is the year after. The 2024 and 2025 cohorts carried out 82 implementation projects.\n\nBASE: all numbers and labels (47 + 22 + 13 = 82).",
+      "From data for in-depth projects to the projects themselves. The third component is the year after. The 2024 and 2025 cohorts carried out 82 implementation projects; the room saw this number on the slide of reach and participants.\n\nBASE: all numbers and labels (47 + 22 + 13 = 82). Placed after the Jackson Heart Study at the speaker's request of December 15, 2026. CHECK: the same numbers are also on slide 7 (reach and participants); if once is enough, delete this slide here or the block \"projects\" there.",
       "Click. Forty-seven were biomedical research projects.",
       "Click. Twenty-two built research resources.",
       "Click. Thirteen were teaching projects: the practice passed on.",
@@ -512,11 +538,14 @@
 
   D.use("quotes", {
     id: "valued", section: "Results", kicker: "In their words", title: "What trainees valued",
-    main: { text: "I was able to strengthen my research and teaching portfolio well beyond my previous role as a Systems Analyst.", name: "Khodeza Begum Mitchell", role: "Assistant Professor of Research\nUniversity of Texas at El Paso", img: "trainee_mitchell" },
-    side: { text: "The cohort model was very nice, I gained a lot of value interacting with peers during the in-person meetings.", by: "Anonymous 2025 cohort respondent" },
+    main: {
+      text: "The DAIR^3^ program played a pivotal role in this transition. Through its emphasis on reproducible workflows and AI‑driven biomedical data analysis, I was able to strengthen my research and teaching portfolio well beyond my previous role as a Systems Analyst. I am truly grateful for the support and opportunities the DAIR^3^ experience provided, and I look forward to applying these skills in my new role.",
+      name: "Khodeza Begum Mitchell", role: "Assistant Professor of Research\nUniversity of Texas at El Paso", img: "trainee_mitchell",
+    },
+    side: { text: "We especially came away with newfound knowledge about how to ensure that we are handling our metadata and statistical approaches in a reproducible and effective manner.… We both have since incorporated these data considerations into research grants that we have submitted to the NIH and other foundations.", by: "Anonymous 2025 cohort respondent" },
     notes: [
-      "In their words. Khodeza Begum Mitchell, now Assistant Professor of Research at the University of Texas at El Paso. Read the quotation.\n\nBASE: both quotations, the attribution and the photograph.",
-      "Click. And one on the cohort model. Keep this in mind for the next slides: the value of meeting in person is what an online course has to replace.",
+      "In their words. Khodeza Begum Mitchell, now Assistant Professor of Research at the University of Texas at El Paso. Read the middle sentence: through its emphasis on reproducible workflows and AI-driven biomedical data analysis, I was able to strengthen my research and teaching portfolio well beyond my previous role as a Systems Analyst.\n\nBASE: both quotations, the attribution and the photograph, from version 3 of the base deck (December 15, 2026), which gives the first quotation at full length and replaces the second.",
+      "Click. And a team: what they learned about handling metadata and statistical approaches reproducibly has since gone into grant applications submitted to the NIH and to foundations.\n\nBASE: word for word, the mark of omission included.",
     ],
   });
 

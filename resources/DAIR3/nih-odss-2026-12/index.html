@@ -1429,6 +1429,11 @@ body.print #ui, body.print #wipe { display: none; }
 //              { id, section, kicker, title, answers, modal, decades: 7, range, ratio,
 //                points: [{ head, text }, ...], close: { head, text }, notes }
 //              one step for the plot, one for each point, one for the close
+//   "answers"  both on one slide, in three steps: the question and the board; every tile travels to its place on the
+//              logarithmic axis and becomes a dot; the closing band
+//              { id, section, kicker, title, label, question, lines: [text under the board, text under the plot],
+//                answers, modal, decades: 7, range, ratio, close: { head, text }, notes }
+//              a person who reported two numbers keeps both tiles in one row, so the board may show that person one place later
 "use strict";
 (() => {
   DAIR3.css(`
@@ -1475,6 +1480,29 @@ body.print #ui, body.print #wipe { display: none; }
   .sp-close h3 { font: 600 40px/1.16 var(--sans); letter-spacing: -0.014em; margin: 0 0 14px; text-wrap: balance; }
   .sp-close h3 em { font-style: normal; color: var(--maize); }
   .sp-close p { font: 400 28px/1.3 var(--sans); color: var(--mist); margin: 0; }
+
+  .mg-top .cap { margin: 0 0 12px; }
+  .mg-q { font: 400 italic 42px/1.15 var(--serif); margin: 0; white-space: nowrap; }
+  .mg-stage { position: absolute; left: 0; top: 100px; width: 1696px; height: 430px; }
+  .mg-stage .sp-range { top: 44px; }
+  .mg-stage .mg-ax { position: absolute; left: 0; top: 0; width: 1696px; height: 430px; overflow: visible; }
+  /* one element for each answer: a tile of the board at step 0, a dot of the plot from step 1 on */
+  .mg .mg-it { position: absolute; box-sizing: border-box; left: var(--tx); top: var(--ty); width: var(--tw); height: 108px; border-radius: var(--tr, 6px); background-color: var(--navy); color: var(--paper); display: grid; place-items: center; font: 500 37px/1 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; transform-origin: 50% 0; transform: perspective(700px) rotateX(-88deg); }
+  .mg .mg-it.on { transform: none; transition: opacity 0.3s ease var(--d), transform 0.7s var(--e-back) var(--d), left 1s var(--e-io) var(--m), top 1s var(--e-io) var(--m), width 0.7s var(--e-io) var(--m), height 0.7s var(--e-io) var(--m), border-radius 0.7s ease var(--m), background-color 0.6s ease var(--m), box-shadow 0.6s ease var(--m); }
+  .mg-it b { font-weight: 500; transition: opacity 0.25s ease var(--m); }
+  .mg-it::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: rgba(250, 248, 243, 0.22); transition: opacity 0.25s ease; }
+  .mg:not([data-s="0"]) .mg-it { left: var(--dx); top: var(--dy); width: 22px; height: 22px; border-radius: 11px; }
+  .mg:not([data-s="0"]) .mg-it b, .mg:not([data-s="0"]) .mg-it::after { opacity: 0; }
+  .mg:not([data-s="0"]) .mg-it.m { background-color: var(--teal); }
+  .mg:not([data-s="0"]) .mg-it.h { background-color: var(--paper); box-shadow: inset 0 0 0 2.5px var(--navy); }
+  .mg-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 172px; }
+  .mg-lines { position: absolute; inset: 0; display: grid; grid-template-columns: 660px 1fr; gap: 0 80px; align-items: center; border-top: 2px solid var(--line); }
+  .mg-l1 { font: 400 32px/1.3 var(--sans); color: var(--fg2); margin: 0; text-wrap: pretty; }
+  .mg-l1 em { font-style: normal; font-weight: 600; color: var(--fg); }
+  .mg-l2 { font: 600 46px/1.14 var(--sans); letter-spacing: -0.016em; margin: 0; text-wrap: balance; }
+  .mg-l2 em { font-style: normal; color: var(--acc); }
+  .mg-foot .mg-close { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; }
+  .mg-foot .mg-close h3 { font-size: 40px; }
   `);
 
   const meta = (o) => ({ id: o.id, title: o.title.replace(/[*^]/g, ""), section: o.section, notes: o.notes });
@@ -1517,6 +1545,86 @@ body.print #ui, body.print #wipe { display: none; }
           let busy = false;
           cells.forEach((c, i) => {
             if (t < 0.9 + i * 0.05) { busy = true; if (n % 3 === 0) c.textContent = c.dataset.v.replace(/\d/g, () => Math.floor(rnd() * 10)); } else if (c.textContent !== c.dataset.v) c.textContent = c.dataset.v;
+          });
+          n++;
+          if (busy) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      },
+      onLeave() { cancelAnimationFrame(raf); },
+    };
+  });
+
+  DAIR3.module("answers", (o, K) => {
+    const COLS = 7, TW = 228, TH = 108, GX = (1696 - COLS * TW) / (COLS - 1), GY = 18, TY = 30;
+    const AX = 70, AW = 1556, N = o.decades || 7, DEC = AW / N, AY = 318, R = 11, STEP = 24, BY = AY + 70;
+    const X = (v) => AX + Math.log10(v) * DEC;
+    // the board: one place for each number; the two numbers of one person stay side by side in one row
+    const its = [], queue = o.answers.map((a) => a.split(" or "));
+    let slot = 0;
+    while (queue.length) {
+      let i = 0;
+      if ((slot % COLS) + queue[0].length > COLS) { i = queue.findIndex((q) => q.length === 1); if (i < 0) { slot += COLS - (slot % COLS); i = 0; } }
+      const parts = queue.splice(i, 1)[0];
+      parts.forEach((p, j) => {
+        const col = slot % COLS, row = Math.floor(slot / COLS), join = parts.length > 1;
+        its.push({ s: j ? "or " + p : p, v: +p.replace(/,/g, ""), modal: !j && p === o.modal, hollow: j > 0,
+          tx: col * (TW + GX) - (join && j ? GX / 2 : 0), ty: TY + row * (TH + GY), tw: TW + (join ? GX / 2 : 0), tr: !join ? "" : j ? "0 6px 6px 0" : "6px 0 0 6px" });
+        slot++;
+      });
+    }
+    // the plot: equal and nearly equal answers pile up
+    const byValue = [...its].sort((a, b) => a.v - b.v), placed = [];
+    byValue.forEach((d, i) => {
+      d.x = X(d.v); d.rank = i;
+      let lvl = 0;
+      while (placed.some((p) => Math.hypot(p.x - d.x, p.y - (AY - R - 10 - lvl * STEP)) < STEP - 0.5)) lvl++;
+      d.y = AY - R - 10 - lvl * STEP;
+      placed.push(d);
+    });
+    const lo = byValue[0], hi = byValue[byValue.length - 1], mod = byValue.filter((d) => d.modal);
+    const topAt = (v) => Math.min(...byValue.filter((d) => d.v === v).map((d) => d.y));
+    let raf = 0;
+    return {
+      ...meta(o), steps: o.close ? 3 : 2,
+      html: () => `${K.head(o, K, 1696)}
+        <div class="area mg" data-s="0">
+          <div class="mg-top"><div class="cap" data-at="0" data-fx="fade" style="--d:.2s">${K.esc(o.label || "")}</div><p class="mg-q" data-at="0" data-fx="rise" style="--d:.25s">${K.md(o.question)}</p></div>
+          <div class="mg-stage">
+            <svg class="sp-plot mg-ax" viewBox="0 0 1696 430">
+              <line class="ax" data-at="1" x1="${AX - 30}" y1="${AY}" x2="${AX + AW + 30}" y2="${AY}"/>
+              ${Array.from({ length: N + 1 }, (_, k) => `<line class="tk" data-at="1" x1="${AX + k * DEC}" y1="${AY}" x2="${AX + k * DEC}" y2="${AY + 14}" style="--d:${(0.1 + k * 0.04).toFixed(2)}s"/><text class="tl" data-at="1" x="${AX + k * DEC}" y="${AY + 44}" text-anchor="middle" style="--d:${(0.15 + k * 0.04).toFixed(2)}s">${(10 ** k).toLocaleString("en-US")}</text>`).join("")}
+              <text data-at="1" x="${lo.x.toFixed(1)}" y="${topAt(lo.v) - R - 12}" text-anchor="middle" style="--d:1.2s">${K.esc(lo.s)}</text>
+              <text data-at="1" x="${hi.x.toFixed(1)}" y="${topAt(hi.v) - R - 12}" text-anchor="middle" style="--d:1.2s">${K.esc(hi.s)}</text>
+              ${mod.length ? `<text class="md" data-at="1" x="${(mod[0].x + R + 16).toFixed(1)}" y="${(mod[0].y + mod[mod.length - 1].y) / 2 + 9}" style="--d:1.2s">${K.esc(o.modal)}</text>` : ""}
+              <path class="sp-br" data-at="1" d="M${lo.x.toFixed(1)} ${BY - 14}V${BY}H${hi.x.toFixed(1)}V${BY - 14}" style="--len:${Math.ceil(hi.x - lo.x + 28)};--d:1.3s"/>
+              ${o.ratio ? `<text class="rt" data-at="1" x="${((lo.x + hi.x) / 2).toFixed(1)}" y="${BY + 34}" text-anchor="middle" style="--d:1.9s">${K.esc(o.ratio)}</text>` : ""}
+            </svg>
+            ${o.range ? `<p class="sp-range" data-at="1" data-fx="rise" style="--d:1.2s">${K.md(o.range)}</p>` : ""}
+            ${its.map((d, i) => `<div class="mg-it${d.modal ? " m" : ""}${d.hollow ? " h" : ""}" data-at="0" style="--tx:${d.tx.toFixed(1)}px;--ty:${d.ty}px;--tw:${d.tw.toFixed(1)}px;${d.tr ? `--tr:${d.tr};` : ""}--dx:${(d.x - R).toFixed(1)}px;--dy:${d.y - R}px;--d:${(0.3 + i * 0.04).toFixed(2)}s;--m:${(d.rank * 0.02).toFixed(2)}s"><b data-v="${K.esc(d.s)}">${K.esc(d.s)}</b></div>`).join("")}
+          </div>
+          <div class="mg-foot">
+            <div class="mg-lines" data-at="0" ${o.close ? 'data-until="2"' : ""} data-fx="fade">
+              <p class="mg-l1" data-at="0" data-fx="rise" style="--d:.6s">${K.md(o.lines[0])}</p>
+              <p class="mg-l2" data-at="1" data-fx="rise" style="--d:.9s">${K.md(o.lines[1])}</p>
+            </div>
+            ${o.close ? `<div class="band mg-close" data-at="2" data-fx="wipe" style="--d:.25s"><h3>${K.md(o.close.head)}</h3>${o.close.text ? `<p>${K.md(o.close.text)}</p>` : ""}</div>` : ""}
+          </div>
+        </div>`,
+      onStep(k, ctx) {
+        ctx.$(".mg").dataset.s = Math.max(0, k);
+        const cells = ctx.$$(".mg-it b");
+        cancelAnimationFrame(raf);
+        cells.forEach((c) => { c.textContent = c.dataset.v; });
+        if (k !== 0 || ctx.prev >= 0 || ctx.instant) return;
+        // the tiles turn like a departures board: digits run until each tile settles on its answer
+        const rnd = K.rng(11), t0 = performance.now();
+        let n = 0;
+        const tick = (now) => {
+          const t = (now - t0) / 1000;
+          let busy = false;
+          cells.forEach((c, i) => {
+            if (t < 0.8 + i * 0.04) { busy = true; if (n % 3 === 0) c.textContent = c.dataset.v.replace(/\d/g, () => Math.floor(rnd() * 10)); } else if (c.textContent !== c.dataset.v) c.textContent = c.dataset.v;
           });
           n++;
           if (busy) raf = requestAnimationFrame(tick);
@@ -1573,8 +1681,16 @@ body.print #ui, body.print #wipe { display: none; }
 //
 //   "stages"     stages on one track, one step each: { id, section, kicker, title, stages: [{ when, head, text }], notes }
 //   "honeycomb"  units as hexagons; a second step turns every cell over to show what trainees do in it
-//                { id, section, kicker, title, units: [{ name, does, isNew }], flipLabel, notes }
+//                { id, section, kicker, title, units: [{ name, does, isNew }], flipLabel, backLabel, side, notes }
+//                backLabel: the word before the number on the back of a cell ("UNIT" by default)
+//                side: { cap, items: [..], mark: index of the item drawn in the accent, note, close }: a column on the
+//                right, for six cells or fewer; close is a band shown when the cells turn over
 //   "timeline"   years down a line, one step each: { id, section, kicker, title, years: [{ year, head, text, chips: [..] }], notes }
+//   "hive"       units and years on one slide: the units as a cluster of hexagons on the right (rows of 3, 2, 3 ...),
+//                the years in a column under the title. A second step turns every cell over.
+//                { id, section, kicker, title, units: [{ name, does, mark }], markLabel, flipLabel,
+//                  years: [{ year, head, text }], notes }
+//                a unit with mark: true is drawn in the accent and carries markLabel ("Shown today")
 "use strict";
 (() => {
   DAIR3.css(`
@@ -1613,6 +1729,35 @@ body.print #ui, body.print #wipe { display: none; }
   .hc[data-s="1"] .hc-back { transform: rotateY(0deg); opacity: 1; transition: transform var(--half) cubic-bezier(0.2, 0.6, 0.3, 1) calc(var(--f, 0s) + var(--half)), opacity 0s linear calc(var(--f, 0s) + var(--half)); }
   .hc-note { position: absolute; right: 112px; top: 110px; text-align: right; }
   .hc-note .tag { margin-left: 10px; }
+  .hc-side { position: absolute; left: 1362px; right: 112px; top: calc(var(--hy) + 50px); bottom: 134px; display: flex; flex-direction: column; }
+  .hc-side .cap { margin: 0 0 22px; }
+  .hc-side ul { list-style: none; margin: 0; padding: 0; }
+  .hc-side li { font: 600 44px/1.3 var(--sans); letter-spacing: -0.016em; color: var(--mist); }
+  .hc-side li.mk { color: var(--acc); }
+  .hc-side .nt { font: 400 30px/1.25 var(--sans); color: var(--fg2); margin: 30px 0 0; padding-top: 26px; border-top: 4px solid var(--acc); text-wrap: balance; }
+  .hc-side .nt em { font-style: normal; font-weight: 600; color: var(--fg); }
+  .hc-side .band { margin-top: auto; padding: 24px 30px 26px 40px; }
+  .hc-side .band h3 { font-size: 29px; }
+
+  /* the cluster stands in frame coordinates and rises beside the title; its cells reuse the faces of the honeycomb */
+  .hc.hv { left: 0; top: 0; }
+  .hv .hc-cell { width: 291px; height: 336px; }
+  .hv .hc-face { padding: 0 36px; }
+  .hv .hc-front b { font-size: 56px; margin-bottom: 10px; }
+  .hv .hc-front span { font-size: 26px; }
+  .hv .hc-front i { font-size: 16px; margin-top: 12px; }
+  .hv .hc-cell.mark .hc-front { background: var(--teal); }
+  .hv .hc-back b { font-size: 16px; margin-bottom: 12px; }
+  .hv .hc-back span { font-size: 23px; line-height: 1.18; }
+  .hv .hc-cell.mark .hc-back { box-shadow: inset 0 0 0 200px rgba(var(--teal-2-rgb), 0.2); }
+  .hv-tl { right: auto; width: 740px; display: flex; flex-direction: column; }
+  .hv-row { display: grid; grid-template-columns: 168px 1fr; gap: 0 26px; padding: 0 0 26px; }
+  .hv-row .y { font: 600 78px/0.9 var(--sans); font-stretch: 86%; letter-spacing: -0.03em; color: var(--acc); font-variant-numeric: tabular-nums; }
+  .hv-row h3 { font: 600 34px/1.1 var(--sans); letter-spacing: -0.014em; margin: 4px 0 8px; text-wrap: balance; }
+  .hv-row p { font: 400 25px/1.3 var(--sans); color: var(--fg2); margin: 0; text-wrap: pretty; }
+  .hv-foot { margin-top: auto; display: flex; gap: 34px; align-items: center; }
+  .hv-foot .k { display: flex; align-items: center; gap: 12px; }
+  .hv-foot .k::before { content: ""; width: 22px; height: 25px; background: var(--teal); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
 
   .tl { top: calc(var(--hy) + 54px); }
   .tl-row { position: relative; display: grid; grid-template-columns: 300px 1fr; gap: 0 60px; padding: 0 0 40px 0; }
@@ -1642,13 +1787,41 @@ body.print #ui, body.print #wipe { display: none; }
     return {
       ...meta(o), steps: 2,
       html: () => `${K.head(o, K, 1200)}
-        <div class="hc-note" data-at="1" data-fx="fade"><span class="cap">${K.esc(o.flipLabel || "")}</span></div>
+        ${o.side ? "" : `<div class="hc-note" data-at="1" data-fx="fade"><span class="cap">${K.esc(o.flipLabel || "")}</span></div>`}
+        ${o.side ? `<div class="hc-side">
+          <div class="cap" data-at="0" data-fx="fade" style="--d:.5s">${K.esc(o.side.cap || "")}</div>
+          <ul>${(o.side.items || []).map((t, i) => `<li class="${i === o.side.mark ? "mk" : ""}" data-at="0" data-fx="left" style="--d:${(0.6 + i * 0.09).toFixed(2)}s">${K.md(t)}</li>`).join("")}</ul>
+          ${o.side.note ? `<p class="nt" data-at="0" data-fx="fade" style="--d:1.2s">${K.md(o.side.note)}</p>` : ""}
+          ${o.side.close ? `<div class="band" data-at="1" data-fx="wipe" style="--d:.7s"><h3>${K.md(o.side.close)}</h3></div>` : ""}
+        </div>` : ""}
         <div class="hc">${o.units.map((u, i) => {
           const row = Math.floor(i / per), col = i % per;
           const x = col * (w + gx) + row * (w + gx) / 2, y = row * (h * 0.75 + gx * 0.87);
           const d = (0.35 + col * 0.11 + row * 0.2).toFixed(2), f = (col * 0.09 + row * 0.14).toFixed(2);
           return `<div class="hc-cell${u.isNew ? " new" : ""}" data-at="0" style="left:${x}px;top:${y.toFixed(0)}px;--d:${d}s;--f:${f}s">
             <div class="hc-face hc-front"><b>${i + 1}</b><span>${K.md(u.name)}</span>${u.isNew ? `<i>${K.esc(u.isNew)}</i>` : ""}</div>
+            <div class="hc-face hc-back"><b>${K.esc(o.backLabel || "UNIT")} ${i + 1}</b><span>${K.md(u.does)}</span></div></div>`;
+        }).join("")}</div>`,
+      onStep(k, ctx) { ctx.$(".hc").dataset.s = Math.max(0, k); },
+    };
+  });
+
+  DAIR3.module("hive", (o, K) => {
+    const w = 291, h = 336, g = 12, RIGHT = 1808, TOP = 112, dy = h * 0.75 + g * 0.87;
+    // rows of 3, 2, 3, 2 ...: a row of two sits half a cell to the right, as cells of a honeycomb do
+    const at = [];
+    for (let i = 0, r = 0; i < o.units.length; r++) for (let c = 0, n = r % 2 ? 2 : 3; c < n && i < o.units.length; c++, i++) at.push({ r, c, x: RIGHT - (3 * w + 2 * g) + c * (w + g) + (r % 2 ? (w + g) / 2 : 0), y: TOP + r * dy });
+    return {
+      ...meta(o), steps: 2,
+      html: () => `${K.head(o, K, 740)}
+        <div class="area hv-tl">
+          ${(o.years || []).map((y, i) => `<div class="hv-row" data-at="0" data-fx="rise" style="--d:${(0.3 + i * 0.12).toFixed(2)}s"><div class="y">${K.esc(y.year)}</div><div><h3>${K.md(y.head)}</h3><p>${K.md(y.text)}</p></div></div>`).join("")}
+          <div class="hv-foot">${o.markLabel ? `<span class="cap k" data-at="0" data-fx="fade" style="--d:1.1s">${K.esc(o.markLabel)}</span>` : ""}${o.flipLabel ? `<span class="cap" data-at="1" data-fx="fade">${K.esc(o.flipLabel)}</span>` : ""}</div>
+        </div>
+        <div class="hc hv">${o.units.map((u, i) => {
+          const p = at[i], d = (0.3 + p.c * 0.1 + p.r * 0.14).toFixed(2), f = (p.c * 0.08 + p.r * 0.1).toFixed(2);
+          return `<div class="hc-cell${u.mark ? " mark" : ""}" data-at="0" style="left:${p.x.toFixed(0)}px;top:${p.y.toFixed(0)}px;--d:${d}s;--f:${f}s">
+            <div class="hc-face hc-front"><b>${i + 1}</b><span>${K.md(u.name)}</span>${u.mark && o.markLabel ? `<i>${K.esc(o.markLabel)}</i>` : ""}</div>
             <div class="hc-face hc-back"><b>UNIT ${i + 1}</b><span>${K.md(u.does)}</span></div></div>`;
         }).join("")}</div>`,
       onStep(k, ctx) { ctx.$(".hc").dataset.s = Math.max(0, k); },
@@ -1680,6 +1853,13 @@ body.print #ui, body.print #wipe { display: none; }
 //   "case"      one person, one measure before and after
 //               { id, section, kicker, title, img, name, org, measure, before: { v, label }, after: { v, label }, unit, also, notes }
 //   "mosaic"    numbers in hexagons, counted up: { id, section, kicker, title, cells: [{ n, label }], notes }
+//   "snapshot"  a program on one slide: towers of dots by year, bars of shares, one share as the main number, projects
+//               by kind. One step; every mark starts at the same moment, so the slide is complete in about a second.
+//               { id, section, kicker, title, notes,
+//                 cohorts: { cap, unit, groups: [{ label, n }] }, stat: { num, text },
+//                 roles: { cap, rows: [{ label, pct }] }, areas: { cap, rows: [{ label, pct, quiet }] },
+//                 hero: { num, suf, text, parts: [{ pct, label }] },      parts[0] is the share of the main number
+//                 projects: { cap, total, parts: [{ n, label }] } }       every block is optional
 "use strict";
 (() => {
   DAIR3.css(`
@@ -1743,6 +1923,46 @@ body.print #ui, body.print #wipe { display: none; }
   .cs-val.b { color: var(--teal); }
   .cs-cap { position: absolute; top: 0; font: 500 28px/1.2 var(--sans); color: var(--fg2); }
   .cs-also { position: absolute; left: 640px; right: 112px; top: calc(var(--hy) + 572px); padding: 30px 38px; background: var(--wash); font: 600 36px/1.2 var(--sans); letter-spacing: -0.01em; }
+
+  .sn { display: grid; grid-template-columns: 500px 540px 536px; gap: 0 60px; }
+  .sn-col { display: flex; flex-direction: column; min-width: 0; }
+  .sn .cap { margin: 0 0 20px; white-space: nowrap; }
+  .sn .cap small { float: right; font: 400 21px/1.15 var(--sans); letter-spacing: 0; text-transform: none; }
+  .sn-tw { display: flex; justify-content: space-between; align-items: flex-end; }
+  .sn-t { width: 138px; }
+  .sn-t b { display: block; font: 600 62px/1 var(--sans); font-stretch: 88%; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 0 0 12px -2px; }
+  .sn-t .dd { display: flex; flex-wrap: wrap-reverse; gap: 6px; clip-path: inset(100% 0 0 0); transition: clip-path 0.3s ease; }
+  .sn-t.on .dd { clip-path: inset(0 0 0 0); transition: clip-path 1s var(--e-io); }
+  .sn-t .dd i { width: 18px; height: 18px; border-radius: 50%; background: var(--slate); }
+  .sn-t.hot .dd i { background: var(--teal); }
+  .sn-t span { display: block; border-top: 3px solid var(--ink); margin-top: 9px; padding-top: 12px; font: 500 24px/1 var(--mono); letter-spacing: 0.08em; color: var(--fg2); }
+  .sn-stat { margin-top: auto; display: flex; align-items: center; gap: 28px; border-top: 4px solid var(--acc); padding-top: 24px; }
+  .sn-stat .num { font-size: 136px; color: var(--acc); margin-left: -4px; }
+  .sn-stat p { font: 600 38px/1.1 var(--sans); letter-spacing: -0.014em; margin: 0; max-width: 260px; }
+  .sn-bars { display: grid; gap: 6px; }
+  .sn-bar .l { font: 500 25px/1.15 var(--sans); letter-spacing: -0.006em; margin: 0 0 6px; white-space: nowrap; }
+  .sn-bar .r { display: flex; align-items: center; gap: 14px; height: 30px; }
+  .sn-bar .r i { display: block; height: 22px; background: var(--teal); }
+  .sn-bar.quiet .r i { background: var(--slate); }
+  .sn-bar .r b { font: 600 30px/1 var(--sans); font-stretch: 88%; font-variant-numeric: tabular-nums; }
+  .sn-hero { margin-top: auto; box-sizing: border-box; padding: 30px 40px 32px; background: var(--navy); color: var(--light); }
+  .sn-hero .num { font-size: 168px; color: var(--maize); margin-left: -8px; }
+  .sn-hero h3 { font: 600 36px/1.12 var(--sans); letter-spacing: -0.014em; margin: 12px 0 24px; text-wrap: balance; }
+  .sn-hero h3 em { font-style: normal; color: var(--maize); }
+  .sn-split { display: flex; gap: 4px; height: 22px; }
+  .sn-split i { display: block; background: var(--maize); }
+  .sn-split i:nth-child(2) { background: var(--teal-2); } .sn-split i:nth-child(3) { background: var(--sky); }
+  .sn-leg { display: grid; gap: 4px; margin-top: 16px; font: 400 23px/1.3 var(--sans); color: var(--mist); }
+  .sn-leg span::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 12px; background: var(--teal-2); }
+  .sn-leg span:nth-child(2)::before { background: var(--sky); }
+  .sn-leg b { font-weight: 600; color: var(--light); }
+  .sn-pj { margin-top: auto; }
+  .sn-pjg { display: grid; grid-template-columns: auto 1fr; gap: 0 28px; align-items: center; }
+  .sn-pjg > .num { font-size: 128px; color: var(--acc); margin-left: -4px; }
+  .sn-pjr { display: grid; gap: 8px; }
+  .sn-pjr .l { font: 500 25px/1.15 var(--sans); margin: 0 0 6px; white-space: nowrap; }
+  .sn-pjr .l b { font: 600 27px/1 var(--sans); font-stretch: 88%; font-variant-numeric: tabular-nums; margin-right: 10px; }
+  .sn-pjr i { display: block; height: 12px; background: repeating-linear-gradient(90deg, var(--teal) 0 5px, transparent 5px 7px); }
 
   .mz { position: absolute; left: 0; top: calc(var(--hy) + 30px); }
   .mz-cell { position: absolute; width: 340px; height: 392px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 54px; box-sizing: border-box; background: var(--navy-2); }
@@ -1856,6 +2076,40 @@ body.print #ui, body.print #wipe { display: none; }
           <div class="cs-cap" data-at="1" data-fx="fade" style="left:852px;--d:.3s;color:var(--teal)">${K.esc(o.after.label)}</div>
         </div>
         <div class="cs-also" data-at="2" data-fx="wipe">${K.md(o.also)}</div>`,
+    };
+  });
+
+  // Everything on this slide belongs to step 0 and has no delay: the towers, the bars and the numbers start together.
+  DAIR3.module("snapshot", (o, K) => {
+    const PX = 10.5; // the width of one percent, the same in every block of bars, so that bars compare across blocks
+    const bars = (b) => !b ? "" : `<div class="cap" data-at="0" data-fx="fade">${K.esc(b.cap || "")}</div>
+      <div class="sn-bars">${b.rows.map((r) => `<div class="sn-bar${r.quiet ? " quiet" : ""}"><p class="l" data-at="0" data-fx="fade">${K.md(r.label)}</p><div class="r"><i data-at="0" data-fx="grow-x" style="width:${(r.pct * PX).toFixed(0)}px"></i><b data-at="0" data-fx="fade" data-n="${r.pct}" data-suf="%">${r.pct}%</b></div></div>`).join("")}</div>`;
+    const c = o.cohorts, h = o.hero, pj = o.projects;
+    return {
+      ...meta(o), steps: 1,
+      html: () => `${K.head(o, K, 1696)}
+        <div class="area sn">
+          <div class="sn-col">
+            ${c ? `<div class="cap" data-at="0" data-fx="fade">${K.esc(c.cap || "")}${c.unit ? `<small>${K.esc(c.unit)}</small>` : ""}</div>
+            <div class="sn-tw">${c.groups.map((g, i) => `<div class="sn-t${i === c.groups.length - 1 ? " hot" : ""}" data-at="0"><b data-n="${g.n}">${g.n}</b><div class="dd">${"<i></i>".repeat(g.n)}</div><span>${K.esc(g.label)}</span></div>`).join("")}</div>` : ""}
+            ${o.stat ? `<div class="sn-stat" data-at="0" data-fx="fade"><div class="num" data-n="${o.stat.num}">${o.stat.num}</div><p>${K.md(o.stat.text)}</p></div>` : ""}
+          </div>
+          <div class="sn-col">
+            ${bars(o.roles)}
+            ${h ? `<div class="sn-hero" data-at="0" data-fx="wipe"><div class="num" data-n="${h.num}" data-suf="${K.esc(h.suf || "")}">${h.num}${K.esc(h.suf || "")}</div><h3>${K.md(h.text)}</h3>
+              <div class="sn-split">${h.parts.map((p) => `<i style="flex:${p.pct} 0 0"></i>`).join("")}</div>
+              <div class="sn-leg">${h.parts.slice(1).map((p) => `<span><b>${p.pct}%</b> ${K.md(p.label)}</span>`).join("")}</div></div>` : ""}
+          </div>
+          <div class="sn-col">
+            ${bars(o.areas)}
+            ${pj ? `<div class="sn-pj"><div class="cap" data-at="0" data-fx="fade">${K.md(pj.cap || "")}</div>
+              <div class="sn-pjg"><div class="num" data-at="0" data-fx="fade" data-n="${pj.total}">${pj.total}</div>
+              <div class="sn-pjr">${pj.parts.map((p) => `<div><p class="l" data-at="0" data-fx="fade"><b>${p.n}</b>${K.md(p.label)}</p><i data-at="0" data-fx="grow-x" style="width:${p.n * 7 - 2}px"></i></div>`).join("")}</div></div></div>` : ""}
+          </div>
+        </div>`,
+      onStep(k, ctx) {
+        ctx.$$(".sn [data-n]").forEach((e) => K.count(e, +e.dataset.n, { dur: 1, suf: e.dataset.suf || "", instant: ctx.instant || k < 0 || ctx.prev >= 0 }));
+      },
     };
   });
 
@@ -2249,6 +2503,8 @@ body.print #ui, body.print #wipe { display: none; }
 //              art is the name of a drawing in DAIR3.kit.art (below) or an HTML string
 //   "feature"  a lead sentence, cards, and optionally sources on an axis of years
 //              { id, section, kicker, title, lead, cards: [{ cap, head, text }], axis: { from, to, bars: [{ label, sub, a, b }], mark: { year, label } }, source, notes }
+//              or, in place of the axis, path: { cap, steps: [{ head, text }], foot }: numbered steps on a navy strip
+//              under the cards, shown at the last step; foot is a short line at the right of its label
 //   "demo"     the slide that stands while a live demonstration runs
 //              { id, section, n, of, title, lead, points: [..], links: [{ label, url }], notes }
 "use strict";
@@ -2289,6 +2545,20 @@ body.print #ui, body.print #wipe { display: none; }
   .ft.tall .ft-card { padding: 40px 42px 46px; }
   .ft.tall .ft-card h3 { font-size: 50px; margin: 26px 0 18px; }
   .ft.tall .ft-card p { font-size: 32px; }
+  .ft.path { justify-content: space-between; top: calc(var(--hy) + 40px); }
+  .ft.path .ft-card { padding: 24px 30px 26px; }
+  .ft.path .ft-card h3 { font-size: 32px; margin: 12px 0 8px; }
+  .ft.path .ft-card p { font-size: 24px; }
+  .ft-path { box-sizing: border-box; padding: 24px 40px 26px; background: var(--navy); color: var(--light); }
+  .ft-path .ft-ph { display: flex; justify-content: space-between; align-items: baseline; gap: 30px; margin: 0 0 18px; }
+  .ft-path .cap { color: var(--maize); white-space: nowrap; }
+  .ft-path ol { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0 34px; }
+  .ft-path li { position: relative; padding-left: 62px; }
+  .ft-path li i { position: absolute; left: 0; top: 0; width: 44px; height: 50px; background: var(--maize); color: var(--navy); display: grid; place-items: center; font: 600 24px/1 var(--sans); font-style: normal; }
+  .ft-path li b { display: block; font: 600 30px/1.12 var(--sans); letter-spacing: -0.012em; margin: 0 0 8px; }
+  .ft-path li span { display: block; font: 400 22px/1.3 var(--sans); color: var(--mist); text-wrap: pretty; }
+  .ft-path .ft-pf { margin: 0; font: 400 22px/1.2 var(--sans); color: var(--mist); white-space: nowrap; }
+  .ft-path .ft-pf em { font-style: normal; font-weight: 600; color: var(--light); }
   .ft-axis { position: relative; height: 262px; margin: 44px 0 40px; flex: none; }
   .ft-axis .ax { position: absolute; left: 0; right: 0; bottom: 34px; height: 3px; background: var(--ink); }
   .ft-axis .tk { position: absolute; bottom: 0; transform: translateX(-50%); font: 500 19px/1 var(--mono); color: var(--fg2); letter-spacing: 0.04em; }
@@ -2398,17 +2668,19 @@ body.print #ui, body.print #wipe { display: none; }
   }));
 
   DAIR3.module("feature", (o) => {
-    const ax = o.axis;
+    const ax = o.axis, pa = o.path;
     const pos = (y) => ((y - ax.from) / (ax.to - ax.from)) * 100;
     return {
-      ...meta(o), steps: ax ? 3 : 2,
+      ...meta(o), steps: ax || pa ? 3 : 2,
       html: () => `${K.head(o, K, 1696)}
-        <div class="area ft${ax ? "" : " tall"}">
+        <div class="area ft${ax ? "" : pa ? " path" : " tall"}">
         ${ax ? `<div class="ft-axis" data-at="1" data-fx="fade">
           ${ax.bars.map((b, i) => { const wide = pos(b.b) - pos(b.a) > 35, lab = `${K.esc(b.label)}<span>${K.esc(b.sub)}</span>`; return `<div class="ft-bar c${i}${b.fade ? " fadeend" : ""}" data-at="1" style="left:${pos(b.a)}%;width:${pos(b.b) - pos(b.a)}%;top:${i * 68}px;--d:${0.2 + i * 0.5}s">${wide ? lab : ""}</div>${wide ? "" : `<div class="ft-bl" data-at="1" data-fx="fade" style="left:calc(${pos(b.b)}% + 18px);top:${i * 68}px;--d:${0.9 + i * 0.5}s">${lab}</div>`}`; }).join("")}
           <div class="ax"></div>${ax.ticks.map((t) => `<div class="tk" style="left:${pos(t)}%">${t}</div>`).join("")}
           <div class="ft-mark" data-at="2" data-fx="grow-y" style="left:${pos(ax.mark.year)}%"><b>${K.esc(ax.mark.label)}</b></div></div>` : ""}
         <div class="ft-cards">${o.cards.map((c, i) => `<div class="ft-card" data-at="${ax ? 2 : 1}" data-fx="rise" style="--d:${(ax ? 0.3 : 0) + i * 0.18}s"><span class="cap">${K.esc(c.cap)}</span><h3>${K.md(c.head)}</h3><p>${K.md(c.text)}</p></div>`).join("")}</div>
+        ${pa ? `<div class="ft-path" data-at="2" data-fx="wipe"><div class="ft-ph"><div class="cap">${K.esc(pa.cap || "")}</div>${pa.foot ? `<p class="ft-pf">${K.md(pa.foot)}</p>` : ""}</div>
+          <ol>${pa.steps.map((p, i) => `<li data-at="2" data-fx="rise" style="--d:${(0.35 + i * 0.14).toFixed(2)}s"><i class="hex">${i + 1}</i><b>${K.md(p.head)}</b><span>${K.md(p.text)}</span></li>`).join("")}</ol></div>` : ""}
         </div>
         ${o.source ? `<div class="src" data-at="0" data-fx="fade" style="--d:1s;bottom:74px">${K.esc(o.source)}</div>` : ""}`,
     };
@@ -2439,6 +2711,12 @@ body.print #ui, body.print #wipe { display: none; }
 //                 { id, section, kicker, title, lines: [{ head, text, close }], photo, notes }
 //   "quotes"      one quotation with its author, and a second, shorter one
 //                 { id, section, kicker, title, main: { text, name, role, img }, side: { text, by }, notes }
+//                 long quotations are set smaller, so that both fit
+//   "pairs"       rows that set two things side by side (what is asked, what is checked), one step for each side, then a band
+//                 { id, section, kicker, title, cols: [label of the rows, label of side a, label of side b],
+//                   rows: [{ name, a, b }], close: { head, text }, notes }
+//   "discuss"     a statement with a short list on the left, then questions for the room on a navy panel
+//                 { id, section, kicker, title, head, text, listCap, list: [..], panelCap, questions: [..], notes }
 //   "roadmap"     columns of what comes next, a question for the room, and contact lines
 //                 { id, section, kicker, title, cols: [{ tag, head, text }], ask, contact: [..], notes }
 "use strict";
@@ -2486,6 +2764,33 @@ body.print #ui, body.print #wipe { display: none; }
   .spl-photo.on { clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%); }
   .spl-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; }
 
+  .pr { display: flex; flex-direction: column; }
+  .pr-head, .pr-row { display: grid; grid-template-columns: 350px 1fr 1fr; gap: 0 40px; }
+  .pr-head { padding: 0 0 14px; }
+  .pr-head .cap.b { color: var(--acc); padding-left: 26px; }
+  .pr-row { padding: 18px 0 20px; border-top: 2px solid var(--line); align-items: start; }
+  .pr-row h3 { display: grid; grid-template-columns: 46px 1fr; gap: 0 16px; align-items: start; font: 600 31px/1.14 var(--sans); letter-spacing: -0.012em; margin: 0; }
+  .pr-row h3 i { width: 46px; height: 52px; background: var(--ink); color: var(--paper); display: grid; place-items: center; font: 600 22px/1 var(--sans); font-style: normal; }
+  .pr-row h3 span { padding-top: 8px; text-wrap: balance; }
+  .pr-row p { font: 400 26px/1.3 var(--sans); color: var(--fg2); margin: 6px 0 0; }
+  .pr-row p.b { color: var(--fg); font-weight: 500; padding-left: 20px; border-left: 6px solid var(--maize); }
+  .pr .pr-close { margin-top: auto; }
+
+  .dq { display: grid; grid-template-columns: 640px 1fr; gap: 0 76px; }
+  .dq-left h3 { font: 600 52px/1.1 var(--sans); letter-spacing: -0.02em; margin: 6px 0 20px; text-wrap: balance; }
+  .dq-left h3 em { font-style: normal; color: var(--acc); }
+  .dq-left p { font: 400 30px/1.3 var(--sans); color: var(--fg2); margin: 0; text-wrap: pretty; }
+  .dq-left .cap { margin: 44px 0 16px; padding-top: 26px; border-top: 4px solid var(--acc); }
+  .dq-left ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .dq-left li { position: relative; padding-left: 34px; font: 500 31px/1.2 var(--sans); }
+  .dq-left li::before { content: ""; position: absolute; left: 0; top: 8px; width: 18px; height: 21px; background: var(--slate); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .dq-panel { box-sizing: border-box; padding: 40px 48px 44px; background: var(--navy); color: var(--light); display: flex; flex-direction: column; }
+  .dq-panel .cap { color: var(--maize); margin: 0 0 8px; }
+  .dq-panel ol { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; justify-content: space-around; }
+  .dq-panel li { display: grid; grid-template-columns: 50px 1fr; gap: 0 24px; align-items: center; font: 500 33px/1.2 var(--sans); letter-spacing: -0.008em; }
+  .dq-panel li i { width: 50px; height: 57px; background: var(--maize); color: var(--navy); display: grid; place-items: center; font: 600 24px/1 var(--sans); font-style: normal; }
+  .dq-panel li span { text-wrap: balance; }
+
   .qt { display: grid; grid-template-columns: 1090px 1fr; gap: 70px; }
   .qt-main { position: relative; box-sizing: border-box; padding: 58px 64px; background: var(--navy); color: var(--light); }
   .qt-main q { display: block; quotes: none; font: 400 italic 58px/1.2 var(--serif); letter-spacing: -0.008em; text-wrap: balance; }
@@ -2497,6 +2802,10 @@ body.print #ui, body.print #wipe { display: none; }
   .qt-side { padding-top: 30px; }
   .qt-side .mk { color: var(--teal); }
   .qt-side q { display: block; quotes: none; font: 400 italic 42px/1.26 var(--serif); color: var(--ink); }
+  .qt.long .qt-main { padding: 46px 56px; }
+  .qt.long .qt-main q { font-size: 36px; line-height: 1.3; text-wrap: wrap; }
+  .qt.long .qt-main .mk { height: 50px; }
+  .qt.long .qt-side q { font-size: 32px; line-height: 1.32; }
   .qt-side p { margin: 34px 0 0; font: 500 20px/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--teal); }
 
   .rd { display: flex; flex-direction: column; top: calc(var(--hy) + 70px); bottom: 90px; }
@@ -2563,9 +2872,34 @@ body.print #ui, body.print #wipe { display: none; }
   DAIR3.module("quotes", (o, K) => ({
     ...meta(o),
     html: () => `${head(o, K)}
-      <div class="area qt"><div class="qt-main" data-at="0" data-fx="wipe" style="--d:.3s"><span class="mk">“</span><q data-at="0" data-fx="rise" style="--d:.9s">${K.md(o.main.text)}</q>
+      <div class="area qt${(o.main.text + o.side.text).length > 330 ? " long" : ""}"><div class="qt-main" data-at="0" data-fx="wipe" style="--d:.3s"><span class="mk">“</span><q data-at="0" data-fx="rise" style="--d:.9s">${K.md(o.main.text)}</q>
         <div class="qt-who" data-at="0" data-fx="rise" style="--d:1.4s">${o.main.img ? `<img alt="" src="${K.asset(o.main.img)}">` : ""}<div><b>${K.esc(o.main.name)}</b><span>${K.md(o.main.role)}</span></div></div></div>
       <div class="qt-side" data-at="1" data-fx="rise"><span class="mk">“</span><q>${K.md(o.side.text)}</q><p>${K.esc(o.side.by)}</p></div></div>`,
+  }));
+
+  DAIR3.module("pairs", (o, K) => ({
+    ...meta(o), steps: o.close ? 3 : 2,
+    html: () => `${head(o, K, 1696)}
+      <div class="area pr">
+        <div class="pr-head"><span class="cap" data-at="0" data-fx="fade" style="--d:.3s">${K.esc(o.cols[0])}</span><span class="cap" data-at="0" data-fx="fade" style="--d:.3s">${K.esc(o.cols[1])}</span><span class="cap b" data-at="1" data-fx="fade">${K.esc(o.cols[2])}</span></div>
+        ${o.rows.map((r, i) => `<div class="pr-row" data-at="0" data-fx="rise" style="--d:${(0.35 + i * 0.12).toFixed(2)}s"><h3><i class="hex">${i + 1}</i><span>${K.md(r.name)}</span></h3><p>${K.md(r.a)}</p><p class="b" data-at="1" data-fx="left" style="--d:${(i * 0.12).toFixed(2)}s">${K.md(r.b)}</p></div>`).join("")}
+        ${o.close ? `<div class="band pr-close" data-at="2" data-fx="wipe"><h3>${K.md(o.close.head)}</h3>${o.close.text ? `<p>${K.md(o.close.text)}</p>` : ""}</div>` : ""}
+      </div>`,
+  }));
+
+  DAIR3.module("discuss", (o, K) => ({
+    ...meta(o), steps: 2,
+    html: () => `${head(o, K, 1696)}
+      <div class="area dq">
+        <div class="dq-left">
+          <h3 data-at="0" data-fx="rise" style="--d:.3s">${K.md(o.head)}</h3>
+          ${o.text ? `<p data-at="0" data-fx="rise" style="--d:.45s">${K.md(o.text)}</p>` : ""}
+          <div class="cap" data-at="0" data-fx="fade" style="--d:.8s">${K.esc(o.listCap || "")}</div>
+          <ul>${(o.list || []).map((t, i) => `<li data-at="0" data-fx="left" style="--d:${(0.9 + i * 0.1).toFixed(2)}s">${K.md(t)}</li>`).join("")}</ul>
+        </div>
+        <div class="dq-panel" data-at="1" data-fx="wipe"><div class="cap">${K.esc(o.panelCap || "")}</div>
+          <ol>${o.questions.map((q, i) => `<li data-at="1" data-fx="rise" style="--d:${(0.4 + i * 0.13).toFixed(2)}s"><i class="hex">${i + 1}</i><span>${K.md(q)}</span></li>`).join("")}</ol></div>
+      </div>`,
   }));
 
   DAIR3.module("roadmap", (o, K) => ({
@@ -2665,7 +2999,9 @@ body.print #ui, body.print #wipe { display: none; }
 // DAIR3 briefing for NIH program officers and R25 training programs, December 2026.
 //
 // The running order and all the text. Every slide is a reusable module from resources/deck/modules.
-// Base: "DAIR3-NIH-ODSS presentation Dec. 2026.pptx-Ver2.pdf" (one folder up), the second version of the base deck.
+// Base: "DAIR3-NIH-ODSS presentation Dec. 2026.pptx-Ver3.pdf" (one folder up), the third version of the base deck. It differs from the
+// second in the quotations of "What trainees valued" and in one corrected word. Also one folder up: johann_demo.md (third
+// demonstration) and JHS_Rigor_and_Reproducibility_Unit.pdf (Unit 8).
 // In the notes:
 //   BASE   wording and numbers taken from the base deck
 //   NEW    drafted for this candidate; the team has not seen it
@@ -2695,13 +3031,13 @@ body.print #ui, body.print #wipe { display: none; }
     id: "plan", section: "Opening", kicker: "Today",
     title: "Guidelines for rigor are plentiful. DAIR^3^ trains *the practice*.",
     parts: [
-      { name: "The program", tag: "Whom we train, and how we train them." },
-      { name: "The curriculum", tag: "Its design, its data and its tools. Three live demonstrations." },
-      { name: "The results", tag: "Reach, what trainees did next, and the plan to go online." },
+      { name: "The program", tag: "Whom we train, how we train them, and who has come." },
+      { name: "The curriculum", tag: "Its design, its tools and its data. Three live demonstrations." },
+      { name: "The results", tag: "What trainees did next, and the plan to go online." },
     ],
     notes: [
       "One sentence for the whole briefing: guidelines exist; what researchers lack is the practice, and the practice is what DAIR-3 trains.\n\nNEW: this slide and its sentence. The base deck has no agenda slide.",
-      "Click. Three parts. The program: who we train and how. The curriculum: how it is designed, the data it uses, the platform, and three short demonstrations. The results: who came, what they did afterwards, and where we go in years 4 and 5.\n\nNEW: the three parts and their wording.",
+      "Click. Three parts. The program: who we train, how, and who has come in three years. The curriculum: how it is designed, the platform, the data challenge, the eight units, three short demonstrations of what we teach, and the Jackson Heart Study. The results: what trainees did afterwards, and where we go in years 4 and 5.\n\nNEW: the three parts and their wording, revised on December 15, 2026 for the new running order (reach and participants now belong to the first part).",
     ],
   });
 
@@ -2766,51 +3102,34 @@ body.print #ui, body.print #wipe { display: none; }
   D.use("stages", {
     id: "components", section: "The program", kicker: "How we train", title: "Training components",
     stages: [
-      { when: "Before the bootcamp", head: "Preparation", text: "Trainees complete a data challenge." },
+      { when: "Before the bootcamp", head: "Preparation", text: "Trainees complete the environment setup and a data challenge." },
       { when: "Six-day bootcamp", head: "Intensive learning", text: "Teams work through hands-on exercises. Each trainee leaves with an implementation plan." },
       { when: "Year after the bootcamp", head: "Implementation", text: "Trainees work on a research or teaching project with a mentor, then share methods at home." },
     ],
     notes: [
-      "Three components: preparation, intensive learning, implementation. Before the bootcamp, trainees complete a data challenge, so that everyone arrives having touched the same data.\n\nBASE: all text on this slide.",
+      "Three components: preparation, intensive learning, implementation. Before the bootcamp, trainees set up their computing environment and complete a data challenge, so that everyone arrives with working tools and having touched the same data.\n\nBASE: all text on this slide, except \"the environment setup\", added by the speaker on December 15, 2026.",
       "Click. Six days in person. Teams work through hands-on exercises, and each trainee leaves with an implementation plan.",
       "Click. Then a year with a mentor, on a research or teaching project, and the methods go home with them.",
     ],
   });
 
-  // ------------------------------------------------------------------ the curriculum
-  D.use("honeycomb", {
-    id: "curriculum", section: "The curriculum", kicker: "Eight units", title: "The curriculum", flipLabel: "What trainees do in each unit",
-    units: [
-      { name: "Responsible conduct and ethics", does: "Evaluate consent, representation and potential harms." },
-      { name: "Data management", does: "Document variables, provenance and conditions for sharing." },
-      { name: "Rigorous statistical design", does: "Define the population, comparison and analysis." },
-      { name: "Interpretable predictive models", does: "Justify features and report model performance." },
-      { name: "Reproducible workflows", does: "Version code and rebuild the analysis environment." },
-      { name: "Data integration and meta-analysis", does: "Assess whether findings can be combined across studies." },
-      { name: "Large language models and agents", does: "Check model outputs and document human review." },
-      { name: "Jackson Heart Study", does: "Use cohort documentation to interpret variables." },
-    ],
-    notes: [
-      "Eight units, from responsible conduct to the Jackson Heart Study. The next slide says what changed each year.\n\nBASE: the eight titles and the eight descriptions.",
-      "Click. Every cell turns over. The front is the topic; the back is what a trainee does. Each of these is a verb that we can observe. Hold that thought for three slides.",
-    ],
+  // Reach, participants and projects on one slide (three slides of the earlier candidate). One step: every mark starts at once.
+  D.use("snapshot", {
+    id: "reach", section: "The program", kicker: "Reach and participants", title: "Six bootcamps and *225 trainees* in three years",
+    cohorts: { cap: "Trainees by year", unit: "One dot is one trainee", groups: [{ label: "2024", n: 67 }, { label: "2025", n: 69 }, { label: "2026", n: 89 }] },
+    stat: { num: 58, text: "institutions represented" },
+    roles: { cap: "Professional roles", rows: [{ label: "Faculty", pct: 36 }, { label: "Staff", pct: 22 }, { label: "Postdocs and graduate students", pct: 40 }] },
+    hero: { num: 89, suf: "%", text: "of trainees were at *public research universities*", parts: [{ pct: 89 }, { pct: 10, label: "at private research universities" }, { pct: 1, label: "at liberal arts colleges" }] },
+    areas: {
+      cap: "Primary research area",
+      rows: [{ label: "Clinical or healthcare research", pct: 35 }, { label: "Population / epidemiology", pct: 23 }, { label: "Omics", pct: 16 }, { label: "Molecular / cellular research", pct: 8 }, { label: "Physiology", pct: 8 }, { label: "Other", pct: 10, quiet: true }],
+    },
+    projects: { cap: "Implementation projects\n2024 and 2025 cohorts", total: 82, parts: [{ n: 47, label: "Biomedical research" }, { n: 22, label: "Research resources" }, { n: 13, label: "Teaching" }] },
+    notes:
+      "The program in numbers; everything arrives at once, so speak over it. Six bootcamps in three years: 67, 69 and 89 trainees, 225 in all, from 58 institutions. By role: faculty 36 percent, staff 22 percent, postdocs and graduate students 40 percent. That is the team model: the people who design studies and the people who run them. The number to dwell on: 89 percent were at public research universities. By research area, clinical and healthcare research leads, then population research and epidemiology, then omics. And the first two cohorts carried out 82 implementation projects; we come back to them after the demonstrations.\n\nBASE: every number and label (67 + 69 + 89 = 225; 47 + 22 + 13 = 82; 89%, 10% and 1% from the sentence \"89% were at public research universities, 10% at private research universities and 1% at liberal arts colleges\"). NEW: this slide, which joins three slides of the earlier candidate (reach, who participated, projects) at the speaker's request of December 15, 2026; the title; the bars, all on one scale. CHECK: the three roles add to 98 percent in the base deck. CHECK: the base deck names no cohort and no number of trainees for the percentages. CHECK: the base title reads \"from more than 50 institutions\"; the slide gives the number of the base deck, 58. The research areas are in order of size with \"Other\" last; the base deck lists omics before population research.",
   });
 
-  D.use("timeline", {
-    id: "changes", section: "The curriculum", kicker: "Three cohorts", title: "How the curriculum changed each year",
-    years: [
-      { year: "2024", head: "Launched the bootcamps", text: "Introduced the core curriculum and the digital learning system. Added content on large language models.", chips: ["Core curriculum", "Digital learning system", "Large language models"] },
-      { year: "2025", head: "Refined preparation and assessment", text: "Revised learning objectives, assessments and pre-bootcamp materials. Expanded the curriculum to include agentic systems.", chips: ["Learning objectives", "Assessments", "Pre-bootcamp materials", "Agentic systems"] },
-      { year: "2026", head: "Added a common data challenge", text: "Relaunched a newly designed digital learning system.", chips: ["Data challenge", "New learning system"] },
-    ],
-    notes: [
-      "2024: the first bootcamps, with the core curriculum and the digital learning system, and content on large language models from the start.\n\nBASE: the three rows, as revised by the speaker on December 14, 2026: the agentic systems moved from 2026 to 2025, and the hackathon and the Jackson Heart Study unit left the 2026 row (the unit has been in the curriculum since the first year). The first row of the base deck is one sentence joined by a comma; here it is two sentences. NEW: the labels under each row repeat words of the row.",
-      "Click. 2025: we revised the learning objectives, the assessments and the materials that trainees receive before the bootcamp, and we expanded the curriculum to include agentic systems. The next three slides show the method behind that revision.",
-      "Click. 2026: a common data challenge for everyone, and the digital learning system relaunched with a new design. That system is ALICE, four slides ahead.",
-    ],
-  });
-
-  // ------------------------------------------------------------------ design
+  // ------------------------------------------------------------------ pedagogy: the design of the curriculum
   D.use("alignment", {
     id: "three", section: "Curriculum design", kicker: "How the curriculum is designed",
     title: "Every lesson states *three things*. They must describe the same course.",
@@ -2917,88 +3236,60 @@ body.print #ui, body.print #wipe { display: none; }
     ],
   });
 
-  // ------------------------------------------------------------------ data
-  D.use("feature", {
-    id: "jhs", section: "Data", kicker: "Powerful datasets that we leverage",
-    title: "Jackson Heart Study: comprehensive data for *in-depth projects*",
-    lead: "Unit 8 gives trainees three hours on the cohort, its data and the way to request them.",
-    cards: [
-      { cap: "Lesson 1", head: "Read the study design", text: "The purpose, population and exams of the cohort. Clinical, survey and genetic data across study phases." },
-      { cap: "Lesson 1", head: "Use the codebooks", text: "Trainees locate the variables for a research question and justify each choice." },
-      { cap: "Lesson 2", head: "Request the data", text: "Manuscript proposals, data use agreements and ethical considerations. Trainees draft a mock proposal." },
-    ],
-    notes: [
-      "The Jackson Heart Study is the data set for in-depth projects. The unit has been part of the curriculum since the first year.\n\nBASE: the kicker and the title (\"Powerful datasets that we leverage: Jackson Heart Study: comprehensive data for in-depth projects\"). The base slide has no other content.",
-      "Click. Three things trainees do: read the study design, use the codebooks to find the variables for a question, and learn how data are requested, with a mock manuscript proposal.\n\nNEW: the lead and the three cards, from curriculum/unit8_JHS.tex (time, learning objectives and assessment instruments). CHECK: add what the Jackson State colleagues want said about the cohort itself; nothing about its size or history is on this slide because the repository does not state it.",
-    ],
-  });
-
-  D.use("feature", {
-    id: "challenge", section: "Data", kicker: "Data challenge · Texas birth data",
-    title: "The complexity of *seemingly simple* data",
-    lead: "The task: project underweight newborns and newborn mortality, by county in Texas, for *2030*.",
-    axis: {
-      from: 1969, to: 2100, ticks: [1969, 1990, 2020, 2050, 2075, 2100],
-      bars: [
-        { label: "NCHS", sub: "birth records, 100+ variables", a: 1969, b: 1989, fade: true },
-        { label: "SEER", sub: "county population estimates", a: 1969, b: 2020 },
-        { label: "SEDAC", sub: "county population projections", a: 2020, b: 2100 },
-      ],
-      mark: { year: 2030, label: "2030" },
-    },
-    cards: [
-      { cap: "The request", head: "Projections by county", text: "A planning commission also asks for the socioeconomic factors associated with both outcomes, and a comparison with other states." },
-      { cap: "The difficulty", head: "Three sources, chained", text: "Individual births, population estimates and projections do not share units, years or categories." },
-      { cap: "The product", head: "An executive report", text: "Accompanied by an appendix of technical material." },
-    ],
-    notes: [
-      "The common data challenge of 2026. Every trainee receives it before the bootcamp. The task sounds simple: project underweight newborns and newborn mortality by county in Texas for 2030.\n\nBASE: the kicker and the title (\"Data challenge: Texas birth rate data: showcasing the complexity of seemingly simple data\"), divided here between the line above the title and the title. NEW: everything else, from data_challenge/DataChallenge.tex.",
-      "Click. The data. Individual birth records from the National Center for Health Statistics, from 1969, with over a hundred variables. County population estimates from SEER, 1969 to 2020. County projections from SEDAC, 2020 to 2100. No single source reaches the question.\n\nCHECK: the challenge document gives two end years for the birth records (1986 and 1988). The bar fades out near 1988 and the slide states no end year.",
-      "Click. The target is 2030, beyond the birth records by four decades. Trainees must chain three sources that do not share units, years or categories, and deliver an executive report with a technical appendix. A birth certificate looks simple. The analysis has every problem the eight units address.\n\nCHECK: \"do not share units, years or categories\" is a summary made in drafting.",
-    ],
-  });
-
+  // ------------------------------------------------------------------ the data challenge
   // The answers to the question sent before the bootcamp. Adapted from the talk "The Flaws of Others"
   // (UT Health San Antonio, December 2026), slides "nineteen" and "spread"; the counts are in the order of that talk.
   const COUNTS = ["112,565", "113,310", "29,124", "112,565", "112,565", "95,708", "112,565 or 43,453", "112,565", "180,103", "1,387", "1,800,103", "112,565", "34,267", "6", "6", "113,310", "112,565", "113,310", "108,770"];
 
-  D.use("board", {
-    id: "answers", section: "Data", kicker: "Pre-bootcamp data challenge · the first hour",
-    title: "The bootcamp opens with *every answer* on one board",
+  // The board and the spread on one slide (two slides of the earlier candidate; the slide on the challenge itself was removed).
+  D.use("answers", {
+    id: "answers", section: "Data challenge", kicker: "Pre-bootcamp data challenge · Texas birth data · the first hour of the bootcamp",
+    title: "Why is reproducibility *so hard?*",
     label: "The question, sent before the bootcamp",
     question: "How many live births occurred in Texas in 1969 to mothers residing in Texas?",
     lines: [
       "*Nineteen analysts.* The same file. The same data dictionary. The same source code.",
-      "Seven agree on *112,565*. The board holds *eleven* different answers.",
+      "Seven agree on *112,565*.\nThere are *eleven* different answers.",
     ],
-    answers: COUNTS, modal: "112,565",
+    answers: COUNTS, modal: "112,565", decades: 7,
+    range: "Range: 6 to 1,800,103", ratio: "about 300,000×",
+    close: {
+      head: "The dataset did not support the question, yet it was answered *by humans and machines*.",
+      text: "No field of the file says “live birth”, and “residing in Texas” has three readings in the data dictionary.",
+    },
     notes: [
-      "Before the bootcamp every participant receives one question with the challenge: how many live births occurred in Texas in 1969 to mothers residing in Texas? In the first hour of the bootcamp they find all the answers side by side. Read the question aloud.\n\nADAPTED from the talk \"The Flaws of Others\" (UT Health San Antonio, December 2026), slide \"nineteen\": the question, the nineteen counts and their order. The question is item R3 of data_challenge/Assessment.tex, and Unit 7, Block B, returns to it. NEW: the title, and the tiles that turn like a departures board.\n\nCHECK: the source of the nineteen counts. The notes of the San Antonio talk say that they come from the ELEVATE workshop (nineteen instructors, each one working with a language model). If the board should show the answers of a DAIR-3 cohort, replace the list COUNTS in deck.js; both slides are drawn from it.",
-      "Click. Nineteen analysts. Everyone opened the same file, with the same data dictionary and the same source code.\n\nCHECK: \"the same source code\" follows the speaker's description of the challenge. The challenge document gives the code that opens the file (data_challenge/DataChallenge_Analysis.tex).",
-      "Click. Seven agree on 112,565. Eight values appear once. One analyst reported two numbers. Eleven different answers to one question about one file. So the first question of the bootcamp is theirs: why so many?\n\nADAPTED: \"Seven agree on 112,565. Eleven different answers.\" Eleven counts the distinct values on the board, the second number of the analyst who reported two (43,453) included.",
+      "Before the bootcamp every participant receives a data challenge on Texas birth records, and with it one question: how many live births occurred in Texas in 1969 to mothers residing in Texas? In the first hour of the bootcamp they find all the answers side by side. Read the question aloud. Nineteen analysts; everyone opened the same file, with the same data dictionary and the same source code.\n\nADAPTED from the talk \"The Flaws of Others\" (UT Health San Antonio, December 2026), slides \"nineteen\" and \"spread\": the question, the nineteen counts, the plot, the range and the ratio. The question is item R3 of data_challenge/Assessment.tex, and Unit 7, Block B, returns to it. NEW: one slide in place of two, and the removal of the slide that described the challenge itself, at the speaker's request of December 15, 2026; the title, from the speaker's description of the first hour (\"Why is reproducibility so hard?\"); the tiles that turn like a departures board. The analyst who reported two numbers is shown one place later than in the San Antonio talk, so that both numbers stay in one row.\n\nCHECK: the source of the nineteen counts. The notes of the San Antonio talk say that they come from the ELEVATE workshop (nineteen instructors, each one working with a language model). If the board should show the answers of a DAIR-3 cohort, replace the list COUNTS in deck.js. CHECK: \"the same source code\" follows the speaker's description of the challenge.",
+      "Click. Every answer goes to its place on one axis, logarithmic, from one to ten million. Each dot is an analyst. Seven agree on 112,565; the tower is that answer and its near neighbors. Two analysts reported six births in Texas in 1969. The range is 6 to 1,800,103: a ratio of about 300,000. Eleven different answers to one question about one file. So the first question of the bootcamp is theirs: why so many?\n\nADAPTED: \"Seven agree on 112,565. Eleven different answers.\" Eleven counts the distinct values, the second number of the analyst who reported two (43,453, the hollow dot) included. NEW: the tiles travel to the axis and become the dots.",
+      "Click. The dataset did not support the question, yet it was answered by humans and machines. The file has no flag for a live birth; it is the absence of certain mortality indicators, which were encoded differently across years. And \"residing in Texas\" has three readings: the resident flag, the place-of-residence field and the reporting-area field. Three readings, three counts. Nobody wrote back that the question needed a decision before it could be answered, and a count that does not state its decisions cannot be reproduced. The bootcamp starts here: in Unit 7 each team returns to this count and delivers annotated code that explains each decision.\n\nThe sentence on the band was given by the speaker on December 15, 2026; it replaces \"The variance is in the interpretation, and the interpretation was never written down.\" NEW: the line under it, shortened from the two reasons of the earlier candidate (source: the notes of the San Antonio talk, and curriculum/unit7_LLMs.tex, Block B). CHECK: the DAIR-3 curriculum speaks of \"different correct implementations\" and of \"the most defensible interpretation\"; the band now says that the dataset did not support the question.",
     ],
   });
 
-  D.use("spread", {
-    id: "spread", section: "Data", kicker: "Pre-bootcamp data challenge · the same nineteen answers",
-    title: "Why so many answers? *Why is reproducibility so hard?*",
-    answers: COUNTS, modal: "112,565", decades: 7,
-    range: "Range: 6 to 1,800,103", ratio: "about 300,000×",
-    points: [
-      { head: "The question leaves decisions open", text: "No field says “live birth”. “Residing in Texas” has three readings in the data dictionary." },
-      { head: "Nineteen people answered anyway", text: "A count that does not state its decisions cannot be checked, and cannot be reproduced." },
+  // ------------------------------------------------------------------ the curriculum
+  // The eight units and the three years on one slide (two slides of the earlier candidate).
+  D.use("hive", {
+    id: "curriculum", section: "The curriculum", kicker: "The curriculum", title: "Eight units, *revised every year*",
+    markLabel: "Shown today", flipLabel: "Turned over: what trainees do",
+    units: [
+      { name: "Responsible conduct and ethics", does: "Evaluate consent, representation and potential harms.", mark: true },
+      { name: "Data management", does: "Document variables, provenance and conditions for sharing." },
+      { name: "Rigorous statistical design", does: "Define the population, comparison and analysis." },
+      { name: "Interpretable predictive models", does: "Justify features and report model performance." },
+      { name: "Reproducible workflows", does: "Version code and rebuild the analysis environment.", mark: true },
+      { name: "Data integration and meta-analysis", does: "Assess whether findings can be combined across studies." },
+      { name: "Large language models and agents", does: "Check model outputs and document human review.", mark: true },
+      { name: "Jackson Heart Study", does: "Use cohort documentation to interpret variables.", mark: true },
     ],
-    close: {
-      head: "The variance is in the interpretation, and the interpretation was *never written down*.",
-      text: "The bootcamp starts here. In Unit 7 each team returns to this count and delivers code that states every decision.",
-    },
+    years: [
+      { year: "2024", head: "Launched the bootcamps", text: "Introduced the core curriculum and the digital learning system. Added content on large language models." },
+      { year: "2025", head: "Refined preparation and assessment", text: "Revised learning objectives, assessments and pre-bootcamp materials. Expanded the curriculum to include agentic systems." },
+      { year: "2026", head: "Added a common data challenge", text: "Relaunched a newly designed digital learning system." },
+    ],
     notes: [
-      "The same nineteen answers on one axis, logarithmic, from one to ten million. Each dot is an analyst. The tower is the most frequent answer and its near neighbors. The two dots at the far left reported six births in Texas in 1969. The range is 6 to 1,800,103: a ratio of about 300,000.\n\nADAPTED from \"The Flaws of Others\", slide \"spread\": the plot, the range and the ratio. The analyst who reported two numbers appears at both, hollow at 43,453. NEW: the title, which is the question put to the participants.",
-      "Click. Why they differ. The file has no flag for a live birth; it is the absence of certain mortality indicators, which were encoded differently across years. And \"residing in Texas\" has three readings: the resident flag records whether the mother resides in the reporting area; the place-of-residence field encodes the mother's state; the reporting-area field records where the birth was registered. Three readings, three counts.\n\nADAPTED: the two reasons, from the notes of the San Antonio talk; the same account is in curriculum/unit7_LLMs.tex, Block B (in a commented paragraph). CHECK: the San Antonio slide reads \"The question was ill-posed. It cannot be answered from the file as asked.\" The DAIR-3 curriculum reads \"different correct implementations of this query return different counts\" and asks for \"the most defensible interpretation\". This slide follows the curriculum: \"The question leaves decisions open.\"",
-      "Click. Nineteen people answered anyway. Nobody wrote back that the question needed a decision before it could be answered. A count that does not state its decisions cannot be checked, and it cannot be reproduced. An AI agent will do the same: it follows the instruction that it is given, and the instruction was to count.\n\nADAPTED: \"Nineteen people answered anyway.\" NEW: the sentence under it, drafted for this deck; the San Antonio slide reads \"No answer can be justified.\" The remark on agents is from the San Antonio slide and is left to the speaker.",
-      "Click. This is why reproducibility is hard: the variance is in the interpretation, and the interpretation was never written down. Everything in the eight units follows from this hour. In Unit 7 each team returns to this count, and its deliverable is annotated code that explains each decision; that code then enters the reproducible pipeline of Unit 5.\n\nADAPTED: the first sentence, from the keynote sentence recorded in the notes of the San Antonio talk. NEW: the second sentence, from curriculum/unit7_LLMs.tex, Block B (\"annotated, executable code ... with comments explaining each disambiguation decision\").",
+      "Eight units, from responsible conduct to the Jackson Heart Study. The four marked units are the ones shown today: ethics, reproducible workflows, large language models, and the Jackson Heart Study. On the left, what changed each year. 2024: the first bootcamps, with the core curriculum, the digital learning system, and content on large language models from the start. 2025: we revised the learning objectives, the assessments and the pre-bootcamp materials, and expanded the curriculum to include agentic systems. 2026: a common data challenge for everyone, the one you just saw, and the digital learning system relaunched with a new design; that system is ALICE. The revision of 2025 followed the method of the slides on outcomes, tasks and criteria.\n\nBASE: the eight titles, the eight descriptions and the three rows of years (as revised by the speaker on December 14, 2026). NEW: one slide in place of two, at the speaker's request of December 15, 2026; the title. Placed after the data challenge and directly before the demonstrations, the order proposed by Jing Liu (pedagogy, ALICE, pre-bootcamp challenge, curriculum overview, demos, then JHS). NEW: the mark \"Shown today\" on units 1, 5, 7 and 8, from the comment of Jing Liu (\"highlight the units that we will show in the demo: ethics, LLM, workflow, JHS\"). CHECK: that these are the four.",
+      "Click. Every cell turns over. The front is the topic; the back is what a trainee does. Each of these is a verb that we can observe, as the slides on outcomes asked. The four marked units come next.",
     ],
   });
+
 
   // ------------------------------------------------------------------ demos
   D.use("demo", {
@@ -3069,6 +3360,28 @@ body.print #ui, body.print #wipe { display: none; }
     lead: "Unit 7 · Large language models and agents",
     notes: "Live demonstration. This slide stays up while it runs.\n\nBASE: the title \"Demo: generative AI\". CHECK: the presenter, and one line on what the room will see.",
   });
+  // What trainees do with language models in Unit 7, and what the unit asks them to check. From curriculum/unit7_LLMs.tex.
+  D.use("pairs", {
+    id: "genai-tasks", section: "Demonstrations", kicker: "Demo 2 · Generative AI · Unit 7 in practice",
+    title: "Trainees use LLMs on real research tasks and *verify every output*",
+    cols: ["The task", "What trainees ask an LLM ensemble to do", "What we guide them to do"],
+    rows: [
+      { name: "Query a data dictionary", a: "Identify every field behind the Texas birth count, flag ambiguous wording, and write the query.", b: "Run the query, compare counts across teams, and deliver code that explains each decision." },
+      { name: "Critique their own model report", a: "Find claims in the methods that cannot be reproduced from the text, or that conflict with a stated limitation.", b: "Check each critique against the model code before accepting or rejecting it." },
+      { name: "Review an NIH grant", a: "Review a public proposal with one prompt for each of the five NIH review criteria.", b: "Compare with the actual panel summary: what the ensemble detected and what it missed." },
+      { name: "Draft Specific Aims", a: "Given a Jackson Heart Study question and three candidate aims, evaluate which is most defensible.", b: "Verify every claim against the published papers, revise, and write the disclosure statement." },
+    ],
+    close: {
+      head: "Every interaction is logged. Every failure is classified: *factual, logical, normative or structural*.",
+      text: "The log, a governance protocol and a disclosure statement are deliverables of the unit.",
+    },
+    notes: [
+      "What we teach in Unit 7, by example. Four tasks that trainees give to an ensemble of language models: several models answer, and each critiques the others. First, the data dictionary: identify every field behind the Texas birth count, flag ambiguous wording, write the query. Second, their own model report from Unit 4: find claims that cannot be reproduced from the text or that conflict with a stated limitation. Third, a public NIH proposal, with one prompt for each of the five review criteria. Fourth, a Specific Aims page on Jackson Heart Study data; the prompt we teach never says \"write my Specific Aims\". It gives the question, the prior work and three candidate aims, and asks which structure is most defensible.\n\nNEW: this slide, made on December 15, 2026 after the comment of Jing Liu (\"examples of what we ask students to use LLM to do and then what we guide them for\"). Source: curriculum/unit7_LLMs.tex, section \"AI Agents for Technical Tasks\" (Block B and the model report critique) and section \"AI Agents for Grant Review and Manuscript Preparation\" (Blocks A and B). The sentences are shortened from that text. CHECK: with the presenter of this demonstration, that these four are the examples to show.",
+      "Click. And what we guide them to do with each answer. Run the query and compare counts across teams; the deliverable is code that explains each decision. Check each critique against the model code before accepting or rejecting it. Compare the ensemble's review with the actual summary statement of the panel: what it detected, what it missed. Verify every claim about the Jackson Heart Study against the published papers, revise, and write the disclosure statement. One rule to say aloud: federal agencies prohibit uploading unpublished proposals to unapproved AI systems; the proposals used in class are public examples.\n\nSource: the same sections; the rule on unpublished proposals is in the introduction of the section on grant review.",
+      "Click. The frame around all four: every interaction with the ensemble is logged, and every failure of a model is classified as factual, logical, normative or structural, each with its own way of verification. The log, the governance protocol of the team and a disclosure statement fit for a publication are deliverables of the unit.\n\nSource: curriculum/unit7_LLMs.tex, section \"The Ethics of AI Agents\" (the four types of invalidation; assessment items 2, 4 and 9). The curriculum's word is \"invalidation\"; the slide says \"failure\".",
+    ],
+  });
+
   D.use("demo", {
     id: "demo-repro", section: "Demonstrations", n: 3, of: 3, title: "Reproducible workflow",
     lead: "Unit 5 · Reproducible workflows",
@@ -3076,37 +3389,84 @@ body.print #ui, body.print #wipe { display: none; }
     notes: "Live demonstration. This slide stays up while it runs. The two links open in the browser.\n\nBASE: the title and the two links.",
   });
 
+  // The content of the third demonstration, from ../johann_demo.md ("Everyday Reproducibility": reproducibility and its goals).
+  D.use("honeycomb", {
+    id: "repro-goals", section: "Demonstrations", kicker: "Demo 3 · Reproducible workflow · what are we really trying to achieve?",
+    title: "Reproducibility has *six distinct goals*", backLabel: "GOAL",
+    units: [
+      { name: "Exactly reproducible", does: "The code produces every plot, table and number in the paper, from the most original data." },
+      { name: "User friendly", does: "Easy to access, install and run, with minimal disruption to the user’s system." },
+      { name: "Transparent", does: "Easy to inspect, understand and modify. Key analytical choices are highlighted." },
+      { name: "Reusable", does: "Portable and modular, so that others may build upon the project." },
+      { name: "Archived", does: "In file and physical formats suitable for long-term preservation." },
+      { name: "Version controlled", does: "This aids transparency. Ultimately, it is most valuable for you." },
+    ],
+    side: {
+      cap: "Words that start with R", items: ["Reproducibility", "Replicability", "Repeatability", "Robustness", "Rigor"], mark: 0,
+      note: "Our focus: *computational reproducibility*",
+      close: "These are distinct goals.\nThey pose\n*distinct challenges*.",
+    },
+    notes: [
+      "The opening of the unit on reproducible workflows. Reproducibility, and other words that start with R: replicability, repeatability, robustness, rigor. Our focus is computational reproducibility. Then the question of the unit: what are we really trying to achieve? Six goals: exactly reproducible, user friendly, transparent, reusable, archived, version controlled.\n\nNEW: this slide, made on December 15, 2026 from johann_demo.md (\"Everyday Reproducibility\", sections \"Reproducibility...\" and \"Goals\"), so that the content of the demonstration is in the deck. The five words, the focus and the six goals are from that file, in its order. CHECK: with the presenter, whether the demonstration uses these slides or the slides at github.com/gjhunt/repro_course.",
+      "Click. Each goal turned over, with what it asks of a project. Exactly reproducible: all the code from the most original data to the final results, producing the plots, tables and numbers of the paper, with dependencies and random seeds specified. User friendly: minimal effort to install and run. Transparent: organized and documented, with the key analytical choices highlighted. Reusable: portable and modular. Archived: in formats suitable for long-term preservation. Version controlled: it aids transparency, and it is most valuable for you. These are distinct goals, and they pose distinct challenges.\n\nSource: johann_demo.md, one section for each goal; each back is shortened from its section. \"These are distinct goals. They pose distinct challenges.\" is from the file.",
+    ],
+  });
+
+  D.use("discuss", {
+    id: "repro-everyday", section: "Demonstrations", kicker: "Demo 3 · Reproducible workflow · the focus of the unit",
+    title: "Start with *everyday reproducibility*",
+    head: "Most of these goals are readily achievable for *everyday projects*.",
+    listCap: "The harder challenges",
+    list: ["Restricted-access datasets", "Massive datasets", "Proprietary software", "Highly computationally intensive code"],
+    panelCap: "Discussion · try it with your own team",
+    questions: [
+      "Which reproducibility goals have you attempted on a project? Which do you regularly strive for?",
+      "What challenges have you run into?",
+      "Any interesting or notable experiences?",
+      "What lessons have you learned?",
+      "What tools do you find helpful?",
+    ],
+    notes: [
+      "The focus of the unit is everyday reproducibility: most of the six goals are readily achievable for everyday projects. The harder challenges are named and set aside: restricted-access datasets, massive datasets, proprietary software, and highly computationally intensive code.\n\nNEW: this slide, from johann_demo.md, section \"Focus: Everyday reproducibility\". The title was drafted for this deck.",
+      "Click. The unit opens with a discussion, and the same five questions work in any research group. Which goals have you attempted, and which do you regularly strive for? What challenges have you run into? Any notable experiences? What lessons have you learned? What tools do you find helpful? Put one or two to the room.\n\nSource: johann_demo.md, section \"Discussion\", word for word except \"interesting or notable\" for \"interesting / notable\". NEW: the label \"try it with your own team\", after the request of ODSS for something attendees could reuse with their own teams.",
+    ],
+  });
+
+  // ------------------------------------------------------------------ data for in-depth projects
+  // From ../JHS_Rigor_and_Reproducibility_Unit.pdf (Unit 8: "Rigor & Reproducibility with Jackson Heart Study Data", three pages).
+  D.use("feature", {
+    id: "jhs", section: "Data", kicker: "Powerful datasets that we leverage · Unit 8",
+    title: "Jackson Heart Study: comprehensive data for *in-depth projects*",
+    lead: "The study investigates genetic and environmental risk factors for cardiovascular disease in African American adults, paired with community outreach and biomedical research training.",
+    cards: [
+      { cap: "Theory to practice", head: "Units 1 to 7 on real data", text: "Trainees apply the data science skills of the earlier units directly to authentic Jackson Heart Study datasets." },
+      { cap: "Data architecture", head: "Exam cycles and codebooks", text: "Exams, follow-up, surveillance, biomarkers and multi-omics. Trainees match research questions to exact variables." },
+      { cap: "Research pathways", head: "Governance and ethics", text: "Proposals, data use agreements and repositories, so that scholars can launch their own projects." },
+    ],
+    path: {
+      cap: "From data access to a scholar-led project",
+      steps: [
+        { head: "Proposal review", text: "To the JHS Publications and Presentations Subcommittee." },
+        { head: "Data use agreement", text: "Data request form, agreements, and human subjects ethics." },
+        { head: "Repository retrieval", text: "Approved data or specimens from a JHS or NIH repository." },
+        { head: "Scholar outcome", text: "A reproducible analysis, then a JHS project or manuscript." },
+      ],
+      foot: "Access taught: *JHS Coordinating Center*, *NIH BioLINCC*, *NIH dbGaP*",
+    },
+    notes: [
+      "After the three demonstrations, the fourth unit shown today. The Jackson Heart Study investigates genetic and environmental risk factors for cardiovascular disease in African American adults, paired with community outreach and biomedical research training. It is the data set for in-depth projects, and the unit has been part of the curriculum since the first year.\n\nBASE: the title (\"Powerful datasets that we leverage: Jackson Heart Study: comprehensive data for in-depth projects\"). The sentence on the study is from JHS_Rigor_and_Reproducibility_Unit.pdf, page 1 (\"About the Jackson Heart Study\"), nearly word for word. The slide was rewritten from that file on December 15, 2026; the earlier version followed curriculum/unit8_JHS.tex.",
+      "Click. The three objectives of the unit. Theory to practice: apply the skills of Units 1 to 7 to authentic JHS datasets. Data architecture: the three longitudinal exams, annual follow-up, surveillance of cardiovascular events and mortality, clinical biomarkers, whole-genome and exome sequencing, and the TOPMed multi-omics; the hands-on exercise matches research questions to exact variables across exam cycles, using the codebooks. Research pathways: governance, ethics and repositories.\n\nSource: the same file, page 1 (\"Core unit objectives\") and page 2 (\"Mastering JHS Data Architecture & Codebooks\"). The text of the cards is shortened from those pages.",
+      "Click. From data access to a scholar-led project, in four steps: a manuscript or ancillary study proposal to the Publications and Presentations Subcommittee; the data request form, data use agreements and human subjects ethics; retrieval from the appropriate repository; and a reproducible analysis that becomes a project or a manuscript after the bootcamp. The unit teaches three access pathways: the JHS Coordinating Center, NIH BioLINCC for phenotype data and biospecimens, and NIH dbGaP for genotype and multi-omics data. From here to what trainees did after the bootcamp.\n\nSource: the same file, page 3 (\"From Data Access to Scholar Research Outcomes\"). CHECK with the Jackson State colleagues: the wording of the four steps, shortened here; the second step is headed \"Governance & Ethics\" in the file and \"Data use agreement\" on the slide, because the third card already carries the words governance and ethics.",
+    ],
+  });
+
   // ------------------------------------------------------------------ results
-  D.use("towers", {
-    id: "reach", section: "Results", kicker: "Reach", title: "Six bootcamps, *225 trainees* from more than 50 institutions", unit: "One dot is one trainee",
-    groups: [{ label: "2024", n: 67 }, { label: "2025", n: 69 }, { label: "2026", n: 89 }],
-    callout: { num: 58, text: "institutions represented", sub: "Bootcamp sites across three years: Ann Arbor, Jackson and San Antonio." },
-    notes: [
-      "Six bootcamps in three years. Each dot is one trainee: 67, 69 and 89. Two hundred twenty-five in all.\n\nBASE: the title and the three counts (67 + 69 + 89 = 225).",
-      "Click. They came from 58 institutions. The bootcamps were held in Ann Arbor, Jackson and San Antonio.\n\nBASE: the number 58 and \"institutions represented\". CHECK: the sentence about the three sites is from the first version of the base deck; the second version does not carry it.",
-    ],
-  });
-
-  D.use("regroup", {
-    id: "who", section: "Results", kicker: "Trainees", title: "Who participated?", n: 100,
-    views: [
-      { name: "Professional roles", groups: [{ label: "Faculty", pct: 36, n: 36 }, { label: "Staff", pct: 22, n: 22 }, { label: "Postdocs and graduate students", pct: 40, n: 40 }] },
-      { name: "Primary research area", groups: [{ label: "Clinical or healthcare research", pct: 35, n: 35 }, { label: "Population / epidemiology", pct: 23, n: 23 }, { label: "Omics", pct: 16, n: 16 }, { label: "Molecular / cellular research", pct: 8, n: 8 }, { label: "Physiology", pct: 8, n: 8 }, { label: "Other", pct: 10, n: 10 }] },
-    ],
-    foot: "89% were at public research universities, 10% at private research universities and 1% at liberal arts colleges.",
-    source: "One dot is one percent of trainees. Percentages are rounded.",
-    notes: [
-      "Who they are, by role. Faculty 36 percent, staff 22 percent, postdocs and graduate students 40 percent. This is the team model: the people who design studies and the people who run them.\n\nBASE: the title, the percentages and the sentence about institutions. NEW: one dot for each percent. CHECK: the base deck no longer names a cohort or a number of trainees for these percentages, so the dots show percent and not people. CHECK: the three roles add to 98 percent in the base deck.",
-      "Click. The same trainees by primary research area. Clinical or healthcare research leads, then population research and epidemiology, then omics.\n\nBASE: the six areas and their percentages (they add to 100). NEW: the rows are in order of size, with \"Other\" last; the base deck lists omics before population research.",
-    ],
-  });
-
   D.use("tally", {
     id: "projects", section: "Results", kicker: "The year after", title: "What trainees did after the bootcamp",
     total: { n: 82, text: "implementation projects by the 2024 and 2025 cohorts" },
     parts: [{ n: 47, label: "Biomedical research projects" }, { n: 22, label: "Research-resource projects" }, { n: 13, label: "Teaching projects" }],
     notes: [
-      "The third component is the year after. The 2024 and 2025 cohorts carried out 82 implementation projects.\n\nBASE: all numbers and labels (47 + 22 + 13 = 82).",
+      "From data for in-depth projects to the projects themselves. The third component is the year after. The 2024 and 2025 cohorts carried out 82 implementation projects; the room saw this number on the slide of reach and participants.\n\nBASE: all numbers and labels (47 + 22 + 13 = 82). Placed after the Jackson Heart Study at the speaker's request of December 15, 2026. CHECK: the same numbers are also on slide 7 (reach and participants); if once is enough, delete this slide here or the block \"projects\" there.",
       "Click. Forty-seven were biomedical research projects.",
       "Click. Twenty-two built research resources.",
       "Click. Thirteen were teaching projects: the practice passed on.",
@@ -3176,11 +3536,14 @@ body.print #ui, body.print #wipe { display: none; }
 
   D.use("quotes", {
     id: "valued", section: "Results", kicker: "In their words", title: "What trainees valued",
-    main: { text: "I was able to strengthen my research and teaching portfolio well beyond my previous role as a Systems Analyst.", name: "Khodeza Begum Mitchell", role: "Assistant Professor of Research\nUniversity of Texas at El Paso", img: "trainee_mitchell" },
-    side: { text: "The cohort model was very nice, I gained a lot of value interacting with peers during the in-person meetings.", by: "Anonymous 2025 cohort respondent" },
+    main: {
+      text: "The DAIR^3^ program played a pivotal role in this transition. Through its emphasis on reproducible workflows and AI‑driven biomedical data analysis, I was able to strengthen my research and teaching portfolio well beyond my previous role as a Systems Analyst. I am truly grateful for the support and opportunities the DAIR^3^ experience provided, and I look forward to applying these skills in my new role.",
+      name: "Khodeza Begum Mitchell", role: "Assistant Professor of Research\nUniversity of Texas at El Paso", img: "trainee_mitchell",
+    },
+    side: { text: "We especially came away with newfound knowledge about how to ensure that we are handling our metadata and statistical approaches in a reproducible and effective manner.… We both have since incorporated these data considerations into research grants that we have submitted to the NIH and other foundations.", by: "Anonymous 2025 cohort respondent" },
     notes: [
-      "In their words. Khodeza Begum Mitchell, now Assistant Professor of Research at the University of Texas at El Paso. Read the quotation.\n\nBASE: both quotations, the attribution and the photograph.",
-      "Click. And one on the cohort model. Keep this in mind for the next slides: the value of meeting in person is what an online course has to replace.",
+      "In their words. Khodeza Begum Mitchell, now Assistant Professor of Research at the University of Texas at El Paso. Read the middle sentence: through its emphasis on reproducible workflows and AI-driven biomedical data analysis, I was able to strengthen my research and teaching portfolio well beyond my previous role as a Systems Analyst.\n\nBASE: both quotations, the attribution and the photograph, from version 3 of the base deck (December 15, 2026), which gives the first quotation at full length and replaces the second.",
+      "Click. And a team: what they learned about handling metadata and statistical approaches reproducibly has since gone into grant applications submitted to the NIH and to foundations.\n\nBASE: word for word, the mark of omission included.",
     ],
   });
 

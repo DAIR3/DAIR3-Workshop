@@ -12,6 +12,13 @@
 //   "case"      one person, one measure before and after
 //               { id, section, kicker, title, img, name, org, measure, before: { v, label }, after: { v, label }, unit, also, notes }
 //   "mosaic"    numbers in hexagons, counted up: { id, section, kicker, title, cells: [{ n, label }], notes }
+//   "snapshot"  a program on one slide: towers of dots by year, bars of shares, one share as the main number, projects
+//               by kind. One step; every mark starts at the same moment, so the slide is complete in about a second.
+//               { id, section, kicker, title, notes,
+//                 cohorts: { cap, unit, groups: [{ label, n }] }, stat: { num, text },
+//                 roles: { cap, rows: [{ label, pct }] }, areas: { cap, rows: [{ label, pct, quiet }] },
+//                 hero: { num, suf, text, parts: [{ pct, label }] },      parts[0] is the share of the main number
+//                 projects: { cap, total, parts: [{ n, label }] } }       every block is optional
 "use strict";
 (() => {
   DAIR3.css(`
@@ -75,6 +82,46 @@
   .cs-val.b { color: var(--teal); }
   .cs-cap { position: absolute; top: 0; font: 500 28px/1.2 var(--sans); color: var(--fg2); }
   .cs-also { position: absolute; left: 640px; right: 112px; top: calc(var(--hy) + 572px); padding: 30px 38px; background: var(--wash); font: 600 36px/1.2 var(--sans); letter-spacing: -0.01em; }
+
+  .sn { display: grid; grid-template-columns: 500px 540px 536px; gap: 0 60px; }
+  .sn-col { display: flex; flex-direction: column; min-width: 0; }
+  .sn .cap { margin: 0 0 20px; white-space: nowrap; }
+  .sn .cap small { float: right; font: 400 21px/1.15 var(--sans); letter-spacing: 0; text-transform: none; }
+  .sn-tw { display: flex; justify-content: space-between; align-items: flex-end; }
+  .sn-t { width: 138px; }
+  .sn-t b { display: block; font: 600 62px/1 var(--sans); font-stretch: 88%; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 0 0 12px -2px; }
+  .sn-t .dd { display: flex; flex-wrap: wrap-reverse; gap: 6px; clip-path: inset(100% 0 0 0); transition: clip-path 0.3s ease; }
+  .sn-t.on .dd { clip-path: inset(0 0 0 0); transition: clip-path 1s var(--e-io); }
+  .sn-t .dd i { width: 18px; height: 18px; border-radius: 50%; background: var(--slate); }
+  .sn-t.hot .dd i { background: var(--teal); }
+  .sn-t span { display: block; border-top: 3px solid var(--ink); margin-top: 9px; padding-top: 12px; font: 500 24px/1 var(--mono); letter-spacing: 0.08em; color: var(--fg2); }
+  .sn-stat { margin-top: auto; display: flex; align-items: center; gap: 28px; border-top: 4px solid var(--acc); padding-top: 24px; }
+  .sn-stat .num { font-size: 136px; color: var(--acc); margin-left: -4px; }
+  .sn-stat p { font: 600 38px/1.1 var(--sans); letter-spacing: -0.014em; margin: 0; max-width: 260px; }
+  .sn-bars { display: grid; gap: 6px; }
+  .sn-bar .l { font: 500 25px/1.15 var(--sans); letter-spacing: -0.006em; margin: 0 0 6px; white-space: nowrap; }
+  .sn-bar .r { display: flex; align-items: center; gap: 14px; height: 30px; }
+  .sn-bar .r i { display: block; height: 22px; background: var(--teal); }
+  .sn-bar.quiet .r i { background: var(--slate); }
+  .sn-bar .r b { font: 600 30px/1 var(--sans); font-stretch: 88%; font-variant-numeric: tabular-nums; }
+  .sn-hero { margin-top: auto; box-sizing: border-box; padding: 30px 40px 32px; background: var(--navy); color: var(--light); }
+  .sn-hero .num { font-size: 168px; color: var(--maize); margin-left: -8px; }
+  .sn-hero h3 { font: 600 36px/1.12 var(--sans); letter-spacing: -0.014em; margin: 12px 0 24px; text-wrap: balance; }
+  .sn-hero h3 em { font-style: normal; color: var(--maize); }
+  .sn-split { display: flex; gap: 4px; height: 22px; }
+  .sn-split i { display: block; background: var(--maize); }
+  .sn-split i:nth-child(2) { background: var(--teal-2); } .sn-split i:nth-child(3) { background: var(--sky); }
+  .sn-leg { display: grid; gap: 4px; margin-top: 16px; font: 400 23px/1.3 var(--sans); color: var(--mist); }
+  .sn-leg span::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 12px; background: var(--teal-2); }
+  .sn-leg span:nth-child(2)::before { background: var(--sky); }
+  .sn-leg b { font-weight: 600; color: var(--light); }
+  .sn-pj { margin-top: auto; }
+  .sn-pjg { display: grid; grid-template-columns: auto 1fr; gap: 0 28px; align-items: center; }
+  .sn-pjg > .num { font-size: 128px; color: var(--acc); margin-left: -4px; }
+  .sn-pjr { display: grid; gap: 8px; }
+  .sn-pjr .l { font: 500 25px/1.15 var(--sans); margin: 0 0 6px; white-space: nowrap; }
+  .sn-pjr .l b { font: 600 27px/1 var(--sans); font-stretch: 88%; font-variant-numeric: tabular-nums; margin-right: 10px; }
+  .sn-pjr i { display: block; height: 12px; background: repeating-linear-gradient(90deg, var(--teal) 0 5px, transparent 5px 7px); }
 
   .mz { position: absolute; left: 0; top: calc(var(--hy) + 30px); }
   .mz-cell { position: absolute; width: 340px; height: 392px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 54px; box-sizing: border-box; background: var(--navy-2); }
@@ -188,6 +235,40 @@
           <div class="cs-cap" data-at="1" data-fx="fade" style="left:852px;--d:.3s;color:var(--teal)">${K.esc(o.after.label)}</div>
         </div>
         <div class="cs-also" data-at="2" data-fx="wipe">${K.md(o.also)}</div>`,
+    };
+  });
+
+  // Everything on this slide belongs to step 0 and has no delay: the towers, the bars and the numbers start together.
+  DAIR3.module("snapshot", (o, K) => {
+    const PX = 10.5; // the width of one percent, the same in every block of bars, so that bars compare across blocks
+    const bars = (b) => !b ? "" : `<div class="cap" data-at="0" data-fx="fade">${K.esc(b.cap || "")}</div>
+      <div class="sn-bars">${b.rows.map((r) => `<div class="sn-bar${r.quiet ? " quiet" : ""}"><p class="l" data-at="0" data-fx="fade">${K.md(r.label)}</p><div class="r"><i data-at="0" data-fx="grow-x" style="width:${(r.pct * PX).toFixed(0)}px"></i><b data-at="0" data-fx="fade" data-n="${r.pct}" data-suf="%">${r.pct}%</b></div></div>`).join("")}</div>`;
+    const c = o.cohorts, h = o.hero, pj = o.projects;
+    return {
+      ...meta(o), steps: 1,
+      html: () => `${K.head(o, K, 1696)}
+        <div class="area sn">
+          <div class="sn-col">
+            ${c ? `<div class="cap" data-at="0" data-fx="fade">${K.esc(c.cap || "")}${c.unit ? `<small>${K.esc(c.unit)}</small>` : ""}</div>
+            <div class="sn-tw">${c.groups.map((g, i) => `<div class="sn-t${i === c.groups.length - 1 ? " hot" : ""}" data-at="0"><b data-n="${g.n}">${g.n}</b><div class="dd">${"<i></i>".repeat(g.n)}</div><span>${K.esc(g.label)}</span></div>`).join("")}</div>` : ""}
+            ${o.stat ? `<div class="sn-stat" data-at="0" data-fx="fade"><div class="num" data-n="${o.stat.num}">${o.stat.num}</div><p>${K.md(o.stat.text)}</p></div>` : ""}
+          </div>
+          <div class="sn-col">
+            ${bars(o.roles)}
+            ${h ? `<div class="sn-hero" data-at="0" data-fx="wipe"><div class="num" data-n="${h.num}" data-suf="${K.esc(h.suf || "")}">${h.num}${K.esc(h.suf || "")}</div><h3>${K.md(h.text)}</h3>
+              <div class="sn-split">${h.parts.map((p) => `<i style="flex:${p.pct} 0 0"></i>`).join("")}</div>
+              <div class="sn-leg">${h.parts.slice(1).map((p) => `<span><b>${p.pct}%</b> ${K.md(p.label)}</span>`).join("")}</div></div>` : ""}
+          </div>
+          <div class="sn-col">
+            ${bars(o.areas)}
+            ${pj ? `<div class="sn-pj"><div class="cap" data-at="0" data-fx="fade">${K.md(pj.cap || "")}</div>
+              <div class="sn-pjg"><div class="num" data-at="0" data-fx="fade" data-n="${pj.total}">${pj.total}</div>
+              <div class="sn-pjr">${pj.parts.map((p) => `<div><p class="l" data-at="0" data-fx="fade"><b>${p.n}</b>${K.md(p.label)}</p><i data-at="0" data-fx="grow-x" style="width:${p.n * 7 - 2}px"></i></div>`).join("")}</div></div></div>` : ""}
+          </div>
+        </div>`,
+      onStep(k, ctx) {
+        ctx.$$(".sn [data-n]").forEach((e) => K.count(e, +e.dataset.n, { dur: 1, suf: e.dataset.suf || "", instant: ctx.instant || k < 0 || ctx.prev >= 0 }));
+      },
     };
   });
 

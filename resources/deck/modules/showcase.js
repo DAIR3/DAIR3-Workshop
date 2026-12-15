@@ -5,6 +5,8 @@
 //              art is the name of a drawing in DAIR3.kit.art (below) or an HTML string
 //   "feature"  a lead sentence, cards, and optionally sources on an axis of years
 //              { id, section, kicker, title, lead, cards: [{ cap, head, text }], axis: { from, to, bars: [{ label, sub, a, b }], mark: { year, label } }, source, notes }
+//              or, in place of the axis, path: { cap, steps: [{ head, text }], foot }: numbered steps on a navy strip
+//              under the cards, shown at the last step; foot is a short line at the right of its label
 //   "demo"     the slide that stands while a live demonstration runs
 //              { id, section, n, of, title, lead, points: [..], links: [{ label, url }], notes }
 "use strict";
@@ -45,6 +47,20 @@
   .ft.tall .ft-card { padding: 40px 42px 46px; }
   .ft.tall .ft-card h3 { font-size: 50px; margin: 26px 0 18px; }
   .ft.tall .ft-card p { font-size: 32px; }
+  .ft.path { justify-content: space-between; top: calc(var(--hy) + 40px); }
+  .ft.path .ft-card { padding: 24px 30px 26px; }
+  .ft.path .ft-card h3 { font-size: 32px; margin: 12px 0 8px; }
+  .ft.path .ft-card p { font-size: 24px; }
+  .ft-path { box-sizing: border-box; padding: 24px 40px 26px; background: var(--navy); color: var(--light); }
+  .ft-path .ft-ph { display: flex; justify-content: space-between; align-items: baseline; gap: 30px; margin: 0 0 18px; }
+  .ft-path .cap { color: var(--maize); white-space: nowrap; }
+  .ft-path ol { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0 34px; }
+  .ft-path li { position: relative; padding-left: 62px; }
+  .ft-path li i { position: absolute; left: 0; top: 0; width: 44px; height: 50px; background: var(--maize); color: var(--navy); display: grid; place-items: center; font: 600 24px/1 var(--sans); font-style: normal; }
+  .ft-path li b { display: block; font: 600 30px/1.12 var(--sans); letter-spacing: -0.012em; margin: 0 0 8px; }
+  .ft-path li span { display: block; font: 400 22px/1.3 var(--sans); color: var(--mist); text-wrap: pretty; }
+  .ft-path .ft-pf { margin: 0; font: 400 22px/1.2 var(--sans); color: var(--mist); white-space: nowrap; }
+  .ft-path .ft-pf em { font-style: normal; font-weight: 600; color: var(--light); }
   .ft-axis { position: relative; height: 262px; margin: 44px 0 40px; flex: none; }
   .ft-axis .ax { position: absolute; left: 0; right: 0; bottom: 34px; height: 3px; background: var(--ink); }
   .ft-axis .tk { position: absolute; bottom: 0; transform: translateX(-50%); font: 500 19px/1 var(--mono); color: var(--fg2); letter-spacing: 0.04em; }
@@ -154,17 +170,19 @@
   }));
 
   DAIR3.module("feature", (o) => {
-    const ax = o.axis;
+    const ax = o.axis, pa = o.path;
     const pos = (y) => ((y - ax.from) / (ax.to - ax.from)) * 100;
     return {
-      ...meta(o), steps: ax ? 3 : 2,
+      ...meta(o), steps: ax || pa ? 3 : 2,
       html: () => `${K.head(o, K, 1696)}
-        <div class="area ft${ax ? "" : " tall"}">
+        <div class="area ft${ax ? "" : pa ? " path" : " tall"}">
         ${ax ? `<div class="ft-axis" data-at="1" data-fx="fade">
           ${ax.bars.map((b, i) => { const wide = pos(b.b) - pos(b.a) > 35, lab = `${K.esc(b.label)}<span>${K.esc(b.sub)}</span>`; return `<div class="ft-bar c${i}${b.fade ? " fadeend" : ""}" data-at="1" style="left:${pos(b.a)}%;width:${pos(b.b) - pos(b.a)}%;top:${i * 68}px;--d:${0.2 + i * 0.5}s">${wide ? lab : ""}</div>${wide ? "" : `<div class="ft-bl" data-at="1" data-fx="fade" style="left:calc(${pos(b.b)}% + 18px);top:${i * 68}px;--d:${0.9 + i * 0.5}s">${lab}</div>`}`; }).join("")}
           <div class="ax"></div>${ax.ticks.map((t) => `<div class="tk" style="left:${pos(t)}%">${t}</div>`).join("")}
           <div class="ft-mark" data-at="2" data-fx="grow-y" style="left:${pos(ax.mark.year)}%"><b>${K.esc(ax.mark.label)}</b></div></div>` : ""}
         <div class="ft-cards">${o.cards.map((c, i) => `<div class="ft-card" data-at="${ax ? 2 : 1}" data-fx="rise" style="--d:${(ax ? 0.3 : 0) + i * 0.18}s"><span class="cap">${K.esc(c.cap)}</span><h3>${K.md(c.head)}</h3><p>${K.md(c.text)}</p></div>`).join("")}</div>
+        ${pa ? `<div class="ft-path" data-at="2" data-fx="wipe"><div class="ft-ph"><div class="cap">${K.esc(pa.cap || "")}</div>${pa.foot ? `<p class="ft-pf">${K.md(pa.foot)}</p>` : ""}</div>
+          <ol>${pa.steps.map((p, i) => `<li data-at="2" data-fx="rise" style="--d:${(0.35 + i * 0.14).toFixed(2)}s"><i class="hex">${i + 1}</i><b>${K.md(p.head)}</b><span>${K.md(p.text)}</span></li>`).join("")}</ol></div>` : ""}
         </div>
         ${o.source ? `<div class="src" data-at="0" data-fx="fade" style="--d:1s;bottom:74px">${K.esc(o.source)}</div>` : ""}`,
     };
