@@ -114,7 +114,7 @@ The frame is 1920 by 1080 and is scaled to the window. `K.head(options, K, maxWi
 | `plan` | text.js | One sentence, then the parts of the talk as stations | 2 |
 | `statements` | text.js | Statements that arrive one at a time; optional drawing of guidelines, gap and practice | one per line |
 | `split` | text.js | Numbered statements beside a photograph; a line with `close: true` is drawn as the closing band | one per line |
-| `quotes` | text.js | One quotation with its author, then a second; long quotations are set smaller | 2 |
+| `quotes` | text.js | One quotation with its author, then a second; long quotations are set smaller. `once: true`: both in one step | 2, or 1 |
 | `pairs` | text.js | Rows that set two things side by side (what is asked, what is checked), one step for each side, then a closing band | 3 |
 | `discuss` | text.js | A statement with a short list, then numbered questions for the room on a navy panel | 2 |
 | `roadmap` | text.js | What comes next in columns, a question, contact lines | columns + 1 |
@@ -126,6 +126,7 @@ The frame is 1920 by 1080 and is scaled to the window. `K.head(options, K, maxWi
 | `hive` | curriculum.js | Units and years on one slide: a cluster of hexagons beside the title (rows of 3, 2, 3), the years in a column; the cells turn over; a unit may carry a mark such as "Shown today" | 2 |
 | `alignment` | alignment.js | Outcomes, tasks and criteria join into a triangle, then stop agreeing | 3 |
 | `slo` | alignment.js | A weak outcome is examined against four parts, then rewritten | 2 per example + 1 |
+| `rewrites` | alignment.js | The same examples at once: every weak outcome on the left, then every rewrite on the right, with the four parts as a key | 2 |
 | `admissible` | alignment.js | Personalized paths wander; with a specification they stay in the course | 2 |
 | `towers` | data.js | One dot per person in towers, then a callout | 2 |
 | `regroup` | data.js | The same dots sorted in several ways | one per view |
@@ -133,25 +134,31 @@ The frame is 1920 by 1080 and is scaled to the window. `K.head(options, K, maxWi
 | `followup` | data.js | Response dots, ring gauges, a callout (a number, a pair `[a, b]` or a string such as `"87.5%"`) | 3 |
 | `case` | data.js | One person and one measure, before and after | 3 |
 | `mosaic` | data.js | Numbers in hexagons | 1 |
-| `snapshot` | data.js | A program on one slide: towers of dots by year, bars of shares on one scale, one share as the main number, projects by kind. Every mark starts at the same moment | 1 |
+| `snapshot` | data.js | A program on one slide: towers of dots by year, bars of shares on one scale, one share as the main number, and projects by kind or a sentence (`note`). Every mark starts at the same moment | 1 |
+| `outcomes` | data.js | What came after, on one slide: a total with its parts as rows of squares; a survey with response dots, ring gauges and one share as the main number. Every mark starts at the same moment | 1 |
+| `change` | data.js | What was reported and what is still open: one share as the main number and ring gauges; beside them what is documented and what data are still needed. Every mark starts at the same moment | 1 |
 | `board` | answers.js | A question, then every answer on a board of tiles; the most frequent answer lights up | 3 |
 | `spread` | answers.js | The same answers as dots on a logarithmic axis, why they differ, what follows | points + 2 |
-| `answers` | answers.js | `board` and `spread` on one slide: the question and the board; every tile travels to its place on the axis and becomes a dot; a closing band | 3 |
+| `answers` | answers.js | `board` and `spread` on one slide: the question and the board; every tile travels to its place on the axis and becomes a dot; a closing band. Without `lines`, the plot and the band arrive together | 3, or 2 |
+| `theorem` | llm.js | An inequality read term by term (drawn by `K.math`, no mathematics font); then a question, an instruction with its DO THIS and NOT THIS rows, and the kinds of failure with one example each | 2 |
+| `loop` | llm.js | Several models answer one request, the outputs are assembled, and disagreement goes around again, with work moving through the loop; then a statement and an instruction | 2 |
 | `cloud` | polls.js | The words of a poll as tiles in three sizes; the rarest arrive first | 1 |
-| `questions` | polls.js | Numbered questions in columns, each with its points | one per question |
+| `questions` | polls.js | Numbered questions in columns, each with its points. `once: true`: all in one step | one per question, or 1 |
 | `polls` | polls.js | One poll as bars, one as shares with a mark per respondent, then a closing band | 3 |
-| `highlight` | project.js | One project: who and the question, what helped, a funnel with one square per record, a closing band | 3 + funnel stages |
-| `samples` | project.js | Projects in columns, one of each kind, with portraits | one per column |
+| `highlight` | project.js | One project: who and the question, what helped, a funnel with one square per record, a closing band. `once: true`: all in one step | 3 + funnel stages, or 1 |
+| `samples` | project.js | Projects in columns, one of each kind, with portraits. `num`: a count for the column, drawn large; `close`: a band under the columns; `once: true`: all in one step | one per column, or 1 |
 | `tour` | showcase.js | A list of capabilities with a drawing for the one in focus | one per item |
 | `feature` | showcase.js | A lead, cards, and optionally sources on an axis of years, or a strip of numbered steps under the cards | 2 or 3 |
-| `demo` | showcase.js | The slide that stands while a live demonstration runs | 1 |
+| `demo` | showcase.js | The slide that stands while a live demonstration runs; optional `points`, in which `*word*` sets a term in maize | 1 |
+| `matrix` | matrix.js | Rows of a table: an optional label on a navy block, then one or more cells; with `link: true` two cells and an arrow between them (what exists, what is needed). A row can arrive at a later step (`at`) and be set apart in maize (`mark`); a cell can hold a tag, a text, named items and a list of words; `close` is a band under the table | 1 + the last `at` |
+| `tiles` | matrix.js | Numbered tiles in a grid, for invitations or questions, on paper or navy; optional link in a tile, a navy line of words under the grid (`foot`), contact lines | 1 |
 | `settings` | settings.js | The choices a viewer can make: the palette for color vision, and motion or stillness. Put it last | 1 |
 
 Any module that draws its heading with `K.head` also accepts `qr: "https://..."` or `qr: { url, label }`: a QR code is drawn in the top right corner by `00-qr.js` (its own encoder, no outside service) and the title is kept clear of it.
 
 The options of each module are listed in the comment at the top of its file. `.band` (in `engine/theme.css`) is the navy band with a maize edge that closes a slide with one sentence. `K.boxCanvas(parent, w, h)` gives a canvas inside the layout for a drawing with many marks (the 2,042 squares of `highlight`). `K.hexfield(ctx, options)` in `00-hexfield.js` draws the animated hexagon ground used by the navy slides. The drawings of the `tour` module are functions in `DAIR3.kit.art`; an item may also give its own HTML.
 
-Limits to know: `honeycomb`, `timeline`, `towers`, `mosaic`, `snapshot` and `answers` fill the height of the frame and expect a title of one line. `hive` expects a title of at most two lines, 740 px wide, and draws its cluster for up to eight units.
+Limits to know: in `matrix` the rows share the height of the frame (`grow` gives a row a larger share, `size` sets the type of the cells), so check a table of more than four rows. `honeycomb`, `timeline`, `towers`, `mosaic`, `snapshot`, `outcomes`, `theorem` and `answers` fill the height of the frame and expect a title of one line. `loop` expects a title of at most two lines. `K.math(text)` in `llm.js` sets a short formula: a single letter is a variable, a longer word is upright, `_x` or `_{..}` is a subscript, and `||`, `θ`, `∞` and `=>` are drawn, so that they look the same in every browser. `hive` expects a title of at most two lines, 740 px wide, and draws its cluster for up to eight units.
 
 ## Look
 

@@ -7,6 +7,10 @@
 //                 { id, section, kicker, title, parts: [{ name, def }] x4,
 //                   examples: [{ weak, weakVerb, verdict: [..4], strong: [[part, text], ...], found: [..4], origin }], notes }
 //                 part is "v" (verb), "c" (content), "k" (condition), "s" (criterion / standard) or "" (plain)
+//   "rewrites"    the same examples in two steps: every weak outcome on the left, then every rewrite on the right,
+//                 with the four parts as a key under them
+//                 { id, section, kicker, title, weakLabel, strongLabel, parts: [{ name, def }] x4,
+//                   examples: [{ weak, weakVerb, strong: [[part, text], ...], origin }], notes }
 //   "admissible"  personalized paths wander; with a specification they differ and stay inside the course
 //                 { id, section, kicker, title, states: [{ head, text }] x2, labels: { start, end, set }, quote, source, notes }
 "use strict";
@@ -77,6 +81,31 @@
   .slo-part .slo-lamp .x, .slo-part .slo-lamp .y { position: absolute; }
   .slo-count { position: absolute; right: 112px; top: 92px; font: 500 20px/1 var(--mono); letter-spacing: 0.14em; color: var(--mist); }
   .slo-count b { color: var(--maize); font-weight: 500; }
+
+  .rw { display: flex; flex-direction: column; }
+  .rw-head, .rw-row { display: grid; grid-template-columns: 470px 1fr; gap: 0 62px; }
+  .rw-head { margin: 0 0 12px; }
+  .rw-head .cap.a { color: var(--coral-2); } .rw-head .cap.b { color: var(--teal-2); }
+  .rw-rows { flex: 1; min-height: 0; display: grid; grid-auto-rows: 1fr; gap: 16px; }
+  .rw-row { position: relative; }
+  .rw-weak, .rw-strong { position: relative; box-sizing: border-box; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; justify-content: center; }
+  .rw-weak::before, .rw-strong::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 12px; background: var(--coral); }
+  .rw-strong::before { background: var(--teal); }
+  .rw-weak { padding: 12px 26px 14px 42px; font: 600 38px/1.1 var(--sans); letter-spacing: -0.018em; }
+  .rw-weak > div { text-wrap: balance; }
+  .rw-weak u { text-decoration: none; box-decoration-break: clone; -webkit-box-decoration-break: clone; background-image: linear-gradient(var(--coral), var(--coral)); background-repeat: no-repeat; background-position: 0 100%; background-size: 0 6px; transition: background-size 0.6s var(--e-io), color 0.5s ease; }
+  .rw[data-s="1"] .rw-weak u { background-size: 100% 6px; color: var(--coral); }
+  .rw-arrow { position: absolute; left: 480px; top: 50%; width: 42px; height: 22px; margin-top: -11px; color: var(--maize); }
+  .rw-arrow svg { display: block; width: 100%; height: 100%; }
+  .rw-strong { padding: 12px 34px 12px 44px; font: 500 27px/1.44 var(--sans); letter-spacing: -0.004em; }
+  .rw-strong mark { color: inherit; padding: 2px 8px 4px; margin: 0 -2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; background: none; transition: background 0.5s ease var(--md, 0.3s); }
+  .rw-strong.on mark.v { background: var(--maize-t); --md: 0.5s; } .rw-strong.on mark.c { background: var(--teal-t); --md: 0.65s; } .rw-strong.on mark.k { background: var(--sky-t); --md: 0.8s; } .rw-strong.on mark.s { background: var(--rose-t); --md: 0.95s; }
+  .rw-org { font: 400 16px/1 var(--mono); letter-spacing: 0.04em; color: var(--slate); margin-top: 8px; }
+  .rw-parts { margin-top: 26px; display: grid; grid-template-columns: 1.3fr 0.95fr 1.2fr 0.9fr; gap: 30px; }
+  .rw-part { display: grid; grid-template-columns: 44px 1fr; gap: 0 16px; align-items: center; }
+  .rw-part i { grid-row: 1 / 3; width: 44px; height: 50px; background: var(--pc); }
+  .rw-part b { font: 600 28px/1.1 var(--sans); }
+  .rw-part span { font: 400 20px/1.2 var(--sans); color: var(--mist); white-space: nowrap; }
 
   .adm-text { position: absolute; left: 112px; top: calc(var(--hy) + 50px); width: 780px; }
   .adm-text .tag { margin-bottom: 26px; }
@@ -164,6 +193,24 @@
       },
     };
   });
+
+  // The same examples as "slo", all at once: the outcomes as often written on the left, then every rewrite on the right.
+  DAIR3.module("rewrites", (o, K) => ({
+    ...meta(o), steps: 2,
+    html: () => `${K.head(o, K, 1696)}
+      <div class="area rw" data-s="0">
+        <div class="rw-head"><span class="cap a" data-at="0" data-fx="fade" style="--d:.3s">${K.esc(o.weakLabel)}</span><span class="cap b" data-at="1" data-fx="fade">${K.esc(o.strongLabel)}</span></div>
+        <div class="rw-rows">${o.examples.map((e, i) => {
+          const weak = K.esc(e.weak).replace(K.esc(e.weakVerb), `<u>${K.esc(e.weakVerb)}</u>`);
+          return `<div class="rw-row"><div class="rw-weak" data-at="0" data-fx="rise" style="--d:${(0.35 + i * 0.12).toFixed(2)}s"><div>${weak}</div></div>
+            <i class="rw-arrow" data-at="1" data-fx="left">${K.icon.arrow}</i>
+            <div class="rw-strong" data-at="1" data-fx="wipe"><div>${e.strong.map(([p, t]) => (p ? `<mark class="${p}">${K.esc(t)}</mark>` : K.esc(t))).join("")}</div>${e.origin ? `<div class="rw-org">${K.esc(e.origin)}</div>` : ""}</div></div>`;
+        }).join("")}</div>
+        <div class="rw-parts">${o.parts.map((p, j) => `<div class="rw-part" data-at="0" data-fx="rise" style="--d:${(0.7 + j * 0.08).toFixed(2)}s;--pc:${PC[j]}"><i class="hex"></i><b>${K.esc(p.name)}</b><span>${K.esc(p.def)}</span></div>`).join("")}</div>
+      </div>`,
+    setup(ctx) { K.hexfield(ctx, { calm: "none", density: 0.3, seed: 8 }); },
+    onStep(k, ctx) { ctx.$(".rw").dataset.s = Math.max(0, k); },
+  }));
 
   DAIR3.module("admissible", (o, K) => {
     const CX = 1410, CY = 548, R = 400, N = 12, M = 7;

@@ -4,7 +4,8 @@
 //                { id, section, kicker, title, question, rows: [[[word, weight], ...], ...], source, notes }
 //                weight is 3 (most frequent), 2 or 1. A row of the list is a row on the slide.
 //   "questions"  numbered questions, one step each, with the points under each question
-//                { id, section, kicker, title, from, items: [{ q, points: [..] }], notes }
+//                { id, section, kicker, title, from, items: [{ q, points: [..] }], once, notes }
+//                with once: true all the questions arrive in one step
 //   "polls"      two polls side by side and one conclusion: bars for a question with several answers,
 //                shares for a question with one answer, drawn with one mark for each respondent
 //                { id, section, kicker, title,
@@ -79,11 +80,11 @@
   });
 
   DAIR3.module("questions", (o, K) => ({
-    ...meta(o), steps: o.items.length,
+    ...meta(o), steps: o.once ? 1 : o.items.length,
     html: () => `${K.head(o, K, 1696)}
       <div class="area qs">${o.from ? `<p class="qs-from" data-at="0" data-fx="fade" style="--d:.35s">${K.md(o.from)}</p>` : ""}
-      <div class="qs-rows">${o.items.map((it, i) => `<div class="qs-row" data-at="${i}" data-fx="rise" style="--d:${i ? 0 : 0.45}s"><i class="hex">${i + 1}</i><h3>${K.md(it.q)}</h3>
-        <ul>${it.points.map((p, j) => `<li data-at="${i}" data-fx="left" style="--d:${((i ? 0.3 : 0.75) + j * 0.16).toFixed(2)}s">${K.md(p)}</li>`).join("")}</ul></div>`).join("")}</div></div>`,
+      <div class="qs-rows">${o.items.map((it, i) => `<div class="qs-row" data-at="${o.once ? 0 : i}" data-fx="rise" style="--d:${o.once ? (0.45 + i * 0.12).toFixed(2) : i ? 0 : 0.45}s"><i class="hex">${i + 1}</i><h3>${K.md(it.q)}</h3>
+        <ul>${it.points.map((p, j) => `<li data-at="${o.once ? 0 : i}" data-fx="left" style="--d:${(o.once ? 0.7 + i * 0.12 + j * 0.06 : (i ? 0.3 : 0.75) + j * 0.16).toFixed(2)}s">${K.md(p)}</li>`).join("")}</ul></div>`).join("")}</div></div>`,
   }));
 
   DAIR3.module("polls", (o, K) => ({

@@ -18,7 +18,18 @@
 //                 cohorts: { cap, unit, groups: [{ label, n }] }, stat: { num, text },
 //                 roles: { cap, rows: [{ label, pct }] }, areas: { cap, rows: [{ label, pct, quiet }] },
 //                 hero: { num, suf, text, parts: [{ pct, label }] },      parts[0] is the share of the main number
-//                 projects: { cap, total, parts: [{ n, label }] } }       every block is optional
+//                 projects: { cap, total, parts: [{ n, label }] },        every block is optional
+//                 note: "a sentence under the bars of areas" }           in place of the projects
+//   "outcomes"  what came after, on one slide and in one step: a total with its parts as rows of squares on the left;
+//               on the right a survey: who answered, ring gauges and one share as the main number
+//               { id, section, kicker, title, notes,
+//                 projects: { cap, total: { n, text }, parts: [{ n, label }] },
+//                 survey: { cap, asked, answered, lead, rings: [{ pct, label }], callout: { n, dec, suf, text, sub } } }
+//   "change"    what was reported and what is still open, in one step: one share as the main number and ring gauges on
+//               the left; on the right what is documented, and what data are still needed
+//               { id, section, kicker, title, source, notes,
+//                 left: { cap, hero: { n, dec, suf, text }, rings: [{ pct, label }] },
+//                 right: { cap, done, needHead, needs: [..] } }
 "use strict";
 (() => {
   DAIR3.css(`
@@ -116,12 +127,63 @@
   .sn-leg span:nth-child(2)::before { background: var(--sky); }
   .sn-leg b { font-weight: 600; color: var(--light); }
   .sn-pj { margin-top: auto; }
+  .sn-note { margin: auto 0 0; padding-top: 24px; border-top: 4px solid var(--acc); font: 600 34px/1.16 var(--sans); letter-spacing: -0.014em; }
+  .sn-note em { font-style: normal; color: var(--acc); }
   .sn-pjg { display: grid; grid-template-columns: auto 1fr; gap: 0 28px; align-items: center; }
   .sn-pjg > .num { font-size: 128px; color: var(--acc); margin-left: -4px; }
   .sn-pjr { display: grid; gap: 8px; }
   .sn-pjr .l { font: 500 25px/1.15 var(--sans); margin: 0 0 6px; white-space: nowrap; }
   .sn-pjr .l b { font: 600 27px/1 var(--sans); font-stretch: 88%; font-variant-numeric: tabular-nums; margin-right: 10px; }
   .sn-pjr i { display: block; height: 12px; background: repeating-linear-gradient(90deg, var(--teal) 0 5px, transparent 5px 7px); }
+
+  .oc { display: grid; grid-template-columns: 610px 1fr; gap: 0 80px; }
+  .oc-col { display: flex; flex-direction: column; min-width: 0; }
+  .oc .cap { margin: 0 0 18px; }
+  .oc-box { box-sizing: border-box; padding: 30px 40px 32px; background: var(--navy); color: var(--light); display: grid; grid-template-columns: auto 1fr; gap: 0 30px; align-items: center; }
+  .oc-box .num { font-size: 176px; color: var(--maize); margin-left: -6px; }
+  .oc-box p { font: 600 34px/1.14 var(--sans); letter-spacing: -0.012em; margin: 0; }
+  .oc-parts { flex: 1; display: grid; grid-auto-rows: 1fr; margin-top: 8px; }
+  .oc-part { display: grid; grid-template-columns: 124px 1fr; gap: 0 24px; align-items: center; border-top: 2px solid var(--line); }
+  .oc-part:first-child { border-top: 0; }
+  .oc-part .num { font-size: 92px; color: var(--acc); }
+  .oc-part h3 { font: 600 33px/1.1 var(--sans); letter-spacing: -0.012em; margin: 0 0 12px; }
+  .oc-sq { display: flex; flex-wrap: wrap; gap: 4px; }
+  .oc-sq i { width: 13px; height: 13px; background: var(--acc); }
+  .oc-lead { font: 400 31px/1.25 var(--sans); color: var(--fg2); margin: 0 0 16px; }
+  .oc-lead em { font-style: normal; font-weight: 600; color: var(--fg); }
+  .oc-dots { display: flex; justify-content: space-between; }
+  .oc-dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--rule); }
+  .oc-dots i.y { background: var(--teal); }
+  .oc-rings { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 36px; align-content: center; padding: 16px 0; }
+  .oc-ring { position: relative; }
+  .oc-ring svg { display: block; width: 196px; height: 196px; transform: rotate(-90deg); }
+  .oc-ring circle { fill: none; stroke-width: 19; }
+  .oc-ring .bgc { stroke: var(--rule); }
+  .oc-ring .fgc { stroke: var(--teal); stroke-dasharray: 527.8; stroke-dashoffset: 527.8; transition: stroke-dashoffset 0.3s ease; }
+  .oc-ring.on .fgc { stroke-dashoffset: var(--off); transition: stroke-dashoffset 1s var(--e-io); }
+  .oc-ring .num { position: absolute; left: 0; top: 0; width: 196px; height: 196px; display: grid; place-items: center; font-size: 66px; }
+  .oc-ring p { font: 500 26px/1.2 var(--sans); margin: 16px 0 0; text-wrap: balance; }
+  .oc-call { box-sizing: border-box; padding: 24px 40px 26px; background: var(--navy); color: var(--light); display: grid; grid-template-columns: auto 1fr; gap: 0 34px; align-items: center; }
+  .oc-call .num { font-size: 124px; color: var(--maize); white-space: nowrap; margin-left: -4px; }
+  .oc-call h3 { font: 600 40px/1.12 var(--sans); letter-spacing: -0.014em; margin: 0; }
+  .oc-call p { font: 400 20px/1.3 var(--mono); letter-spacing: 0.02em; color: var(--mist); margin: 10px 0 0; }
+  .cg { display: grid; grid-template-columns: 1fr 640px; gap: 0 76px; bottom: 132px; }
+  .cg-col { display: flex; flex-direction: column; min-width: 0; }
+  .cg .cap { margin: 0 0 20px; }
+  .cg-box { box-sizing: border-box; padding: 34px 48px 40px; background: var(--navy); color: var(--light); display: grid; grid-template-columns: auto 1fr; gap: 0 44px; align-items: center; }
+  .cg-box .num { font-size: 196px; color: var(--maize); white-space: nowrap; margin-left: -8px; }
+  .cg-box h3 { font: 600 46px/1.1 var(--sans); letter-spacing: -0.018em; margin: 0; }
+  .cg-rings { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 44px; align-items: center; }
+  .cg-ring { display: grid; grid-template-columns: 196px 1fr; gap: 0 28px; align-items: center; }
+  .cg-ring p { font: 500 32px/1.16 var(--sans); letter-spacing: -0.01em; margin: 0; }
+  .cg-done { box-sizing: border-box; padding: 26px 34px 28px 30px; background: var(--card); box-shadow: inset 6px 0 0 var(--teal), 0 16px 34px -30px rgba(10, 37, 64, 0.5); display: grid; grid-template-columns: 40px 1fr; gap: 0 20px; }
+  .cg-done svg { width: 40px; height: 40px; color: var(--teal); margin-top: 2px; }
+  .cg-done p { font: 400 29px/1.3 var(--sans); margin: 0; }
+  .cg-need { flex: 1; margin-top: 18px; box-sizing: border-box; padding: 28px 34px 30px 40px; background: var(--navy); color: var(--light); box-shadow: inset 10px 0 0 var(--maize); display: flex; flex-direction: column; justify-content: center; }
+  .cg-need h3 { font: 600 38px/1.1 var(--sans); letter-spacing: -0.014em; margin: 0 0 18px; color: var(--maize); }
+  .cg-need ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  .cg-need li { position: relative; padding-left: 40px; font: 500 31px/1.22 var(--sans); letter-spacing: -0.008em; }
+  .cg-need li::before { content: ""; position: absolute; left: 0; top: 7px; width: 22px; height: 26px; background: var(--maize); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
 
   .mz { position: absolute; left: 0; top: calc(var(--hy) + 30px); }
   .mz-cell { position: absolute; width: 340px; height: 392px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 54px; box-sizing: border-box; background: var(--navy-2); }
@@ -264,10 +326,66 @@
             ${pj ? `<div class="sn-pj"><div class="cap" data-at="0" data-fx="fade">${K.md(pj.cap || "")}</div>
               <div class="sn-pjg"><div class="num" data-at="0" data-fx="fade" data-n="${pj.total}">${pj.total}</div>
               <div class="sn-pjr">${pj.parts.map((p) => `<div><p class="l" data-at="0" data-fx="fade"><b>${p.n}</b>${K.md(p.label)}</p><i data-at="0" data-fx="grow-x" style="width:${p.n * 7 - 2}px"></i></div>`).join("")}</div></div></div>` : ""}
+            ${o.note ? `<p class="sn-note" data-at="0" data-fx="fade">${K.md(o.note)}</p>` : ""}
           </div>
         </div>`,
       onStep(k, ctx) {
         ctx.$$(".sn [data-n]").forEach((e) => K.count(e, +e.dataset.n, { dur: 1, suf: e.dataset.suf || "", instant: ctx.instant || k < 0 || ctx.prev >= 0 }));
+      },
+    };
+  });
+
+  // One step, and no delays: the squares, the rings and the numbers start together, as in "snapshot".
+  DAIR3.module("outcomes", (o, K) => {
+    const pj = o.projects, sv = o.survey, C = 527.8; // the circumference of a ring of radius 84
+    return {
+      ...meta(o), steps: 1,
+      html: () => `${K.head(o, K, 1696)}
+        <div class="area oc">
+          <div class="oc-col">
+            <div class="cap" data-at="0" data-fx="fade">${K.esc(pj.cap || "")}</div>
+            <div class="oc-box" data-at="0" data-fx="wipe"><div class="num" data-n="${pj.total.n}">${pj.total.n}</div><p>${K.md(pj.total.text)}</p></div>
+            <div class="oc-parts">${pj.parts.map((p) => `<div class="oc-part" data-at="0" data-fx="fade"><div class="num" data-n="${p.n}">${p.n}</div><div><h3>${K.md(p.label)}</h3><div class="oc-sq" data-at="0" data-fx="wipe">${"<i></i>".repeat(p.n)}</div></div></div>`).join("")}</div>
+          </div>
+          <div class="oc-col">
+            <div class="cap" data-at="0" data-fx="fade">${K.esc(sv.cap || "")}</div>
+            <p class="oc-lead" data-at="0" data-fx="fade">${K.md(sv.lead)}</p>
+            <div class="oc-dots" data-at="0" data-fx="wipe">${Array.from({ length: sv.asked }, (_, j) => `<i${j < sv.answered ? ' class="y"' : ""}></i>`).join("")}</div>
+            <div class="oc-rings">${sv.rings.map((r) => `<div class="oc-ring" data-at="0" style="--off:${(C * (1 - r.pct / 100)).toFixed(1)}">
+              <svg viewBox="0 0 196 196"><circle class="bgc" cx="98" cy="98" r="84"/><circle class="fgc" cx="98" cy="98" r="84"/></svg>
+              <div class="num" data-n="${r.pct}" data-suf="%">${r.pct}%</div><p>${K.md(r.label)}</p></div>`).join("")}</div>
+            <div class="oc-call" data-at="0" data-fx="wipe"><div class="num" data-n="${sv.callout.n}" data-dec="${sv.callout.dec || 0}" data-suf="${K.esc(sv.callout.suf || "")}">${sv.callout.n}${K.esc(sv.callout.suf || "")}</div><div><h3>${K.md(sv.callout.text)}</h3>${sv.callout.sub ? `<p>${K.md(sv.callout.sub)}</p>` : ""}</div></div>
+          </div>
+        </div>`,
+      onStep(k, ctx) {
+        ctx.$$(".oc [data-n]").forEach((e) => K.count(e, +e.dataset.n, { dur: 1, dec: +(e.dataset.dec || 0), suf: e.dataset.suf || "", instant: ctx.instant || k < 0 || ctx.prev >= 0 }));
+      },
+    };
+  });
+
+  // One step, as in "outcomes", and the same rings.
+  DAIR3.module("change", (o, K) => {
+    const L = o.left, R = o.right, h = L.hero, C = 527.8;
+    return {
+      ...meta(o), steps: 1,
+      html: () => `${K.head(o, K, 1696)}
+        <div class="area cg">
+          <div class="cg-col">
+            <div class="cap" data-at="0" data-fx="fade">${K.esc(L.cap || "")}</div>
+            <div class="cg-box" data-at="0" data-fx="wipe"><div class="num" data-n="${h.n}" data-dec="${h.dec || 0}" data-suf="${K.esc(h.suf || "")}">${h.n}${K.esc(h.suf || "")}</div><h3>${K.md(h.text)}</h3></div>
+            <div class="cg-rings">${L.rings.map((r) => `<div class="cg-ring"><div class="oc-ring" data-at="0" style="--off:${(C * (1 - r.pct / 100)).toFixed(1)}">
+              <svg viewBox="0 0 196 196"><circle class="bgc" cx="98" cy="98" r="84"/><circle class="fgc" cx="98" cy="98" r="84"/></svg>
+              <div class="num" data-n="${r.pct}" data-suf="%">${r.pct}%</div></div><p data-at="0" data-fx="fade">${K.md(r.label)}</p></div>`).join("")}</div>
+          </div>
+          <div class="cg-col">
+            <div class="cap" data-at="0" data-fx="fade">${K.esc(R.cap || "")}</div>
+            <div class="cg-done" data-at="0" data-fx="fade">${K.icon.check}<p>${K.md(R.done)}</p></div>
+            <div class="cg-need" data-at="0" data-fx="wipe"><h3>${K.md(R.needHead)}</h3><ul>${R.needs.map((t) => `<li>${K.md(t)}</li>`).join("")}</ul></div>
+          </div>
+        </div>
+        ${o.source ? `<div class="src" data-at="0" data-fx="fade">${K.esc(o.source)}</div>` : ""}`,
+      onStep(k, ctx) {
+        ctx.$$(".cg [data-n]").forEach((e) => K.count(e, +e.dataset.n, { dur: 1, dec: +(e.dataset.dec || 0), suf: e.dataset.suf || "", instant: ctx.instant || k < 0 || ctx.prev >= 0 }));
       },
     };
   });

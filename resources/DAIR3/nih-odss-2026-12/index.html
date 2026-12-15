@@ -1168,6 +1168,10 @@ body.print #ui, body.print #wipe { display: none; }
 //                 { id, section, kicker, title, parts: [{ name, def }] x4,
 //                   examples: [{ weak, weakVerb, verdict: [..4], strong: [[part, text], ...], found: [..4], origin }], notes }
 //                 part is "v" (verb), "c" (content), "k" (condition), "s" (criterion / standard) or "" (plain)
+//   "rewrites"    the same examples in two steps: every weak outcome on the left, then every rewrite on the right,
+//                 with the four parts as a key under them
+//                 { id, section, kicker, title, weakLabel, strongLabel, parts: [{ name, def }] x4,
+//                   examples: [{ weak, weakVerb, strong: [[part, text], ...], origin }], notes }
 //   "admissible"  personalized paths wander; with a specification they differ and stay inside the course
 //                 { id, section, kicker, title, states: [{ head, text }] x2, labels: { start, end, set }, quote, source, notes }
 "use strict";
@@ -1238,6 +1242,31 @@ body.print #ui, body.print #wipe { display: none; }
   .slo-part .slo-lamp .x, .slo-part .slo-lamp .y { position: absolute; }
   .slo-count { position: absolute; right: 112px; top: 92px; font: 500 20px/1 var(--mono); letter-spacing: 0.14em; color: var(--mist); }
   .slo-count b { color: var(--maize); font-weight: 500; }
+
+  .rw { display: flex; flex-direction: column; }
+  .rw-head, .rw-row { display: grid; grid-template-columns: 470px 1fr; gap: 0 62px; }
+  .rw-head { margin: 0 0 12px; }
+  .rw-head .cap.a { color: var(--coral-2); } .rw-head .cap.b { color: var(--teal-2); }
+  .rw-rows { flex: 1; min-height: 0; display: grid; grid-auto-rows: 1fr; gap: 16px; }
+  .rw-row { position: relative; }
+  .rw-weak, .rw-strong { position: relative; box-sizing: border-box; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; justify-content: center; }
+  .rw-weak::before, .rw-strong::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 12px; background: var(--coral); }
+  .rw-strong::before { background: var(--teal); }
+  .rw-weak { padding: 12px 26px 14px 42px; font: 600 38px/1.1 var(--sans); letter-spacing: -0.018em; }
+  .rw-weak > div { text-wrap: balance; }
+  .rw-weak u { text-decoration: none; box-decoration-break: clone; -webkit-box-decoration-break: clone; background-image: linear-gradient(var(--coral), var(--coral)); background-repeat: no-repeat; background-position: 0 100%; background-size: 0 6px; transition: background-size 0.6s var(--e-io), color 0.5s ease; }
+  .rw[data-s="1"] .rw-weak u { background-size: 100% 6px; color: var(--coral); }
+  .rw-arrow { position: absolute; left: 480px; top: 50%; width: 42px; height: 22px; margin-top: -11px; color: var(--maize); }
+  .rw-arrow svg { display: block; width: 100%; height: 100%; }
+  .rw-strong { padding: 12px 34px 12px 44px; font: 500 27px/1.44 var(--sans); letter-spacing: -0.004em; }
+  .rw-strong mark { color: inherit; padding: 2px 8px 4px; margin: 0 -2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; background: none; transition: background 0.5s ease var(--md, 0.3s); }
+  .rw-strong.on mark.v { background: var(--maize-t); --md: 0.5s; } .rw-strong.on mark.c { background: var(--teal-t); --md: 0.65s; } .rw-strong.on mark.k { background: var(--sky-t); --md: 0.8s; } .rw-strong.on mark.s { background: var(--rose-t); --md: 0.95s; }
+  .rw-org { font: 400 16px/1 var(--mono); letter-spacing: 0.04em; color: var(--slate); margin-top: 8px; }
+  .rw-parts { margin-top: 26px; display: grid; grid-template-columns: 1.3fr 0.95fr 1.2fr 0.9fr; gap: 30px; }
+  .rw-part { display: grid; grid-template-columns: 44px 1fr; gap: 0 16px; align-items: center; }
+  .rw-part i { grid-row: 1 / 3; width: 44px; height: 50px; background: var(--pc); }
+  .rw-part b { font: 600 28px/1.1 var(--sans); }
+  .rw-part span { font: 400 20px/1.2 var(--sans); color: var(--mist); white-space: nowrap; }
 
   .adm-text { position: absolute; left: 112px; top: calc(var(--hy) + 50px); width: 780px; }
   .adm-text .tag { margin-bottom: 26px; }
@@ -1325,6 +1354,24 @@ body.print #ui, body.print #wipe { display: none; }
       },
     };
   });
+
+  // The same examples as "slo", all at once: the outcomes as often written on the left, then every rewrite on the right.
+  DAIR3.module("rewrites", (o, K) => ({
+    ...meta(o), steps: 2,
+    html: () => `${K.head(o, K, 1696)}
+      <div class="area rw" data-s="0">
+        <div class="rw-head"><span class="cap a" data-at="0" data-fx="fade" style="--d:.3s">${K.esc(o.weakLabel)}</span><span class="cap b" data-at="1" data-fx="fade">${K.esc(o.strongLabel)}</span></div>
+        <div class="rw-rows">${o.examples.map((e, i) => {
+          const weak = K.esc(e.weak).replace(K.esc(e.weakVerb), `<u>${K.esc(e.weakVerb)}</u>`);
+          return `<div class="rw-row"><div class="rw-weak" data-at="0" data-fx="rise" style="--d:${(0.35 + i * 0.12).toFixed(2)}s"><div>${weak}</div></div>
+            <i class="rw-arrow" data-at="1" data-fx="left">${K.icon.arrow}</i>
+            <div class="rw-strong" data-at="1" data-fx="wipe"><div>${e.strong.map(([p, t]) => (p ? `<mark class="${p}">${K.esc(t)}</mark>` : K.esc(t))).join("")}</div>${e.origin ? `<div class="rw-org">${K.esc(e.origin)}</div>` : ""}</div></div>`;
+        }).join("")}</div>
+        <div class="rw-parts">${o.parts.map((p, j) => `<div class="rw-part" data-at="0" data-fx="rise" style="--d:${(0.7 + j * 0.08).toFixed(2)}s;--pc:${PC[j]}"><i class="hex"></i><b>${K.esc(p.name)}</b><span>${K.esc(p.def)}</span></div>`).join("")}</div>
+      </div>`,
+    setup(ctx) { K.hexfield(ctx, { calm: "none", density: 0.3, seed: 8 }); },
+    onStep(k, ctx) { ctx.$(".rw").dataset.s = Math.max(0, k); },
+  }));
 
   DAIR3.module("admissible", (o, K) => {
     const CX = 1410, CY = 548, R = 400, N = 12, M = 7;
@@ -1430,7 +1477,8 @@ body.print #ui, body.print #wipe { display: none; }
 //                points: [{ head, text }, ...], close: { head, text }, notes }
 //              one step for the plot, one for each point, one for the close
 //   "answers"  both on one slide, in three steps: the question and the board; every tile travels to its place on the
-//              logarithmic axis and becomes a dot; the closing band
+//              logarithmic axis and becomes a dot; the closing band. Without lines there are two steps: the board,
+//              then the plot and the closing band together, and the tiles of the board are taller
 //              { id, section, kicker, title, label, question, lines: [text under the board, text under the plot],
 //                answers, modal, decades: 7, range, ratio, close: { head, text }, notes }
 //              a person who reported two numbers keeps both tiles in one row, so the board may show that person one place later
@@ -1487,7 +1535,7 @@ body.print #ui, body.print #wipe { display: none; }
   .mg-stage .sp-range { top: 44px; }
   .mg-stage .mg-ax { position: absolute; left: 0; top: 0; width: 1696px; height: 430px; overflow: visible; }
   /* one element for each answer: a tile of the board at step 0, a dot of the plot from step 1 on */
-  .mg .mg-it { position: absolute; box-sizing: border-box; left: var(--tx); top: var(--ty); width: var(--tw); height: 108px; border-radius: var(--tr, 6px); background-color: var(--navy); color: var(--paper); display: grid; place-items: center; font: 500 37px/1 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; transform-origin: 50% 0; transform: perspective(700px) rotateX(-88deg); }
+  .mg .mg-it { position: absolute; box-sizing: border-box; left: var(--tx); top: var(--ty); width: var(--tw); height: var(--th, 108px); border-radius: var(--tr, 6px); background-color: var(--navy); color: var(--paper); display: grid; place-items: center; font: 500 37px/1 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; transform-origin: 50% 0; transform: perspective(700px) rotateX(-88deg); }
   .mg .mg-it.on { transform: none; transition: opacity 0.3s ease var(--d), transform 0.7s var(--e-back) var(--d), left 1s var(--e-io) var(--m), top 1s var(--e-io) var(--m), width 0.7s var(--e-io) var(--m), height 0.7s var(--e-io) var(--m), border-radius 0.7s ease var(--m), background-color 0.6s ease var(--m), box-shadow 0.6s ease var(--m); }
   .mg-it b { font-weight: 500; transition: opacity 0.25s ease var(--m); }
   .mg-it::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: rgba(250, 248, 243, 0.22); transition: opacity 0.25s ease; }
@@ -1556,7 +1604,9 @@ body.print #ui, body.print #wipe { display: none; }
   });
 
   DAIR3.module("answers", (o, K) => {
-    const COLS = 7, TW = 228, TH = 108, GX = (1696 - COLS * TW) / (COLS - 1), GY = 18, TY = 30;
+    // with no lines under the board, the plot and the closing band arrive in one step, and the board may use the room of the foot
+    const L = o.lines, closeAt = L ? 2 : 1;
+    const COLS = 7, TW = 228, TH = L ? 108 : 150, GX = (1696 - COLS * TW) / (COLS - 1), GY = L ? 18 : 22, TY = 30;
     const AX = 70, AW = 1556, N = o.decades || 7, DEC = AW / N, AY = 318, R = 11, STEP = 24, BY = AY + 70;
     const X = (v) => AX + Math.log10(v) * DEC;
     // the board: one place for each number; the two numbers of one person stay side by side in one row
@@ -1586,7 +1636,7 @@ body.print #ui, body.print #wipe { display: none; }
     const topAt = (v) => Math.min(...byValue.filter((d) => d.v === v).map((d) => d.y));
     let raf = 0;
     return {
-      ...meta(o), steps: o.close ? 3 : 2,
+      ...meta(o), steps: o.close ? closeAt + 1 : 2,
       html: () => `${K.head(o, K, 1696)}
         <div class="area mg" data-s="0">
           <div class="mg-top"><div class="cap" data-at="0" data-fx="fade" style="--d:.2s">${K.esc(o.label || "")}</div><p class="mg-q" data-at="0" data-fx="rise" style="--d:.25s">${K.md(o.question)}</p></div>
@@ -1601,14 +1651,14 @@ body.print #ui, body.print #wipe { display: none; }
               ${o.ratio ? `<text class="rt" data-at="1" x="${((lo.x + hi.x) / 2).toFixed(1)}" y="${BY + 34}" text-anchor="middle" style="--d:1.9s">${K.esc(o.ratio)}</text>` : ""}
             </svg>
             ${o.range ? `<p class="sp-range" data-at="1" data-fx="rise" style="--d:1.2s">${K.md(o.range)}</p>` : ""}
-            ${its.map((d, i) => `<div class="mg-it${d.modal ? " m" : ""}${d.hollow ? " h" : ""}" data-at="0" style="--tx:${d.tx.toFixed(1)}px;--ty:${d.ty}px;--tw:${d.tw.toFixed(1)}px;${d.tr ? `--tr:${d.tr};` : ""}--dx:${(d.x - R).toFixed(1)}px;--dy:${d.y - R}px;--d:${(0.3 + i * 0.04).toFixed(2)}s;--m:${(d.rank * 0.02).toFixed(2)}s"><b data-v="${K.esc(d.s)}">${K.esc(d.s)}</b></div>`).join("")}
+            ${its.map((d, i) => `<div class="mg-it${d.modal ? " m" : ""}${d.hollow ? " h" : ""}" data-at="0" style="--tx:${d.tx.toFixed(1)}px;--ty:${d.ty}px;--tw:${d.tw.toFixed(1)}px;--th:${TH}px;${d.tr ? `--tr:${d.tr};` : ""}--dx:${(d.x - R).toFixed(1)}px;--dy:${d.y - R}px;--d:${(0.3 + i * 0.04).toFixed(2)}s;--m:${(d.rank * 0.02).toFixed(2)}s"><b data-v="${K.esc(d.s)}">${K.esc(d.s)}</b></div>`).join("")}
           </div>
           <div class="mg-foot">
-            <div class="mg-lines" data-at="0" ${o.close ? 'data-until="2"' : ""} data-fx="fade">
-              <p class="mg-l1" data-at="0" data-fx="rise" style="--d:.6s">${K.md(o.lines[0])}</p>
-              <p class="mg-l2" data-at="1" data-fx="rise" style="--d:.9s">${K.md(o.lines[1])}</p>
-            </div>
-            ${o.close ? `<div class="band mg-close" data-at="2" data-fx="wipe" style="--d:.25s"><h3>${K.md(o.close.head)}</h3>${o.close.text ? `<p>${K.md(o.close.text)}</p>` : ""}</div>` : ""}
+            ${L ? `<div class="mg-lines" data-at="0" ${o.close ? 'data-until="2"' : ""} data-fx="fade">
+              <p class="mg-l1" data-at="0" data-fx="rise" style="--d:.6s">${K.md(L[0])}</p>
+              <p class="mg-l2" data-at="1" data-fx="rise" style="--d:.9s">${K.md(L[1])}</p>
+            </div>` : ""}
+            ${o.close ? `<div class="band mg-close" data-at="${closeAt}" data-fx="wipe" style="--d:${L ? 0.25 : 0.9}s"><h3>${K.md(o.close.head)}</h3>${o.close.text ? `<p>${K.md(o.close.text)}</p>` : ""}</div>` : ""}
           </div>
         </div>`,
       onStep(k, ctx) {
@@ -1859,7 +1909,18 @@ body.print #ui, body.print #wipe { display: none; }
 //                 cohorts: { cap, unit, groups: [{ label, n }] }, stat: { num, text },
 //                 roles: { cap, rows: [{ label, pct }] }, areas: { cap, rows: [{ label, pct, quiet }] },
 //                 hero: { num, suf, text, parts: [{ pct, label }] },      parts[0] is the share of the main number
-//                 projects: { cap, total, parts: [{ n, label }] } }       every block is optional
+//                 projects: { cap, total, parts: [{ n, label }] },        every block is optional
+//                 note: "a sentence under the bars of areas" }           in place of the projects
+//   "outcomes"  what came after, on one slide and in one step: a total with its parts as rows of squares on the left;
+//               on the right a survey: who answered, ring gauges and one share as the main number
+//               { id, section, kicker, title, notes,
+//                 projects: { cap, total: { n, text }, parts: [{ n, label }] },
+//                 survey: { cap, asked, answered, lead, rings: [{ pct, label }], callout: { n, dec, suf, text, sub } } }
+//   "change"    what was reported and what is still open, in one step: one share as the main number and ring gauges on
+//               the left; on the right what is documented, and what data are still needed
+//               { id, section, kicker, title, source, notes,
+//                 left: { cap, hero: { n, dec, suf, text }, rings: [{ pct, label }] },
+//                 right: { cap, done, needHead, needs: [..] } }
 "use strict";
 (() => {
   DAIR3.css(`
@@ -1957,12 +2018,63 @@ body.print #ui, body.print #wipe { display: none; }
   .sn-leg span:nth-child(2)::before { background: var(--sky); }
   .sn-leg b { font-weight: 600; color: var(--light); }
   .sn-pj { margin-top: auto; }
+  .sn-note { margin: auto 0 0; padding-top: 24px; border-top: 4px solid var(--acc); font: 600 34px/1.16 var(--sans); letter-spacing: -0.014em; }
+  .sn-note em { font-style: normal; color: var(--acc); }
   .sn-pjg { display: grid; grid-template-columns: auto 1fr; gap: 0 28px; align-items: center; }
   .sn-pjg > .num { font-size: 128px; color: var(--acc); margin-left: -4px; }
   .sn-pjr { display: grid; gap: 8px; }
   .sn-pjr .l { font: 500 25px/1.15 var(--sans); margin: 0 0 6px; white-space: nowrap; }
   .sn-pjr .l b { font: 600 27px/1 var(--sans); font-stretch: 88%; font-variant-numeric: tabular-nums; margin-right: 10px; }
   .sn-pjr i { display: block; height: 12px; background: repeating-linear-gradient(90deg, var(--teal) 0 5px, transparent 5px 7px); }
+
+  .oc { display: grid; grid-template-columns: 610px 1fr; gap: 0 80px; }
+  .oc-col { display: flex; flex-direction: column; min-width: 0; }
+  .oc .cap { margin: 0 0 18px; }
+  .oc-box { box-sizing: border-box; padding: 30px 40px 32px; background: var(--navy); color: var(--light); display: grid; grid-template-columns: auto 1fr; gap: 0 30px; align-items: center; }
+  .oc-box .num { font-size: 176px; color: var(--maize); margin-left: -6px; }
+  .oc-box p { font: 600 34px/1.14 var(--sans); letter-spacing: -0.012em; margin: 0; }
+  .oc-parts { flex: 1; display: grid; grid-auto-rows: 1fr; margin-top: 8px; }
+  .oc-part { display: grid; grid-template-columns: 124px 1fr; gap: 0 24px; align-items: center; border-top: 2px solid var(--line); }
+  .oc-part:first-child { border-top: 0; }
+  .oc-part .num { font-size: 92px; color: var(--acc); }
+  .oc-part h3 { font: 600 33px/1.1 var(--sans); letter-spacing: -0.012em; margin: 0 0 12px; }
+  .oc-sq { display: flex; flex-wrap: wrap; gap: 4px; }
+  .oc-sq i { width: 13px; height: 13px; background: var(--acc); }
+  .oc-lead { font: 400 31px/1.25 var(--sans); color: var(--fg2); margin: 0 0 16px; }
+  .oc-lead em { font-style: normal; font-weight: 600; color: var(--fg); }
+  .oc-dots { display: flex; justify-content: space-between; }
+  .oc-dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--rule); }
+  .oc-dots i.y { background: var(--teal); }
+  .oc-rings { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 36px; align-content: center; padding: 16px 0; }
+  .oc-ring { position: relative; }
+  .oc-ring svg { display: block; width: 196px; height: 196px; transform: rotate(-90deg); }
+  .oc-ring circle { fill: none; stroke-width: 19; }
+  .oc-ring .bgc { stroke: var(--rule); }
+  .oc-ring .fgc { stroke: var(--teal); stroke-dasharray: 527.8; stroke-dashoffset: 527.8; transition: stroke-dashoffset 0.3s ease; }
+  .oc-ring.on .fgc { stroke-dashoffset: var(--off); transition: stroke-dashoffset 1s var(--e-io); }
+  .oc-ring .num { position: absolute; left: 0; top: 0; width: 196px; height: 196px; display: grid; place-items: center; font-size: 66px; }
+  .oc-ring p { font: 500 26px/1.2 var(--sans); margin: 16px 0 0; text-wrap: balance; }
+  .oc-call { box-sizing: border-box; padding: 24px 40px 26px; background: var(--navy); color: var(--light); display: grid; grid-template-columns: auto 1fr; gap: 0 34px; align-items: center; }
+  .oc-call .num { font-size: 124px; color: var(--maize); white-space: nowrap; margin-left: -4px; }
+  .oc-call h3 { font: 600 40px/1.12 var(--sans); letter-spacing: -0.014em; margin: 0; }
+  .oc-call p { font: 400 20px/1.3 var(--mono); letter-spacing: 0.02em; color: var(--mist); margin: 10px 0 0; }
+  .cg { display: grid; grid-template-columns: 1fr 640px; gap: 0 76px; bottom: 132px; }
+  .cg-col { display: flex; flex-direction: column; min-width: 0; }
+  .cg .cap { margin: 0 0 20px; }
+  .cg-box { box-sizing: border-box; padding: 34px 48px 40px; background: var(--navy); color: var(--light); display: grid; grid-template-columns: auto 1fr; gap: 0 44px; align-items: center; }
+  .cg-box .num { font-size: 196px; color: var(--maize); white-space: nowrap; margin-left: -8px; }
+  .cg-box h3 { font: 600 46px/1.1 var(--sans); letter-spacing: -0.018em; margin: 0; }
+  .cg-rings { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 44px; align-items: center; }
+  .cg-ring { display: grid; grid-template-columns: 196px 1fr; gap: 0 28px; align-items: center; }
+  .cg-ring p { font: 500 32px/1.16 var(--sans); letter-spacing: -0.01em; margin: 0; }
+  .cg-done { box-sizing: border-box; padding: 26px 34px 28px 30px; background: var(--card); box-shadow: inset 6px 0 0 var(--teal), 0 16px 34px -30px rgba(10, 37, 64, 0.5); display: grid; grid-template-columns: 40px 1fr; gap: 0 20px; }
+  .cg-done svg { width: 40px; height: 40px; color: var(--teal); margin-top: 2px; }
+  .cg-done p { font: 400 29px/1.3 var(--sans); margin: 0; }
+  .cg-need { flex: 1; margin-top: 18px; box-sizing: border-box; padding: 28px 34px 30px 40px; background: var(--navy); color: var(--light); box-shadow: inset 10px 0 0 var(--maize); display: flex; flex-direction: column; justify-content: center; }
+  .cg-need h3 { font: 600 38px/1.1 var(--sans); letter-spacing: -0.014em; margin: 0 0 18px; color: var(--maize); }
+  .cg-need ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  .cg-need li { position: relative; padding-left: 40px; font: 500 31px/1.22 var(--sans); letter-spacing: -0.008em; }
+  .cg-need li::before { content: ""; position: absolute; left: 0; top: 7px; width: 22px; height: 26px; background: var(--maize); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
 
   .mz { position: absolute; left: 0; top: calc(var(--hy) + 30px); }
   .mz-cell { position: absolute; width: 340px; height: 392px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 54px; box-sizing: border-box; background: var(--navy-2); }
@@ -2105,10 +2217,66 @@ body.print #ui, body.print #wipe { display: none; }
             ${pj ? `<div class="sn-pj"><div class="cap" data-at="0" data-fx="fade">${K.md(pj.cap || "")}</div>
               <div class="sn-pjg"><div class="num" data-at="0" data-fx="fade" data-n="${pj.total}">${pj.total}</div>
               <div class="sn-pjr">${pj.parts.map((p) => `<div><p class="l" data-at="0" data-fx="fade"><b>${p.n}</b>${K.md(p.label)}</p><i data-at="0" data-fx="grow-x" style="width:${p.n * 7 - 2}px"></i></div>`).join("")}</div></div></div>` : ""}
+            ${o.note ? `<p class="sn-note" data-at="0" data-fx="fade">${K.md(o.note)}</p>` : ""}
           </div>
         </div>`,
       onStep(k, ctx) {
         ctx.$$(".sn [data-n]").forEach((e) => K.count(e, +e.dataset.n, { dur: 1, suf: e.dataset.suf || "", instant: ctx.instant || k < 0 || ctx.prev >= 0 }));
+      },
+    };
+  });
+
+  // One step, and no delays: the squares, the rings and the numbers start together, as in "snapshot".
+  DAIR3.module("outcomes", (o, K) => {
+    const pj = o.projects, sv = o.survey, C = 527.8; // the circumference of a ring of radius 84
+    return {
+      ...meta(o), steps: 1,
+      html: () => `${K.head(o, K, 1696)}
+        <div class="area oc">
+          <div class="oc-col">
+            <div class="cap" data-at="0" data-fx="fade">${K.esc(pj.cap || "")}</div>
+            <div class="oc-box" data-at="0" data-fx="wipe"><div class="num" data-n="${pj.total.n}">${pj.total.n}</div><p>${K.md(pj.total.text)}</p></div>
+            <div class="oc-parts">${pj.parts.map((p) => `<div class="oc-part" data-at="0" data-fx="fade"><div class="num" data-n="${p.n}">${p.n}</div><div><h3>${K.md(p.label)}</h3><div class="oc-sq" data-at="0" data-fx="wipe">${"<i></i>".repeat(p.n)}</div></div></div>`).join("")}</div>
+          </div>
+          <div class="oc-col">
+            <div class="cap" data-at="0" data-fx="fade">${K.esc(sv.cap || "")}</div>
+            <p class="oc-lead" data-at="0" data-fx="fade">${K.md(sv.lead)}</p>
+            <div class="oc-dots" data-at="0" data-fx="wipe">${Array.from({ length: sv.asked }, (_, j) => `<i${j < sv.answered ? ' class="y"' : ""}></i>`).join("")}</div>
+            <div class="oc-rings">${sv.rings.map((r) => `<div class="oc-ring" data-at="0" style="--off:${(C * (1 - r.pct / 100)).toFixed(1)}">
+              <svg viewBox="0 0 196 196"><circle class="bgc" cx="98" cy="98" r="84"/><circle class="fgc" cx="98" cy="98" r="84"/></svg>
+              <div class="num" data-n="${r.pct}" data-suf="%">${r.pct}%</div><p>${K.md(r.label)}</p></div>`).join("")}</div>
+            <div class="oc-call" data-at="0" data-fx="wipe"><div class="num" data-n="${sv.callout.n}" data-dec="${sv.callout.dec || 0}" data-suf="${K.esc(sv.callout.suf || "")}">${sv.callout.n}${K.esc(sv.callout.suf || "")}</div><div><h3>${K.md(sv.callout.text)}</h3>${sv.callout.sub ? `<p>${K.md(sv.callout.sub)}</p>` : ""}</div></div>
+          </div>
+        </div>`,
+      onStep(k, ctx) {
+        ctx.$$(".oc [data-n]").forEach((e) => K.count(e, +e.dataset.n, { dur: 1, dec: +(e.dataset.dec || 0), suf: e.dataset.suf || "", instant: ctx.instant || k < 0 || ctx.prev >= 0 }));
+      },
+    };
+  });
+
+  // One step, as in "outcomes", and the same rings.
+  DAIR3.module("change", (o, K) => {
+    const L = o.left, R = o.right, h = L.hero, C = 527.8;
+    return {
+      ...meta(o), steps: 1,
+      html: () => `${K.head(o, K, 1696)}
+        <div class="area cg">
+          <div class="cg-col">
+            <div class="cap" data-at="0" data-fx="fade">${K.esc(L.cap || "")}</div>
+            <div class="cg-box" data-at="0" data-fx="wipe"><div class="num" data-n="${h.n}" data-dec="${h.dec || 0}" data-suf="${K.esc(h.suf || "")}">${h.n}${K.esc(h.suf || "")}</div><h3>${K.md(h.text)}</h3></div>
+            <div class="cg-rings">${L.rings.map((r) => `<div class="cg-ring"><div class="oc-ring" data-at="0" style="--off:${(C * (1 - r.pct / 100)).toFixed(1)}">
+              <svg viewBox="0 0 196 196"><circle class="bgc" cx="98" cy="98" r="84"/><circle class="fgc" cx="98" cy="98" r="84"/></svg>
+              <div class="num" data-n="${r.pct}" data-suf="%">${r.pct}%</div></div><p data-at="0" data-fx="fade">${K.md(r.label)}</p></div>`).join("")}</div>
+          </div>
+          <div class="cg-col">
+            <div class="cap" data-at="0" data-fx="fade">${K.esc(R.cap || "")}</div>
+            <div class="cg-done" data-at="0" data-fx="fade">${K.icon.check}<p>${K.md(R.done)}</p></div>
+            <div class="cg-need" data-at="0" data-fx="wipe"><h3>${K.md(R.needHead)}</h3><ul>${R.needs.map((t) => `<li>${K.md(t)}</li>`).join("")}</ul></div>
+          </div>
+        </div>
+        ${o.source ? `<div class="src" data-at="0" data-fx="fade">${K.esc(o.source)}</div>` : ""}`,
+      onStep(k, ctx) {
+        ctx.$$(".cg [data-n]").forEach((e) => K.count(e, +e.dataset.n, { dur: 1, dec: +(e.dataset.dec || 0), suf: e.dataset.suf || "", instant: ctx.instant || k < 0 || ctx.prev >= 0 }));
       },
     };
   });
@@ -2124,6 +2292,348 @@ body.print #ui, body.print #wipe { display: none; }
       onStep(k, ctx) { if (k === 0) ctx.$$(".mz-cell b").forEach((e, i) => K.count(e, +e.dataset.n, { dur: 1.3, delay: 0.5 + i * 0.16, instant: ctx.instant || ctx.prev >= 0 })); },
     };
   });
+})();
+
+// ---- modules/llm.js ----
+// Modules for lessons on large language models. Adapted from the slides "floor" and "foo" of the talk
+// "The Flaws of Others" (Gutiérrez, UT Health San Antonio, December 2026), redrawn in the DAIR3 look.
+//
+//   "theorem"  an inequality read term by term, then what follows from it: a question, an instruction and the kinds
+//              of failure it names, each with one example
+//              { id, section, kicker, title,
+//                premises: [{ math, gloss }], result: { math, gloss },
+//                askLabel, ask, doLabel, doThis, notLabel, notThis,
+//                types: [{ name, text, from }], source, notes }
+//              Step 0: the inequality and its glosses. Step 1: the inequality steps up, and the rest arrives.
+//   "loop"     several models answer one request, their outputs are assembled, and disagreement goes around again
+//              { id, section, kicker, title,
+//                labels: { request, distribute, model, assemble, differ, yes, no, verify, respond, again, rounds },
+//                caption, head, noteLabel, note, doLabel, doThis, notLabel, notThis, notes }
+//              Step 0: the loop, with work moving through it. Step 1: the models take three colors (three vendors),
+//              and the statement and the instruction arrive.
+//
+// K.math(text) sets a short formula without a mathematics font: a single letter is a variable, a longer word is
+// upright, _x or _{..} is a subscript, and || θ ∞ => are drawn, so that they look the same in every browser.
+"use strict";
+(() => {
+  const K = DAIR3.kit;
+
+  const GLYPH = {
+    "θ": '<svg class="mx" viewBox="0 0 14 22" style="width:.47em;height:.74em;vertical-align:-.03em"><g transform="translate(7 11) skewX(-12) translate(-7 -11)"><ellipse cx="7" cy="11" rx="4.5" ry="9.3"/><path d="M2.6 11H11.4"/></g></svg>',
+    "∞": '<svg class="mx" viewBox="0 0 28 14" style="width:.92em;height:.46em;vertical-align:.07em"><path d="M14 7C11 2.6 8.6 1.5 6.5 1.5 3.6 1.5 1.5 4 1.5 7s2.1 5.5 5 5.5c2.1 0 4.5-1.1 7.5-5.5 3-4.4 5.400-5.500 7.500-5.500 2.900 0 5 2.500 5 5.500s-2.100 5.500-5 5.500c-2.100 0-4.500-1.100-7.500-5.500z"/></svg>',
+    "||": '<svg class="mx" viewBox="0 0 8 22" style="width:.29em;height:.8em;vertical-align:-.13em;margin:0 .14em"><path d="M2 1V21M6 1V21"/></svg>',
+    "=>": '<svg class="mx" viewBox="0 0 60 24" style="width:1.5em;height:.6em;vertical-align:-.02em;stroke-linecap:butt;stroke-linejoin:miter"><path d="M2 8.500H51M2 15.500H51M44 2L57 12 44 22"/></svg>',
+  };
+  K.math = (str) => {
+    const re = /_\{([^}]*)\}|_(\S)|(\|\||=>|θ|∞)|([A-Za-z]+)|([<>=])|\s+|(.)/g;
+    let out = "", m;
+    while ((m = re.exec(str))) {
+      if (m[1] != null || m[2] != null) out += `<sub>${K.math(m[1] != null ? m[1] : m[2])}</sub>`;
+      else if (m[3]) out += GLYPH[m[3]];
+      else if (m[4]) out += m[4].length === 1 ? `<i>${m[4]}</i>` : `<b>${m[4]}</b>`;
+      else if (m[5]) out += `<u>${K.esc(m[5])}</u>`;
+      else if (m[6]) out += K.esc(m[6]);
+    }
+    return out;
+  };
+
+  DAIR3.css(`
+  /* the line is tall enough for a drawn subscript, so that every formula has the same line box */
+  .mth { font-family: var(--sans); font-weight: 400; line-height: 1.3; white-space: nowrap; font-variant-numeric: lining-nums; }
+  .mth i { font: italic 400 1.04em/0 var(--serif); }
+  .mth b { font-weight: 500; }
+  .mth u { text-decoration: none; margin: 0 0.26em; }
+  .mth sub { font-size: 0.56em; line-height: 0; vertical-align: -0.3em; margin-left: 0.05em; }
+  .mth sub b { letter-spacing: 0.01em; }
+  .mth svg.mx { display: inline-block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; overflow: visible; }
+
+  /* the two rows of an instruction: what to do, and what to stop doing */
+  .dn { display: grid; grid-template-columns: auto 1fr; gap: 14px 26px; align-items: center; }
+  .dn .tag { font-size: 20px; padding: 11px 15px 10px; text-align: center; }
+  .dn .tag.no { background: none; color: var(--coral-2); box-shadow: inset 0 0 0 2px var(--coral); }
+  .dn b { font: 600 42px/1.14 var(--sans); letter-spacing: -0.016em; }
+  .dn span.n { font: 400 32px/1.2 var(--sans); color: var(--mist); }
+
+  .th-f { position: absolute; left: 0; right: 0; top: 150px; display: flex; justify-content: center; transform-origin: 50% 0; transition: transform 0.9s var(--e-io), opacity 0.6s ease; }
+  .th[data-s="1"] .th-f { transform: translateY(-150px) scale(0.5); opacity: 0.7; }
+  .th-row { display: flex; align-items: baseline; font-size: 84px; line-height: 1; }
+  .th-t { position: relative; }
+  .th-c { margin: 0 0.5em 0 0.04em; }
+  .th-imp { margin: 0 0.42em; }
+  .th-t.res.on .mth { color: var(--maize); transition: color 0.7s ease 3.2s; }
+  .slide.instant .th-t.res.on .mth { transition: none; }
+  .th-g { position: absolute; left: 50%; top: 100%; width: 400px; margin: 84px 0 0 -200px; text-align: center; font: 400 31px/1.26 var(--sans); color: var(--mist); text-wrap: balance; transition: opacity 0.3s ease; }
+  .th-g::before { content: ""; position: absolute; left: 50%; top: -72px; width: 2px; height: 54px; margin-left: -1px; background: var(--line); }
+  .th[data-s="1"] .th-g { opacity: 0; }
+  .th-rest { position: absolute; left: 0; right: 0; top: 78px; bottom: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+  .th-ask { text-align: center; }
+  .th-ask .cap { margin: 0 0 10px; }
+  .th-ask p { font: 600 50px/1.16 var(--sans); letter-spacing: -0.018em; margin: 0; }
+  .th-ask p em { font-style: normal; color: var(--maize); }
+  .th-types { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 26px; }
+  .th-type { box-sizing: border-box; padding: 18px 26px 20px; background: var(--navy-2); border-top: 5px solid var(--acc); }
+  .th-type h3 { display: flex; align-items: center; justify-content: space-between; font: 600 36px/1.1 var(--sans); letter-spacing: -0.012em; margin: 0 0 10px; }
+  .th-type h3 svg { width: 34px; height: 34px; color: var(--maize); }
+  .th-type p { font: 400 25px/1.28 var(--sans); color: var(--light); margin: 0; }
+  .th-type .cap { display: block; font-size: 16px; color: var(--maize); margin-top: 12px; }
+
+  .lp { display: flex; flex-direction: column; }
+  .lp-svg { display: block; width: 1696px; height: 356px; flex: none; overflow: visible; }
+  .lp-svg .bx { fill: var(--navy-2); stroke: var(--mist); stroke-width: 2.5; }
+  .lp-svg .md { fill: var(--teal-2); }
+  .lp-svg .md.on { transition: opacity 0.7s var(--e) var(--d, 0s), fill 0.7s ease; }
+  .lp[data-s="1"] .lp-svg .md.m1 { fill: var(--maize); } .lp[data-s="1"] .lp-svg .md.m2 { fill: var(--sky); }
+  .lp-svg .dc { fill: none; stroke: var(--maize); stroke-width: 2.5; }
+  .lp-svg .go { fill: var(--maize); stroke: none; }
+  .lp-svg .ar { fill: none; stroke: var(--mist); stroke-width: 2.5; stroke-linejoin: round; }
+  .lp-svg .ah { fill: var(--mist); }
+  .lp-svg .el { fill: var(--mist); }
+  .lp-svg text { font: 500 27px/1 var(--sans); fill: var(--light); text-anchor: middle; }
+  .lp-svg text.on-md { fill: var(--navy); font-weight: 600; font-size: 24px; }
+  .lp-svg text.on-go { fill: var(--navy); font-weight: 600; }
+  .lp-svg text.o { font: italic 400 30px/1 var(--serif); }
+  .lp-svg text.q { font-size: 23px; }
+  .lp-svg text.yn { font: 500 20px/1 var(--mono); fill: var(--mist); letter-spacing: 0.08em; }
+  .lp-svg text.rd { font: 400 21px/1 var(--sans); fill: var(--mist); }
+  .lp-svg tspan.sb { font-size: 0.68em; }
+  .lp-svg .tk { fill: var(--maize); }
+  body.calm .lp-svg .tk { display: none; }
+  .lp-cap { font: 400 27px/1.25 var(--sans); color: var(--mist); margin: 12px 0 0; }
+  .lp-cap em { font-style: italic; font-family: var(--serif); color: var(--light); }
+  .lp-low { margin-top: auto; display: grid; grid-template-columns: 600px 1fr; gap: 0 70px; align-items: center; }
+  .lp-low h3 { font: 600 42px/1.12 var(--sans); letter-spacing: -0.016em; margin: 0; text-wrap: balance; }
+  .lp-note { display: grid; grid-template-columns: auto 1fr; gap: 0 16px; align-items: baseline; margin-top: 16px; font: 400 25px/1.28 var(--sans); color: var(--mist); }
+  .lp-note .cap { color: var(--maize); white-space: nowrap; }
+  .lp-low .dn b { font-size: 40px; }
+  `);
+
+  const meta = (o) => ({ id: o.id, title: o.title.replace(/[*^]/g, "").replace(/\n/g, " "), section: o.section, notes: o.notes, ground: "navy" });
+  const dn = (o, at, d) => `<div class="dn" data-at="${at}" data-fx="rise" style="--d:${d}s"><span class="tag maize">${K.esc(o.doLabel || "Do this")}</span><b>${K.md(o.doThis)}</b>${o.notThis ? `<span class="tag no">${K.esc(o.notLabel || "Not this")}</span><span class="n">${K.md(o.notThis)}</span>` : ""}</div>`;
+
+  DAIR3.module("theorem", (o) => {
+    const P = o.premises, term = (t, d, cls = "") => `<span class="th-t${cls}" data-at="0" data-fx="rise" style="--d:${d.toFixed(2)}s"><span class="mth">${K.math(t.math)}</span>${t.gloss ? `<span class="th-g">${K.md(t.gloss)}</span>` : ""}</span>`;
+    const tRes = 0.4 + P.length * 0.8 + 0.3;
+    return {
+      ...meta(o), steps: 2,
+      html: () => `${K.head(o, K, 1696)}
+        <div class="area th" data-s="0">
+          <div class="th-f"><div class="th-row">
+            ${P.map((p, i) => term(p, 0.4 + i * 0.8) + (i < P.length - 1 ? `<span class="th-c mth" data-at="0" data-fx="fade" style="--d:${(0.9 + i * 0.8).toFixed(2)}s">,</span>` : "")).join("")}
+            <span class="th-imp mth" data-at="0" data-fx="left" style="--d:${(tRes - 0.3).toFixed(2)}s">${K.math("=>")}</span>
+            ${term(o.result, tRes, " res")}
+          </div></div>
+          <div class="th-rest">
+            <div class="th-ask" data-at="1" data-fx="rise" style="--d:.35s"><div class="cap">${K.esc(o.askLabel || "")}</div><p>${K.md(o.ask)}</p></div>
+            ${dn(o, 1, 0.55)}
+            <div class="th-types">${o.types.map((t, i) => `<div class="th-type" data-at="1" data-fx="rise" style="--d:${(0.75 + i * 0.1).toFixed(2)}s"><h3>${K.esc(t.name)}${K.icon.check}</h3><p>${K.md(t.text)}</p>${t.from ? `<span class="cap">${K.esc(t.from)}</span>` : ""}</div>`).join("")}</div>
+          </div>
+        </div>
+        ${o.source ? `<div class="src" data-at="0" data-fx="fade" style="--d:1.5s">${K.esc(o.source)}</div>` : ""}`,
+      setup(ctx) { K.hexfield(ctx, { calm: "none", density: 0.25, seed: 17 }); },
+      onStep(k, ctx) { ctx.$(".th").dataset.s = Math.max(0, k); },
+    };
+  });
+
+  DAIR3.module("loop", (o) => {
+    const L = o.labels || {};
+    const CY = 140, YS = [50, 140, 230], LOW = 318, RESP = 250, SUB = ["1", "j", "n"];
+    const XD = 358, XM = 658, XO = 888, XA = 1128, XQ = 1368, XV = 1598; // distribute, models, outputs, assemble, the decision, verify
+    let t = 0;
+    const at = (d = 0.5) => { const s = `data-at="0" data-fx="fade" style="--d:${t.toFixed(2)}s"`; t += d; return s; };
+    const box = (cx, cy, w, label, cls = "bx") => { const a = at(0.14); return `<rect class="${cls}" ${a} x="${cx - w / 2}" y="${cy - 32}" width="${w}" height="64" rx="8"/><text ${a} class="${cls === "go" ? "on-go" : ""}" x="${cx}" y="${cy + 9}">${K.esc(label)}</text>`; };
+    // a line through the points, with a head at its end
+    const arrow = (pts) => {
+      const [x1, y1] = pts[pts.length - 2], [x2, y2] = pts[pts.length - 1], a = Math.atan2(y2 - y1, x2 - x1), h = 15, w = 6.5;
+      const bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), nx = -Math.sin(a) * w, ny = Math.cos(a) * w, s = at(0.1);
+      return `<path class="ar" ${s} d="M${pts.slice(0, -1).map((p) => p.join(" ")).join("L")}L${bx.toFixed(1)} ${by.toFixed(1)}"/><path class="ah" ${s} d="M${x2} ${y2}L${(bx + nx).toFixed(1)} ${(by + ny).toFixed(1)}L${(bx - nx).toFixed(1)} ${(by - ny).toFixed(1)}Z"/>`;
+    };
+    const hex = (cx, cy) => `M${cx - 62} ${cy}L${cx - 31} ${cy - 36}H${cx + 31}L${cx + 62} ${cy}L${cx + 31} ${cy + 36}H${cx - 31}Z`;
+    const draw = () => {
+      t = 0.2;
+      let s = box(103, CY, 170, L.request || "Request") + arrow([[188, CY], [254, CY]]) + box(XD, CY, 200, L.distribute || "Distribute");
+      const t1 = t;
+      YS.forEach((y, i) => {
+        t = t1 + i * 0.04;
+        s += arrow([[XD + 100, CY], [XM - 66, y]]);
+        const a = at(0.12);
+        s += `<path class="md m${i}" ${a} d="${hex(XM, y)}"/><text class="on-md" ${a} x="${XM}" y="${y + 8}">${K.esc(L.model || "LLM")}<tspan class="sb" dy="7">${SUB[i]}</tspan></text>`;
+        s += arrow([[XM + 66, y], [XO - 36, y]]);
+        const b = at(0.12);
+        s += `<circle class="bx" ${b} cx="${XO}" cy="${y}" r="32"/><text class="o" ${b} x="${XO}" y="${y + 9}">o<tspan class="sb" dy="7">${SUB[i]}</tspan></text>`;
+        s += arrow([[XO + 36, y], [XA - 94, CY + (i - 1) * 14]]);
+      });
+      // the models and the outputs that are not drawn
+      const e = at(0);
+      for (const cx of [XM, XO]) for (const my of [(YS[0] + YS[1]) / 2, (YS[1] + YS[2]) / 2]) for (const dx of [-9, 0, 9]) s += `<circle class="el" ${e} cx="${cx + dx}" cy="${my}" r="2.4"/>`;
+      s += box(XA, CY, 180, L.assemble || "Assemble") + arrow([[XA + 90, CY], [XQ - 66, CY]]);
+      const q = at(0.14);
+      s += `<path class="dc" ${q} d="M${XQ - 62} ${CY}L${XQ} ${CY - 62}L${XQ + 62} ${CY}L${XQ} ${CY + 62}Z"/><text class="q" ${q} x="${XQ}" y="${CY + 8}">${K.esc(L.differ || "Differ?")}</text>`;
+      const t2 = t;
+      // agreement is checked against the evidence before anything goes out
+      s += arrow([[XQ + 62, CY], [XV - 84, CY]]) + `<text class="yn" ${at(0)} x="${(XQ + XV) / 2 - 10}" y="${CY - 16}">${K.esc(L.no || "No")}</text>`;
+      s += box(XV, CY, 160, L.verify || "Verify") + arrow([[XV, CY + 32], [XV, RESP - 36]]) + box(XV, RESP, 160, L.respond || "Respond", "go");
+      t = t2;
+      s += arrow([[XQ, CY + 62], [XQ, LOW - 36]]) + `<text class="yn" ${at(0)} x="${XQ + 34}" y="${CY + 92}">${K.esc(L.yes || "Yes")}</text>`;
+      s += box(XQ, LOW, 450, L.again || "Add consensus instructions");
+      s += arrow([[XQ - 225, LOW], [XD, LOW], [XD, CY + 36]]);
+      // the loop has a fixed number of rounds and an exit
+      s += `<text class="rd" ${at(0)} x="${(XD + XQ - 225) / 2}" y="${LOW - 16}">${K.esc(L.rounds || "")}</text>`;
+      return s;
+    };
+    // work moving through the loop: three tokens fan out, merge, and go around again; every third round ends in a response
+    const route = (Q) => {
+      const cum = [0];
+      for (let i = 1; i < Q.length; i++) cum.push(cum[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]));
+      return { L: cum[cum.length - 1], at(d) { let i = 1; while (i < Q.length - 1 && cum[i] < d) i++; const u = K.clamp((d - cum[i - 1]) / (cum[i] - cum[i - 1] || 1)); return [K.lerp(Q[i - 1][0], Q[i][0], u), K.lerp(Q[i - 1][1], Q[i][1], u)]; } };
+    };
+    const head = (y) => [[XD, CY], [XD + 100, CY], [XM - 62, y], [XM + 62, y], [XO - 32, y], [XO + 32, y], [XA - 90, CY], [XA + 90, CY], [XQ, CY]];
+    const again = YS.map((y) => route([...head(y), [XQ, LOW], [XQ - 225, LOW], [XD, LOW], [XD, CY]]));
+    const done = YS.map((y) => route([...head(y), [XV, CY], [XV, RESP]]));
+    const SPEED = 520, T = again[0].L / SPEED + 0.5;
+    let t0 = 0; // when the drawing is complete, in seconds since the slide was entered
+    return {
+      ...meta(o), steps: 2,
+      html: () => { const svg = draw(); t0 = t + 0.5; return `${K.head(o, K, 1696)}
+        <div class="area lp" data-s="0">
+          <svg class="lp-svg" viewBox="0 0 1696 356">${svg}<circle class="tk" r="7"/><circle class="tk" r="7"/><circle class="tk" r="7"/></svg>
+          ${o.caption ? `<p class="lp-cap" data-at="0" data-fx="fade" style="--d:${(t + 0.1).toFixed(2)}s">${K.md(o.caption)}</p>` : ""}
+          <div class="lp-low">
+            <div data-at="1" data-fx="rise" style="--d:.15s"><h3>${K.md(o.head)}</h3>${o.note ? `<div class="lp-note"><span class="cap">${K.esc(o.noteLabel || "")}</span><span>${K.md(o.note)}</span></div>` : ""}</div>
+            ${dn(o, 1, 0.4)}
+          </div>
+        </div>`; },
+      setup(ctx) {
+        K.hexfield(ctx, { calm: "none", density: 0.22, seed: 23 });
+        const tk = ctx.$$(".lp-svg .tk");
+        ctx.loop((now) => {
+          const s = Math.max(0, now - t0), cycle = Math.floor(s / T), d = (s - cycle * T) * SPEED, last = cycle % 3 === 2;
+          tk.forEach((c, i) => {
+            const R = last ? done[i] : again[i], p = R.at(Math.min(d, R.L));
+            c.setAttribute("cx", p[0].toFixed(1)); c.setAttribute("cy", p[1].toFixed(1));
+            c.setAttribute("opacity", (now < t0 ? 0 : K.clamp(d / 40) * K.clamp((R.L + 60 - d) / 60)).toFixed(2));
+          });
+        });
+      },
+      onStep(k, ctx) { ctx.$(".lp").dataset.s = Math.max(0, k); },
+    };
+  });
+})();
+
+// ---- modules/matrix.js ----
+// Tables and tiles.
+//
+//   "matrix"  rows of a table: an optional label on a navy block, then one or more cells
+//             { id, section, kicker, title, qr, heads: [..] (one for the label column if the rows have labels, then one for each cell),
+//               size: 29 (the type size of the cells), labelWidth: 480, cols: "1fr 1fr" (the widths of the cells), tones: ["quiet", "strong"] (one for each column of cells),
+//               link: true (two cells with an arrow between them),
+//               rows: [{ over, label, sub, tag, mark, at, grow,
+//                        cells: [ "text" | { tag, text, items: [[name, text]], chips: [..] } | null ] }],
+//               close: "a closing band", closeAt, source, notes }
+//             A row arrives at step `at` (default 0). `mark: true` sets a row apart in maize. `grow` is its share of the height.
+//   "tiles"   numbered tiles in a grid, for a list of invitations or of questions
+//             { id, section, kicker, title, ground, qr, cols: 2,
+//               items: [{ head, text, link }], foot: { cap, words: [..] }, contact: [[label, value]], notes }
+"use strict";
+(() => {
+  const meta = (o) => ({ id: o.id, title: o.title.replace(/[*^]/g, ""), section: o.section, notes: o.notes, ground: o.ground });
+
+  DAIR3.css(`
+  .mx { display: flex; flex-direction: column; }
+  .mx-head, .mx-row { display: grid; grid-template-columns: var(--mxc); gap: 0 16px; }
+  .mx-head { margin: 0 0 14px; }
+  .mx-head .cap { padding-left: 34px; white-space: nowrap; }
+  .mx-rows { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+  .mx-row { flex: 1 1 0; min-height: 0; }
+  .mx-l { position: relative; box-sizing: border-box; padding: 14px 30px 16px 34px; background: var(--navy); color: var(--light); display: flex; flex-direction: column; justify-content: center; }
+  .mx-l .cap { color: var(--maize); margin: 0 0 10px; }
+  .mx-l h3 { font: 600 36px/1.1 var(--sans); letter-spacing: -0.014em; margin: 0; }
+  .mx-l p { font: 400 24px/1.25 var(--sans); color: var(--mist); margin: 8px 0 0; }
+  .mx-l .tag { position: absolute; right: 0; top: 0; font-size: 16px; padding: 7px 10px 6px; }
+  .mx-c { position: relative; box-sizing: border-box; padding: 14px 34px 16px; background: var(--card); box-shadow: inset 6px 0 0 var(--teal), 0 16px 34px -30px rgba(10, 37, 64, 0.5); display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  .mx-c p { font: 400 var(--mxf, 29px)/1.3 var(--sans); letter-spacing: -0.004em; margin: 0; }
+  .mx-c p em { font-style: normal; font-weight: 600; color: var(--acc); }
+  .mx-c.quiet { background: none; box-shadow: inset 0 0 0 2px var(--line); }
+  .mx-c.quiet p { color: var(--fg2); }
+  .mx-c.strong { background: var(--navy); color: var(--light); box-shadow: inset 8px 0 0 var(--teal-2); }
+  .mx-c.strong p { font-weight: 500; }
+  .mx-c.strong p em { color: var(--maize); }
+  .mx-c .tag { align-self: flex-start; margin: 0 0 12px; }
+  .mx-c dl { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0 34px; margin: 12px 0 0; }
+  .mx-c dt { font: 600 29px/1.15 var(--sans); letter-spacing: -0.01em; color: var(--ink); padding-top: 12px; border-top: 4px solid var(--maize); }
+  .mx-c dd { font: 400 23px/1.3 var(--sans); color: var(--fg2); margin: 6px 0 0; }
+  .mx-c ul { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 30px; }
+  .mx-c li { position: relative; padding-left: 40px; font: 600 36px/1.1 var(--sans); letter-spacing: -0.014em; }
+  .mx-c li::before { content: ""; position: absolute; left: 0; top: 6px; width: 24px; height: 28px; background: var(--maize); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .mx-row.mark .mx-c.quiet { background: var(--card); box-shadow: inset 0 0 0 3px var(--maize), 0 16px 34px -30px rgba(10, 37, 64, 0.5); padding-top: 28px; }
+  .mx-row.mark .mx-c > .tag { position: absolute; left: 31px; top: -13px; margin: 0; }
+  .mx-row.mark .mx-c.quiet p { color: var(--ink); font-weight: 500; }
+  .mx-row.mark .mx-c.strong { box-shadow: inset 8px 0 0 var(--maize); }
+  .mx-ar { display: grid; place-items: center; color: var(--teal); }
+  .mx-row.mark .mx-ar { color: var(--coral); }
+  .mx-ar svg { display: block; width: 44px; height: 24px; }
+  .mx-close { margin-top: 18px; }
+
+  .tl { display: flex; flex-direction: column; }
+  .tl-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--tlc, 2), 1fr); grid-auto-rows: 1fr; gap: 22px 28px; }
+  .tl-i { box-sizing: border-box; padding: 22px 38px 26px 34px; display: grid; grid-template-columns: 64px 1fr; gap: 0 28px; align-items: center; background: var(--card); border-top: 5px solid var(--acc); box-shadow: 0 16px 34px -30px rgba(10, 37, 64, 0.5); }
+  .g-navy .tl-i { border-top-color: var(--maize); box-shadow: none; }
+  .tl-i > i { width: 64px; height: 73px; background: var(--navy); color: var(--maize); display: grid; place-items: center; font: 600 30px/1 var(--sans); font-style: normal; }
+  .g-navy .tl-i > i { background: var(--maize); color: var(--navy); }
+  .tl-i h3 { font: 600 40px/1.1 var(--sans); letter-spacing: -0.016em; margin: 0; }
+  .tl-i p { font: 400 28px/1.3 var(--sans); color: var(--fg2); margin: 10px 0 0; }
+  .tl-i .lk { display: block; font: 500 24px/1.2 var(--mono); color: var(--acc); margin-top: 12px; letter-spacing: 0.01em; text-decoration: none; }
+  .g-navy .tl-i .lk { color: var(--maize); }
+  .tl-foot { margin-top: 22px; box-sizing: border-box; padding: 22px 40px 26px; background: var(--navy); color: var(--light); display: flex; align-items: center; gap: 44px; }
+  .tl-foot .cap { color: var(--maize); flex: none; max-width: 300px; line-height: 1.35; }
+  .tl-foot ul { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; justify-content: space-between; }
+  .tl-foot li { position: relative; padding-left: 40px; font: 600 42px/1.1 var(--sans); letter-spacing: -0.016em; }
+  .tl-foot li::before { content: ""; position: absolute; left: 0; top: 9px; width: 24px; height: 28px; background: var(--maize); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .tl-contact { margin-top: 30px; display: flex; gap: 44px; font: 400 24px/1 var(--mono); color: var(--fg2); letter-spacing: 0.03em; }
+  .tl-contact b { color: var(--fg); font-weight: 500; }
+  `);
+
+  DAIR3.module("matrix", (o, K) => {
+    const hasL = o.rows.some((r) => r.label), link = !!o.link, tones = o.tones || [];
+    const n = Math.max(...o.rows.map((r) => r.cells.length));
+    const tpl = (hasL ? (o.labelWidth || 480) + "px " : "") + (o.cols || (link ? "1fr 70px 1fr" : Array(n).fill("1fr").join(" ")));
+    const last = Math.max(0, ...o.rows.map((r) => r.at || 0)), closeAt = o.close ? (o.closeAt ?? last) : 0;
+    const seen = {};
+    const cell = (c, j, at, d) => {
+      if (c == null || c === "") return "<div></div>";
+      const t = typeof c === "string" ? { text: c } : c;
+      return `<div class="mx-c ${tones[j] || ""}" data-at="${at}" data-fx="${link && j ? "wipe" : "rise"}" style="--d:${d.toFixed(2)}s">
+        ${t.tag ? `<span class="tag maize">${K.esc(t.tag)}</span>` : ""}${t.text ? `<p>${K.md(t.text)}</p>` : ""}
+        ${t.items ? `<dl>${t.items.map(([a, b]) => `<div><dt>${K.md(a)}</dt><dd>${K.md(b)}</dd></div>`).join("")}</dl>` : ""}
+        ${t.chips ? `<ul>${t.chips.map((x) => `<li>${K.md(x)}</li>`).join("")}</ul>` : ""}</div>`;
+    };
+    const row = (r) => {
+      const at = r.at || 0, i = (seen[at] = (seen[at] || 0) + 1) - 1, d = (at ? 0 : 0.3) + i * 0.16;
+      return `<div class="mx-row${r.mark ? " mark" : ""}" style="flex-grow:${r.grow || 1}">
+        ${hasL ? `<div class="mx-l" data-at="${at}" data-fx="left" style="--d:${d.toFixed(2)}s">${r.tag ? `<span class="tag maize">${K.esc(r.tag)}</span>` : ""}${r.over ? `<div class="cap">${K.esc(r.over)}</div>` : ""}<h3>${K.md(r.label || "")}</h3>${r.sub ? `<p>${K.md(r.sub)}</p>` : ""}</div>` : ""}
+        ${r.cells.map((c, j) => (link && j === 1 ? `<i class="mx-ar" data-at="${at}" data-fx="left" style="--d:${(d + 0.25).toFixed(2)}s">${K.icon.arrow}</i>` : "") + cell(c, j, at, d + (link ? j * 0.4 : 0.1 + j * 0.1))).join("")}</div>`;
+    };
+    return {
+      ...meta(o), steps: Math.max(last, closeAt) + 1,
+      html: () => `${K.head(o, K, 1696)}
+        <div class="area mx" style="--mxc:${tpl}${o.size ? ";--mxf:" + o.size + "px" : ""}">
+          ${o.heads ? `<div class="mx-head">${o.heads.map((h, j) => (link && j === 1 ? "<span></span>" : "") + `<div class="cap" data-at="0" data-fx="fade" style="--d:.2s">${K.esc(h || "")}</div>`).join("")}</div>` : ""}
+          <div class="mx-rows">${o.rows.map(row).join("")}</div>
+          ${o.close ? `<div class="band mx-close" data-at="${closeAt}" data-fx="wipe" style="--d:${closeAt ? 0 : (0.5 + o.rows.length * 0.16).toFixed(2)}s"><h3>${K.md(o.close)}</h3></div>` : ""}
+        </div>
+        ${o.source ? `<div class="src" data-at="0" data-fx="fade" style="--d:1s">${K.esc(o.source)}</div>` : ""}`,
+    };
+  });
+
+  DAIR3.module("tiles", (o, K) => ({
+    ...meta(o), steps: 1,
+    html: () => `${K.head(o, K, 1696)}
+      <div class="area tl" style="--tlc:${o.cols || 2}">
+        <div class="tl-grid">${o.items.map((t, i) => `<div class="tl-i" data-at="0" data-fx="rise" style="--d:${(0.3 + i * 0.12).toFixed(2)}s"><i class="hex">${i + 1}</i><div><h3>${K.md(t.head)}</h3>${t.text ? `<p>${K.md(t.text)}</p>` : ""}${t.link ? `<a class="lk" href="${K.esc(t.link)}" target="_blank" rel="noopener">${K.esc(t.link.replace(/^https?:\/\//, ""))}</a>` : ""}</div></div>`).join("")}</div>
+        ${o.foot ? `<div class="tl-foot" data-at="0" data-fx="wipe" style="--d:${(0.5 + o.items.length * 0.12).toFixed(2)}s"><div class="cap">${K.md(o.foot.cap || "")}</div><ul>${o.foot.words.map((w) => `<li>${K.md(w)}</li>`).join("")}</ul></div>` : ""}
+        ${o.contact ? `<div class="tl-contact" data-at="0" data-fx="fade" style="--d:1s">${o.contact.map(([a, b]) => `<span>${K.esc(a)} <b>${K.esc(b)}</b></span>`).join("")}</div>` : ""}
+      </div>`,
+    setup(ctx) { if (o.ground === "navy") K.hexfield(ctx, { calm: "center", density: 0.6, seed: o.seed || 17 }); },
+  }));
 })();
 
 // ---- modules/people.js ----
@@ -2202,7 +2712,8 @@ body.print #ui, body.print #wipe { display: none; }
 //                { id, section, kicker, title, question, rows: [[[word, weight], ...], ...], source, notes }
 //                weight is 3 (most frequent), 2 or 1. A row of the list is a row on the slide.
 //   "questions"  numbered questions, one step each, with the points under each question
-//                { id, section, kicker, title, from, items: [{ q, points: [..] }], notes }
+//                { id, section, kicker, title, from, items: [{ q, points: [..] }], once, notes }
+//                with once: true all the questions arrive in one step
 //   "polls"      two polls side by side and one conclusion: bars for a question with several answers,
 //                shares for a question with one answer, drawn with one mark for each respondent
 //                { id, section, kicker, title,
@@ -2277,11 +2788,11 @@ body.print #ui, body.print #wipe { display: none; }
   });
 
   DAIR3.module("questions", (o, K) => ({
-    ...meta(o), steps: o.items.length,
+    ...meta(o), steps: o.once ? 1 : o.items.length,
     html: () => `${K.head(o, K, 1696)}
       <div class="area qs">${o.from ? `<p class="qs-from" data-at="0" data-fx="fade" style="--d:.35s">${K.md(o.from)}</p>` : ""}
-      <div class="qs-rows">${o.items.map((it, i) => `<div class="qs-row" data-at="${i}" data-fx="rise" style="--d:${i ? 0 : 0.45}s"><i class="hex">${i + 1}</i><h3>${K.md(it.q)}</h3>
-        <ul>${it.points.map((p, j) => `<li data-at="${i}" data-fx="left" style="--d:${((i ? 0.3 : 0.75) + j * 0.16).toFixed(2)}s">${K.md(p)}</li>`).join("")}</ul></div>`).join("")}</div></div>`,
+      <div class="qs-rows">${o.items.map((it, i) => `<div class="qs-row" data-at="${o.once ? 0 : i}" data-fx="rise" style="--d:${o.once ? (0.45 + i * 0.12).toFixed(2) : i ? 0 : 0.45}s"><i class="hex">${i + 1}</i><h3>${K.md(it.q)}</h3>
+        <ul>${it.points.map((p, j) => `<li data-at="${o.once ? 0 : i}" data-fx="left" style="--d:${(o.once ? 0.7 + i * 0.12 + j * 0.06 : (i ? 0.3 : 0.75) + j * 0.16).toFixed(2)}s">${K.md(p)}</li>`).join("")}</ul></div>`).join("")}</div></div>`,
   }));
 
   DAIR3.module("polls", (o, K) => ({
@@ -2314,8 +2825,11 @@ body.print #ui, body.print #wipe { display: none; }
 //                { id, section, kicker, title, people: [{ name, img }], org, questionLabel, question,
 //                  helpHead, help: [..], funnel: [{ n, label }, ...], close, notes }
 //                Steps: 0 who and the question, 1 the help, then one for each stage of the funnel, then the closing band.
+//                With once: true the slide has one step: everything arrives together and the count runs to its last stage.
 //   "samples"    projects side by side, one step each
-//                { id, section, kicker, title, cols: [{ cap, head, text, name, org, img }], notes }
+//                { id, section, kicker, title, cols: [{ cap, num, head, text, name, org, img }], close, once, notes }
+//                num is a count for the column, drawn large beside its cap; close is a band under the columns;
+//                with once: true the columns arrive together, in one step
 "use strict";
 (() => {
   DAIR3.css(`
@@ -2353,12 +2867,24 @@ body.print #ui, body.print #wipe { display: none; }
   .smp-who img { flex: none; width: 124px; height: 140px; object-fit: cover; object-position: 50% 20%; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
   .smp-who b { display: block; font: 600 32px/1.1 var(--sans); letter-spacing: -0.008em; }
   .smp-who span { display: block; font: 400 24px/1.2 var(--sans); color: var(--acc); margin-top: 6px; }
+  .smp-a { display: flex; flex-direction: column; }
+  .smp-a .smp { flex: 1; min-height: 0; }
+  .smp-a .band { margin-top: 22px; padding-top: 20px; padding-bottom: 22px; }
+  .smp-n { display: flex; align-items: flex-end; gap: 22px; margin: -4px 0 22px; }
+  .smp-n .num { font-size: 132px; color: var(--acc); margin-left: -4px; }
+  .smp-n .cap { padding-bottom: 12px; font-size: 22px; color: var(--fg); }
+  .smp-col.n:nth-child(2) { border-top-color: var(--coral); }
+  .smp-col:nth-child(2) .smp-n .num { color: var(--coral); } .smp-col:nth-child(3) .smp-n .num { color: var(--navy); }
+  .smp-col.n p { font-size: 31px; line-height: 1.28; color: var(--fg); }
+  .smp-col.n .smp-who img { width: 106px; height: 120px; }
   `);
 
   const meta = (o) => ({ id: o.id, title: o.title.replace(/[*^]/g, ""), section: o.section, notes: o.notes });
 
   DAIR3.module("highlight", (o, K) => {
-    const F = o.funnel, N = F[0].n, first = 2, last = first + F.length; // the funnel takes steps first .. last - 1; the band is at step last
+    const once = !!o.once;
+    const F = o.funnel, N = F[0].n, first = once ? 0 : 2, last = once ? 0 : first + F.length; // the funnel takes steps first .. last - 1; the band is at step last
+    const at = (k) => (once ? 0 : k);
     const SW = 1146, SH = 112, ROWS = 15, COLS = Math.ceil(N / ROWS), PX = SW / COLS, PY = SH / ROWS, Q = Math.min(PX, PY) - 2.2;
     // colors of a square: not counted yet, counted, left behind, faintly lit, kept at the last stage. Read from the palette in use.
     const OFF = "OFF", LIT = "LIT", OUT = "OUT", DIM = "DIM", KEPT = "KEPT";
@@ -2372,7 +2898,7 @@ body.print #ui, body.print #wipe { display: none; }
       return end && i < F[s - 2].n ? DIM : OUT;
     };
     let from = 0, to = 0, t0 = 0, settled = false, sv = null;
-    const stageOf = (k) => K.clamp(k - first + 1, 0, F.length);
+    const stageOf = (k) => (once ? (k >= 0 ? F.length : 0) : K.clamp(k - first + 1, 0, F.length));
     const draw = (ctx) => {
       if (!sv || !sv.cv.width || (settled && !sv.dirty)) return;
       sv.dirty = false;
@@ -2395,7 +2921,7 @@ body.print #ui, body.print #wipe { display: none; }
       settled = !moving;
     };
     return {
-      ...meta(o), steps: last + (o.close ? 1 : 0),
+      ...meta(o), steps: once ? 1 : last + (o.close ? 1 : 0),
       html: () => `${K.head(o, K)}
         <div class="area hl">
           <div><div class="hl-pics">${o.people.map((p, i) => `<div class="hl-pic" data-at="0" data-fx="rise" style="--d:${0.35 + i * 0.15}s"><img alt="" src="${K.asset(p.img)}"><b>${K.esc(p.name)}</b></div>`).join("")}</div>
@@ -2403,12 +2929,12 @@ body.print #ui, body.print #wipe { display: none; }
             <div class="cap hl-ql" data-at="0" data-fx="fade" style="--d:1s">${K.esc(o.questionLabel || "")}</div>
             <p class="hl-q" data-at="0" data-fx="rise" style="--d:1s">${K.md(o.question)}</p></div>
           <div class="hl-r">
-            <h3 data-at="1" data-fx="rise">${K.md(o.helpHead)}</h3>
-            <ul class="hl-help">${o.help.map((h, i) => `<li data-at="1" data-fx="rise" style="--d:${(0.25 + i * 0.5).toFixed(2)}s">${K.md(h)}</li>`).join("")}</ul>
+            <h3 data-at="${at(1)}" data-fx="rise"${once ? ' style="--d:.4s"' : ""}>${K.md(o.helpHead)}</h3>
+            <ul class="hl-help">${o.help.map((h, i) => `<li data-at="${at(1)}" data-fx="rise" style="--d:${(once ? 0.5 + i * 0.15 : 0.25 + i * 0.5).toFixed(2)}s">${K.md(h)}</li>`).join("")}</ul>
             <div class="hl-sieve"></div>
-            <div class="hl-nums">${F.map((f, i) => `<div class="hl-num" data-at="${first + i}" data-fx="rise"><b data-n="${f.n}">${f.n.toLocaleString("en-US")}</b><span>${K.md(f.label)}</span>${i < F.length - 1 ? `<i data-at="${first + i + 1}" data-fx="left">${K.icon.arrow}</i>` : ""}</div>`).join("")}</div>
+            <div class="hl-nums">${F.map((f, i) => `<div class="hl-num" data-at="${at(first + i)}" data-fx="rise"${once ? ` style="--d:${(0.6 + i * 0.12).toFixed(2)}s"` : ""}><b data-n="${f.n}">${f.n.toLocaleString("en-US")}</b><span>${K.md(f.label)}</span>${i < F.length - 1 ? `<i data-at="${at(first + i + 1)}" data-fx="left"${once ? ` style="--d:${(0.7 + i * 0.12).toFixed(2)}s"` : ""}>${K.icon.arrow}</i>` : ""}</div>`).join("")}</div>
           </div>
-          ${o.close ? `<div class="band" data-at="${last}" data-fx="wipe"><h3>${K.md(o.close)}</h3></div>` : ""}
+          ${o.close ? `<div class="band" data-at="${last}" data-fx="wipe"${once ? ' style="--d:.9s"' : ""}><h3>${K.md(o.close)}</h3></div>` : ""}
         </div>`,
       setup(ctx) {
         sv = K.boxCanvas(ctx.$(".hl-sieve"), SW, SH);
@@ -2420,19 +2946,27 @@ body.print #ui, body.print #wipe { display: none; }
         if (ctx.prev < 0) from = ctx.instant ? to : 0;
         t0 = performance.now();
         settled = false;
-        ctx.$$(".hl-num b").forEach((e, i) => K.count(e, +e.dataset.n, { dur: 1.1, delay: 0.1, instant: ctx.instant || !(k === first + i && ctx.prev < k) }));
+        ctx.$$(".hl-num b").forEach((e, i) => K.count(e, +e.dataset.n, { dur: 1.1, delay: 0.1, instant: ctx.instant || !(once ? k === 0 && ctx.prev < 0 : k === first + i && ctx.prev < k) }));
         if (ctx.instant) draw(ctx);
       },
     };
   });
 
-  DAIR3.module("samples", (o, K) => ({
-    ...meta(o), steps: o.cols.length,
-    html: () => `${K.head(o, K)}
-      <div class="area smp">${o.cols.map((c, i) => `<div class="smp-col" data-at="${i}" data-fx="rise" style="--d:${i ? 0 : 0.35}s">
-        <span class="cap" style="color:var(--acc)">${K.esc(c.cap)}</span><h3>${K.md(c.head)}</h3><p>${K.md(c.text)}</p>
-        <div class="smp-who">${c.img && K.asset(c.img) ? `<img alt="" src="${K.asset(c.img)}">` : ""}<div><b>${K.esc(c.name)}</b><span>${K.md(c.org)}</span></div></div></div>`).join("")}</div>`,
-  }));
+  DAIR3.module("samples", (o, K) => {
+    const col = (c, i) => `<div class="smp-col${c.num != null ? " n" : ""}" data-at="${o.once ? 0 : i}" data-fx="rise" style="--d:${o.once ? (0.3 + i * 0.14).toFixed(2) : i ? 0 : 0.35}s">
+        ${c.num != null ? `<div class="smp-n"><div class="num" data-n="${c.num}">${c.num}</div><span class="cap">${K.esc(c.cap)}</span></div>` : `<span class="cap" style="color:var(--acc)">${K.esc(c.cap)}</span>`}
+        ${c.head ? `<h3>${K.md(c.head)}</h3>` : ""}<p>${K.md(c.text)}</p>
+        <div class="smp-who">${c.img && K.asset(c.img) ? `<img alt="" src="${K.asset(c.img)}">` : ""}<div><b>${K.esc(c.name)}</b><span>${K.md(c.org)}</span></div></div></div>`;
+    const closeAt = o.once ? 0 : o.cols.length - 1;
+    return {
+      ...meta(o), steps: o.once ? 1 : o.cols.length,
+      html: () => `${K.head(o, K)}
+      ${o.close ? `<div class="area smp-a"><div class="smp">${o.cols.map(col).join("")}</div><div class="band" data-at="${closeAt}" data-fx="wipe" style="--d:${o.once ? 0.8 : 0.3}s"><h3>${K.md(o.close)}</h3></div></div>` : `<div class="area smp">${o.cols.map(col).join("")}</div>`}`,
+      onStep(k, ctx) {
+        ctx.$$(".smp-n [data-n]").forEach((e) => { const at = +e.closest("[data-at]").dataset.at; if (k >= at) K.count(e, +e.dataset.n, { dur: 1, delay: o.once ? 0.3 : 0, instant: ctx.instant || ctx.prev >= at }); });
+      },
+    };
+  });
 })();
 
 // ---- modules/settings.js ----
@@ -2507,6 +3041,7 @@ body.print #ui, body.print #wipe { display: none; }
 //              under the cards, shown at the last step; foot is a short line at the right of its label
 //   "demo"     the slide that stands while a live demonstration runs
 //              { id, section, n, of, title, lead, points: [..], links: [{ label, url }], notes }
+//              In a point, *word* is set in maize, for a term and its gloss.
 "use strict";
 (() => {
   DAIR3.css(`
@@ -2577,6 +3112,8 @@ body.print #ui, body.print #wipe { display: none; }
   .dm .tag { margin-bottom: 34px; }
   .dm h1 { font: 600 118px/0.98 var(--sans); letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
   .dm .lead { color: var(--mist); }
+  .dm h1 em { font-style: normal; color: var(--maize); }
+  .dm li em { font-style: normal; font-weight: 600; color: var(--maize); }
   .dm ul { list-style: none; padding: 0; margin: 44px 0 0; display: grid; gap: 14px; }
   .dm li { font: 400 32px/1.25 var(--sans); padding-left: 44px; position: relative; }
   .dm li::before { content: ""; position: absolute; left: 0; top: 7px; width: 24px; height: 28px; background: var(--teal-2); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
@@ -2629,7 +3166,7 @@ body.print #ui, body.print #wipe { display: none; }
     </svg>`,
     // a written assignment: submitted, sealed, evaluated by AI, confirmed by the instructor
     grading: () => `<svg viewBox="0 0 938 668">
-      ${["Trainee submits", "Work is sealed", "AI proposes", "Instructor decides"].map((str, i) => `${box(50 + i * 214, 150, 190, 170, [N3, N3, T2, MZ][i], 0.2 + i * 0.35)}
+      ${["Trainee submits", "Work is sealed", "Engine proposes", "Instructor decides"].map((str, i) => `${box(50 + i * 214, 150, 190, 170, [N3, N3, T2, MZ][i], 0.2 + i * 0.35)}
         ${tx(145 + i * 214, 132, "0" + (i + 1), "m", 0.3 + i * 0.35)}
         ${str.split(" ").map((w, j, a) => tx(145 + i * 214, 244 + (j - (a.length - 1) / 2) * 31, w, "h", 0.4 + i * 0.35, i > 1 ? "nv" : "")).join("")}
         ${i < 3 ? ln(`M${240 + i * 214} 235 H ${264 + i * 214}`, 0.5 + i * 0.35) : ""}`).join("")}
@@ -2710,8 +3247,8 @@ body.print #ui, body.print #wipe { display: none; }
 //   "split"       statements on the left, a photograph on the right. A line with close: true is drawn as the closing band.
 //                 { id, section, kicker, title, lines: [{ head, text, close }], photo, notes }
 //   "quotes"      one quotation with its author, and a second, shorter one
-//                 { id, section, kicker, title, main: { text, name, role, img }, side: { text, by }, notes }
-//                 long quotations are set smaller, so that both fit
+//                 { id, section, kicker, title, main: { text, name, role, img }, side: { text, by }, once, notes }
+//                 long quotations are set smaller, so that both fit; with once: true both arrive in one step
 //   "pairs"       rows that set two things side by side (what is asked, what is checked), one step for each side, then a band
 //                 { id, section, kicker, title, cols: [label of the rows, label of side a, label of side b],
 //                   rows: [{ name, a, b }], close: { head, text }, notes }
@@ -2874,7 +3411,7 @@ body.print #ui, body.print #wipe { display: none; }
     html: () => `${head(o, K)}
       <div class="area qt${(o.main.text + o.side.text).length > 330 ? " long" : ""}"><div class="qt-main" data-at="0" data-fx="wipe" style="--d:.3s"><span class="mk">“</span><q data-at="0" data-fx="rise" style="--d:.9s">${K.md(o.main.text)}</q>
         <div class="qt-who" data-at="0" data-fx="rise" style="--d:1.4s">${o.main.img ? `<img alt="" src="${K.asset(o.main.img)}">` : ""}<div><b>${K.esc(o.main.name)}</b><span>${K.md(o.main.role)}</span></div></div></div>
-      <div class="qt-side" data-at="1" data-fx="rise"><span class="mk">“</span><q>${K.md(o.side.text)}</q><p>${K.esc(o.side.by)}</p></div></div>`,
+      <div class="qt-side" data-at="${o.once ? 0 : 1}" data-fx="rise"${o.once ? ' style="--d:.9s"' : ""}><span class="mk">“</span><q>${K.md(o.side.text)}</q><p>${K.esc(o.side.by)}</p></div></div>`,
   }));
 
   DAIR3.module("pairs", (o, K) => ({
@@ -2999,11 +3536,16 @@ body.print #ui, body.print #wipe { display: none; }
 // DAIR3 briefing for NIH program officers and R25 training programs, December 2026.
 //
 // The running order and all the text. Every slide is a reusable module from resources/deck/modules.
-// Base: "DAIR3-NIH-ODSS presentation Dec. 2026.pptx-Ver3.pdf" (one folder up), the third version of the base deck. It differs from the
-// second in the quotations of "What trainees valued" and in one corrected word. Also one folder up: johann_demo.md (third
-// demonstration) and JHS_Rigor_and_Reproducibility_Unit.pdf (Unit 8).
+// Base: "DAIR3 NIH presentation v2 Dec 2026.pptx-Ver4.pdf" (one folder up), the fourth version of the base deck, 19 slides.
+// This deck follows its order and its wording. It differs from it in four ways, all decided by the speaker on December 15, 2026:
+//   1. the slides on the design of the curriculum and on ALICE are kept (the base deck has none);
+//   2. slide 3 has a fourth row, on cognitive engines: LLM accuracy and cognitive offloading as current issues;
+//   3. the demonstration of the reproducible workflow comes before the one of generative AI, and each has slides of content;
+//   4. the term "cognitive engines" stands where this deck's own text said "AI".
+// Also one folder up: johann_demo.md (the reproducible workflow) and JHS_Rigor_and_Reproducibility_Unit.pdf (Unit 8, no longer
+// shown). Two slides are adapted from the talk "The Flaws of Others" (UT Health San Antonio, December 2026).
 // In the notes:
-//   BASE   wording and numbers taken from the base deck
+//   BASE   wording and numbers taken from the base deck (version 4 unless another version is named)
 //   NEW    drafted for this candidate; the team has not seen it
 //   CHECK  a statement to confirm before the talk
 "use strict";
@@ -3027,21 +3569,6 @@ body.print #ui, body.print #wipe { display: none; }
       "Leave this slide up while the room settles. The name spells the mark: Data, AI, Intensive, Research give DAIR; Research, Rigor and Reproducibility are the three R's of the cube.\n\nBASE: title, award number, photograph. NEW: the QR code at the bottom left, which opens https://dair-3.org. NEW: the animation of the name. NEW: every slide carries, bottom right, the first seven characters of the SHA-256 hash of its own text. Change one word and the hash changes. It is a small demonstration of what Unit 5 teaches.",
   });
 
-  D.use("plan", {
-    id: "plan", section: "Opening", kicker: "Today",
-    title: "Guidelines for rigor are plentiful. DAIR^3^ trains *the practice*.",
-    parts: [
-      { name: "The program", tag: "Whom we train, how we train them, and who has come." },
-      { name: "The curriculum", tag: "Its design, its tools and its data. Three live demonstrations." },
-      { name: "The results", tag: "What trainees did next, and the plan to go online." },
-    ],
-    notes: [
-      "One sentence for the whole briefing: guidelines exist; what researchers lack is the practice, and the practice is what DAIR-3 trains.\n\nNEW: this slide and its sentence. The base deck has no agenda slide.",
-      "Click. Three parts. The program: who we train, how, and who has come in three years. The curriculum: how it is designed, the platform, the data challenge, the eight units, three short demonstrations of what we teach, and the Jackson Heart Study. The results: what trainees did afterwards, and where we go in years 4 and 5.\n\nNEW: the three parts and their wording, revised on December 15, 2026 for the new running order (reach and participants now belong to the first part).",
-    ],
-  });
-
-  // ------------------------------------------------------------------ the program
   D.use("people", {
     id: "team", section: "The program", kicker: "Past and current instructors", title: "The team", noun: "instructors",
     people: [
@@ -3066,37 +3593,47 @@ body.print #ui, body.print #wipe { display: none; }
       "Sixteen past and current instructors from four institutions. Name the two PIs and the program manager; do not read the list.\n\nBASE: names, affiliations, roles and photographs. NEW: the two counts, computed from the list. CHECK: the photograph of Marigold VanEseltine is 80 pixels wide in the base deck and is soft at this size; a larger file would fix it.",
   });
 
-  D.use("statements", {
-    id: "gap", section: "The program", kicker: "The need", title: "What gaps we aim to fill",
-    lines: [
-      "Guidelines and standards about research rigor and reproducibility are plentiful.",
-      "However, their impact is limited.",
-      "Researchers need to figure out how to translate guidelines into actual practice, implement in their actual work, and pass along this learning to trainees and colleagues.",
+  // ------------------------------------------------------------------ the program
+  // Slide 3 of the base deck. It takes the place of three slides of the earlier candidate ("plan", "gap", "teams").
+  // The fourth row is not in the base deck: the speaker asked for it on December 15, 2026.
+  D.use("matrix", {
+    id: "challenges", section: "The program", kicker: "The need",
+    title: "R^3^ challenges that we see and *aim to address*",
+    heads: ["What exists", "What is needed"], link: true, tones: ["quiet", "strong"],
+    rows: [
+      { cells: ["Guidelines for research rigor and reproducibility.", "Practices that researchers can implement."] },
+      { cells: ["Rapidly advancing research methodologies.", "Researchers struggle to keep up, which creates new R^3^ issues and exacerbates existing ones."] },
+      { cells: ["Training programs for students.", "Systematic training for the current workforce who shapes today’s research and tomorrow’s workforce."] },
+      {
+        at: 1, mark: true, grow: 2.2,
+        cells: [
+          {
+            tag: "Current issues", text: "Cognitive engines (large language models and agents) in everyday research.",
+            items: [["LLM accuracy", "No trained model has zero chance of error."], ["Cognitive offloading", "Researchers hand reasoning to the tool and check less."]],
+          },
+          { text: "Better use of *cognitive engines*:", chips: ["Verification", "Attribution", "Trust", "Veracity"] },
+        ],
+      },
     ],
-    picture: { docs: ["FAIR", "CONSORT", "STROBE", "PRISMA", "ARRIVE", "TRIPOD", "MIAME"], gap: "The gap", bridge: "Translate + implement", practice: "Daily\npractice", reach: ["Trainees", "Colleagues"] },
     notes: [
-      "Guidelines are plentiful. The pile on the right holds seven that most of this room knows.\n\nBASE: the three sentences, word for word. NEW: the drawing. CHECK: the seven names in the pile (FAIR, CONSORT, STROBE, PRISMA, ARRIVE, TRIPOD, MIAME) are examples chosen in drafting.",
-      "Click. However, their impact is limited: between the documents and what happens at the bench or at the keyboard there is a gap.",
-      "Click. Researchers have to work out how to translate a guideline into practice, implement it in their own work, and pass that learning to trainees and colleagues. That is the design of the program.\n\nCHECK: the sentence is word for word from the base deck, \"implement in their actual work\" included. NEW: the label on the bridge, \"Translate + implement\".",
+      "Three challenges, each as what exists and what is needed. Guidelines for rigor and reproducibility exist; what is needed is practices that researchers can implement. Research methodologies advance rapidly; researchers struggle to keep up, and that creates new R-cubed issues and makes existing ones worse. Training programs exist for students; what is needed is systematic training for the current workforce, the people who shape today's research and tomorrow's workforce. That is the place of DAIR-3: teams of faculty and research staff.\n\nBASE: the title, the two headings and the three rows (slide 3). CHECK: the second row reads in the base deck \"Researchers struggling to keep up, which creates new R3 issues and exacerbating existing ones\"; the verbs are corrected here. This slide replaces three slides of the earlier candidate: the agenda, \"What gaps we aim to fill\" and \"Why train teams of current researchers\".",
+      "Click. The current issue. Cognitive engines, that is, large language models and agents, are now part of everyday research. Two issues come with them. LLM accuracy: no trained model has zero chance of error; the second demonstration shows why. Cognitive offloading: researchers hand reasoning to the tool and check less. What is needed is better use of cognitive engines, and four words name it: verification, attribution, trust and veracity. They return in the second demonstration and in the discussion.\n\nNEW: this row, at the speaker's request of December 15, 2026 (\"Add LLM accuracy and cognitive offloading as current issue\"; \"better use of cognitive engines\"; \"verification, attribution, trust & veracity\"). The term \"cognitive engines\" is the speaker's; it stands in place of \"AI\" in the text that this deck adds. CHECK: the gloss in parentheses and the two one-line descriptions were drafted for this deck. The first is the title of the slide on the inequality; the second has no source yet.",
     ],
   });
 
-  D.use("split", {
-    id: "teams", section: "The program", kicker: "Whom we train", title: "Why train teams of current researchers", photo: "photo_teams",
-    lines: [
-      { head: "Faculty shape the study." },
-      { head: "Research staff shape the workflow “on the ground”." },
-      { head: "They provide complementary perspectives and skills to shape the current research practices." },
-      { head: "They also need to train the future research workforce." },
-      { head: "But they have *few dedicated upskilling opportunities*.", close: true },
+  // Slide 4 of the base deck. It takes the place of the slide of eight units.
+  D.use("matrix", {
+    id: "issues", section: "The program", kicker: "The curriculum",
+    title: "R^3^ issues in our curriculum, and *what we address*",
+    heads: ["R³ issue", "What we address"], labelWidth: 520, size: 31,
+    rows: [
+      { label: "Using and sharing data ethically", tag: "Shown today", cells: ["Data representation and missingness, appropriate consent, potential harms of a study. Data sharing terms and approaches."] },
+      { label: "Whether the analysis supports the claim", cells: ["Pre-define the population, comparison and analysis. Justify predictors and report model performance. Check what each study measured before pooling results."] },
+      { label: "Catching machine-generated error", tag: "Shown today", cells: ["Check claims against sources and test code. Record what the model or agent produced and what a researcher verified."] },
+      { label: "Reproducing analysis", tag: "Shown today", cells: ["Document data sources and variable definitions. Save all components of a workflow and the environment for reproduction."] },
     ],
-    notes: [
-      "We train people who are already doing research. Faculty decide the design of the study.\n\nBASE: the five statements and the photograph.",
-      "Click. Research staff decide how the work is actually done.",
-      "Click. Together they bring complementary perspectives and skills, and they shape how research is done today.",
-      "Click. They are also the people who train the next research workforce.",
-      "Click. And yet few upskilling opportunities are made for them. That is the place of DAIR-3.\n\nCHECK: the base deck reads \"little dedicated upskilling opportunities\"; this slide reads \"few\".",
-    ],
+    notes:
+      "Four issues of rigor and reproducibility, and what the curriculum does about each. Using and sharing data ethically: representation and missingness, appropriate consent, the potential harms of a study, and the terms and approaches of data sharing. Whether the analysis supports the claim: pre-define the population, the comparison and the analysis; justify predictors and report model performance; check what each study measured before pooling results. Catching machine-generated error: check claims against sources and test code; record what the model or agent produced and what a researcher verified. That last sentence is verification and attribution. Reproducing analysis: document data sources and variable definitions; save every component of the workflow and the environment. Three of the four are shown today: ethics, then the two demonstrations.\n\nBASE: the two headings, the four issues and the four texts (slide 4). CHECK: two issues are corrected in spelling: \"Whether the analysis support the claim\" and \"Catching machine generated error\" in the base deck. NEW: the three marks \"Shown today\", which answer Jing Liu's earlier request to highlight what the demonstrations show. This slide replaces the slide of eight units and three years; the Jackson Heart Study unit is no longer shown.",
   });
 
   D.use("stages", {
@@ -3113,9 +3650,8 @@ body.print #ui, body.print #wipe { display: none; }
     ],
   });
 
-  // Reach, participants and projects on one slide (three slides of the earlier candidate). One step: every mark starts at once.
   D.use("snapshot", {
-    id: "reach", section: "The program", kicker: "Reach and participants", title: "Six bootcamps and *225 trainees* in three years",
+    id: "reach", section: "The program", kicker: "Reach and participants", title: "*225 trainees* in 2024–2026",
     cohorts: { cap: "Trainees by year", unit: "One dot is one trainee", groups: [{ label: "2024", n: 67 }, { label: "2025", n: 69 }, { label: "2026", n: 89 }] },
     stat: { num: 58, text: "institutions represented" },
     roles: { cap: "Professional roles", rows: [{ label: "Faculty", pct: 36 }, { label: "Staff", pct: 22 }, { label: "Postdocs and graduate students", pct: 40 }] },
@@ -3124,12 +3660,13 @@ body.print #ui, body.print #wipe { display: none; }
       cap: "Primary research area",
       rows: [{ label: "Clinical or healthcare research", pct: 35 }, { label: "Population / epidemiology", pct: 23 }, { label: "Omics", pct: 16 }, { label: "Molecular / cellular research", pct: 8 }, { label: "Physiology", pct: 8 }, { label: "Other", pct: 10, quiet: true }],
     },
-    projects: { cap: "Implementation projects\n2024 and 2025 cohorts", total: 82, parts: [{ n: 47, label: "Biomedical research" }, { n: 22, label: "Research resources" }, { n: 13, label: "Teaching" }] },
+    note: "Primary research areas span the entire range of biomedical research, *from omics to epidemiology*.",
     notes:
-      "The program in numbers; everything arrives at once, so speak over it. Six bootcamps in three years: 67, 69 and 89 trainees, 225 in all, from 58 institutions. By role: faculty 36 percent, staff 22 percent, postdocs and graduate students 40 percent. That is the team model: the people who design studies and the people who run them. The number to dwell on: 89 percent were at public research universities. By research area, clinical and healthcare research leads, then population research and epidemiology, then omics. And the first two cohorts carried out 82 implementation projects; we come back to them after the demonstrations.\n\nBASE: every number and label (67 + 69 + 89 = 225; 47 + 22 + 13 = 82; 89%, 10% and 1% from the sentence \"89% were at public research universities, 10% at private research universities and 1% at liberal arts colleges\"). NEW: this slide, which joins three slides of the earlier candidate (reach, who participated, projects) at the speaker's request of December 15, 2026; the title; the bars, all on one scale. CHECK: the three roles add to 98 percent in the base deck. CHECK: the base deck names no cohort and no number of trainees for the percentages. CHECK: the base title reads \"from more than 50 institutions\"; the slide gives the number of the base deck, 58. The research areas are in order of size with \"Other\" last; the base deck lists omics before population research.",
+      "The trainees in numbers; everything arrives at once, so speak over it. 225 trainees in three years: 67, 69 and 89, from 58 institutions. By role: faculty 36 percent, staff 22 percent, postdocs and graduate students 40 percent. That is the team model: the people who design studies and the people who run them. The number to dwell on: 89 percent were at public research universities; the others were at private research universities and liberal arts colleges. Primary research areas span the entire range of biomedical research, from omics to epidemiology.\n\nBASE: the title, the three roles with their percentages, the 89 percent and the sentence on research areas (slide 6), which reads there \"Primary research area span the entire range of biomedical research from -omics research to epidemiology\". CHECK: version 4 does not carry four things that stand here from versions 2 and 3: the three cohorts (67 + 69 + 89 = 225), the 58 institutions (version 4: \"more than 50 institutions\"), the 10 and 1 percent of the other institutions, and the six percentages of research areas. Remove any of them if the team dropped it on purpose. CHECK: the three roles add to 98 percent. Not here: the photograph of slide 6 of the base deck, and the implementation projects, which now have their own slide after the demonstrations.",
   });
 
   // ------------------------------------------------------------------ pedagogy: the design of the curriculum
+  // Four slides that the base deck does not have. The speaker chose to keep them (December 15, 2026).
   D.use("alignment", {
     id: "three", section: "Curriculum design", kicker: "How the curriculum is designed",
     title: "Every lesson states *three things*. They must describe the same course.",
@@ -3151,16 +3688,16 @@ body.print #ui, body.print #wipe { display: none; }
     source: AIDCIF + ". After Mager (1962), Biggs (1996), Wiggins and McTighe (2005).",
     notes: [
       "This is the theory under the curriculum. Every lesson states three things. Outcomes: what the trainee will be able to do. Tasks: what makes that performance visible. Criteria: how the evidence is judged.\n\nNEW: this slide. Source: AID-CIF, section \"Implementation considerations: the curriculum specification\" (outcomes, tasks and evaluative criteria). The definitions are shortened from that section. NEW: the QR code, top right, opens the paper at https://arxiv.org/abs/2612.00952.",
-      "Click. When the three agree, they describe one course. In the DAIR-3 curriculum document they are the learning objectives, the assessment instrument and the evaluation rubric of each lesson. Constructive alignment is an old idea: Mager, Biggs, Wiggins and McTighe. What is new is that an AI agent has to be given it in writing.\n\nCHECK: \"Learning objectives, Assessment instrument, Evaluation rubric\" are the headings of the 2026 curriculum document; every unit has all three.",
+      "Click. When the three agree, they describe one course. In the DAIR-3 curriculum document they are the learning objectives, the assessment instrument and the evaluation rubric of each lesson. Constructive alignment is an old idea: Mager, Biggs, Wiggins and McTighe. What is new is that an agent has to be given it in writing.\n\nCHECK: \"Learning objectives, Assessment instrument, Evaluation rubric\" are the headings of the 2026 curriculum document; every unit has all three.",
       "Click. Four ways the three stop agreeing. An outcome that is stated and never assessed. An outcome that is assessed and never stated. An outcome that asks for reasoning, with a task that can be solved by recall. An assessment that emphasizes what instruction did not. Each one is a relation between documents, so each one can be audited.\n\nNEW. Source: AID-CIF, table \"Failures of alignment\" (four of its six rows, shortened).",
     ],
   });
 
-  D.use("slo", {
+  D.use("rewrites", {
     id: "slo", section: "Curriculum design", kicker: "Learning outcomes",
     title: "An outcome that can be observed has *four parts*",
     qr: AIDCIF_QR,
-    weakLabel: "As often written", strongLabel: "Rewritten", stamps: ["Not observable", "Not measurable"],
+    weakLabel: "As often written", strongLabel: "Rewritten",
     parts: [
       { name: "Verb", def: "A response that a scorer can point to." },
       { name: "Content", def: "The boundary of the outcome." },
@@ -3170,50 +3707,38 @@ body.print #ui, body.print #wipe { display: none; }
     examples: [
       {
         weak: "Understand reproducible workflows.", weakVerb: "Understand",
-        verdict: [["bad", "names a process; no response"], ["meh", "a topic with no boundary"], ["bad", "none stated"], ["bad", "none stated"]],
         strong: [["k", "Given a colleague’s analysis repository,"], ["", " "], ["v", "rebuild"], ["", " "], ["c", "its computational environment"], ["", " and "], ["v", "rerun"], ["", " "], ["c", "the pipeline"], ["", " "], ["s", "so that every reported number matches the original."]],
-        found: ["rebuild, rerun", "environment, pipeline", "a colleague’s repository", "every number matches"],
         origin: "Illustration drafted for this briefing",
       },
       {
         weak: "Be aware of ethical issues in data science.", weakVerb: "Be aware of",
-        verdict: [["bad", "awareness cannot be scored"], ["meh", "a topic with no boundary"], ["bad", "none stated"], ["bad", "none stated"]],
         strong: [["k", "Given a study proposal that uses county-level vital statistics,"], ["", " "], ["v", "identify"], ["", " "], ["c", "ethical concerns in the secondary use of the data"], ["", ": "], ["s", "at least three, each with the stakeholders that it affects."]],
-        found: ["identify", "secondary use of data", "a study proposal", "three, with stakeholders"],
         origin: "Illustration drafted for this briefing",
       },
       {
         weak: "Appreciate the limits of large language models.", weakVerb: "Appreciate",
-        verdict: [["bad", "names an attitude; no response"], ["meh", "a topic with no boundary"], ["bad", "none stated"], ["bad", "none stated"]],
         strong: [["v", "Apply"], ["", " "], ["c", "the four-type invalidation taxonomy (factual, logical, normative, and structural)"], ["", " "], ["k", "to concrete scenarios involving the NCHS vital statistics database,"], ["", " and "], ["v", "identify"], ["", " "], ["c", "the appropriate verification strategy"], ["", " "], ["s", "for each type."]],
-        found: ["apply, identify", "four-type taxonomy", "NCHS scenarios", "a strategy for each type"],
         origin: "DAIR³ 2026 curriculum, Unit 7",
       },
     ],
     notes: [
-      "Start with an outcome as it is often written: understand reproducible workflows. Every syllabus has one. Ask the room: how would you know that a trainee has it?\n\nNEW: this slide. Source: AID-CIF, section \"Learning outcomes\": an outcome that an agent can serve has an observable verb, specific content, the conditions of performance and a criterion of success. The QR code, top right, opens the paper.",
-      "Click. Examine it against the four parts. Understand names a process inside the trainee's head, and no response that a scorer can point to. The content is a topic with no boundary. No conditions. No criterion. So it is not observable, and it is not measurable. A caution from the paper: no verb is banned. The defect is a process with no stated response.",
-      "Click. Rewritten. Given a colleague's repository, the condition. Rebuild and rerun, verbs with a visible response. The environment and the pipeline, the content. Every reported number matches, the criterion. Now two instructors would grade the same work the same way.\n\nNEW and CHECK: this rewrite is an illustration drafted for this briefing. It is not in the curriculum document.",
-      "Click. A second one: be aware of ethical issues. Awareness cannot be scored.",
-      "Click. Rewritten: given a study proposal that uses county-level vital statistics, identify at least three ethical concerns in the secondary use of the data, each with the stakeholders it affects.\n\nNEW and CHECK: an illustration drafted for this briefing. It follows the assessment instrument of Unit 1 (\"Identify at least three ethical concerns when projecting underweight newborns and infant mortality by county\").",
-      "Click. A third: appreciate the limits of large language models. An attitude, with no response.",
-      "Click. And this one is in the 2026 curriculum as written, Unit 7: apply the four-type invalidation taxonomy to concrete scenarios involving the NCHS vital statistics database, and identify the appropriate verification strategy for each type.\n\nBASE of the sentence: curriculum/unit7_LLMs.tex, learning objective 2, word for word. CHECK: the assignment of its phrases to the four parts was made in drafting. \"For each type\" is marked as the criterion; the rubric of the unit carries the rest of the standard.",
+      "Three outcomes as they are often written: understand reproducible workflows, be aware of ethical issues in data science, appreciate the limits of large language models. Every syllabus has them. Ask the room: how would you know that a trainee has it? An outcome that can be observed has four parts, the four under the list: a verb with a response that a scorer can point to, content with a boundary, conditions, and a criterion. A caution from the paper: no verb is banned. The defect is a process with no stated response.\n\nNEW: this slide. Source: AID-CIF, section \"Learning outcomes\": an outcome that an agent can serve has an observable verb, specific content, the conditions of performance and a criterion of success. The QR code, top right, opens the paper. Changed on December 15, 2026 at the speaker's request: the three examples stand side by side and the slide has two steps; the earlier candidate examined them one at a time, in seven steps, with the stamps \"Not observable\" and \"Not measurable\".",
+      "Click. The three, rewritten; the colors are the four parts. Given a colleague's repository, the condition. Rebuild and rerun, verbs with a visible response. The environment and the pipeline, the content. Every reported number matches, the criterion. Now two instructors would grade the same work the same way. The second: given a study proposal that uses county-level vital statistics, identify at least three ethical concerns in the secondary use of the data, each with the stakeholders it affects. The third is in the 2026 curriculum as written, Unit 7; it comes back in the second demonstration.\n\nNEW and CHECK: the first two rewrites are illustrations drafted for this briefing; they are not in the curriculum document. The second follows the assessment instrument of Unit 1 (\"Identify at least three ethical concerns when projecting underweight newborns and infant mortality by county\"). BASE of the third: curriculum/unit7_LLMs.tex, learning objective 2, word for word. CHECK: the assignment of its phrases to the four parts was made in drafting. \"For each type\" is marked as the criterion; the rubric of the unit carries the rest of the standard.",
     ],
   });
 
   D.use("admissible", {
     id: "admissible", section: "Curriculum design", kicker: "Why it matters now",
-    title: "AI tutors personalize. The specification keeps every path *inside the course*.",
+    title: "Cognitive engines personalize. The specification keeps every path *inside the course*.",
     states: [
       { tag: "Without a specification", head: "As many curricula as learners", text: "An agent that is given a vague outcome must invent the missing parts." },
       { tag: "With a specification", head: "Paths differ. Every path stays admissible.", text: "Examples, language, order and pace can vary. The outcome, its conditions and its criterion do not." },
     ],
     labels: { start: "Lesson", end: "Outcome", set: "Admissible set" },
-    quote: "“An agent given that sentence must invent the missing parts, each invention being a curricular decision made without authority.”",
     source: AIDCIF,
     notes: [
-      "Why this matters now. A human instructor carries much of a course in their head. An AI tutor composes its answer at the moment of use, from a model trained without reference to the course. Give it a vague outcome and every learner gets a different course.\n\nNEW: this slide. Source: AID-CIF, sections \"Structural coherence as an invariant\" and \"Learning outcomes\". The drawing is a schematic of the admissible set; it shows no data.",
-      "Click. With a specification, personalization is still free to vary examples, language, order and pace. What it cannot do is leave the course. This is the condition for taking DAIR-3 online with AI support, and it is the reason we revised the outcomes before building the virtual course.\n\nThe quotation is from AID-CIF, section \"Learning outcomes\", word for word.",
+      "Why this matters now. A human instructor carries much of a course in their head. A tutor built on a cognitive engine composes its answer at the moment of use, from a model trained without reference to the course. Give it a vague outcome and every learner gets a different course.\n\nNEW: this slide. Source: AID-CIF, sections \"Structural coherence as an invariant\" and \"Learning outcomes\". The drawing is a schematic of the admissible set; it shows no data.",
+      "Click. With a specification, personalization is still free to vary examples, language, order and pace. What it cannot do is leave the course. This is the condition for taking DAIR-3 online with the support of cognitive engines, and it is the reason we revised the outcomes before building the virtual course.\n\nRemoved from the slide on December 15, 2026 at the speaker's request, for the voice if wanted: \"An agent given that sentence must invent the missing parts, each invention being a curricular decision made without authority.\" (AID-CIF, section \"Learning outcomes\", word for word).",
     ],
   });
 
@@ -3223,34 +3748,30 @@ body.print #ui, body.print #wipe { display: none; }
     items: [
       { name: "Curricular coherence", art: "coherence", text: "Every lesson states its learning outcomes, one or several. Every assessment item attaches to one of them and has a banded rubric." },
       { name: "Verification by several agents", art: "agents", text: "In learner mode, critics check each reply of the tutor against the outcomes of the lesson. In researcher mode, independent agents examine a draft before it is used." },
-      { name: "Written assignments with AI-assisted grading", art: "grading", text: "Trainees submit written work. AI proposes a score, a rubric band and feedback. The instructor confirms or amends." },
+      { name: "Written assignments with assisted grading", art: "grading", text: "Trainees submit written work. A cognitive engine proposes a score, a rubric band and feedback. The instructor confirms or amends." },
       { name: "Measures of metacognition", art: "meta", note: "Schematic. It shows no data.", text: "Each trainee is compared with the cohort, for one lesson or for the whole course." },
       { name: "Visual maps and agile navigation", art: "map", text: "The course is a map. A trainee sees where they are and reaches any lesson in one step." },
     ],
     notes: [
       "ALICE is the platform where trainees meet the curriculum. Five things it does. First, coherence: every lesson states its learning outcomes, and a lesson can have several. Every assessment item attaches to one specific outcome, and every item has a banded rubric. The triangle of three slides ago is built into the platform.\n\nNEW: this slide; the base deck has only the title \"Interactive system: ALICE\". Sources: the speaker's list of five capabilities; for capability 1, the manuscript \"From elenchus to explanation\", section \"The alignment chain\" (\"every assessment item attaches to a specific SLO. The lesson at large is too coarse an attachment\"). The drawing shows one lesson with three outcomes and five items as an example; the speaker stated on December 14, 2026 that a lesson can have several outcomes. The expansion of the name, Adaptive Learning Intelligence via Cognitive Engines, was given by the speaker.",
       "Click. Second, verification by several agents. One agent writes; independent critics examine the draft; a harmonizer reconciles them; every critique is kept on record. In learner mode the critics check the tutor: did it question first, and explain only once the outcome was demonstrated? In researcher mode the same pattern examines a draft before it is used.\n\nSource for learner mode: \"From elenchus to explanation\", sections \"Two policies, one platform\" and \"Adversarial review of the gate\". CHECK: the sentence on researcher mode was drafted from the speaker's list; no document was read for it. CHECK: in the deployed learner mode the review is advisory (verdicts are recorded and the draft is delivered); the drawing therefore shows a record and no revision loop.",
-      "Click. Third, written assignments. The trainee submits; the work is sealed; AI proposes a score, a rubric band and feedback for each item; the instructor confirms or amends, and closes the round. A resubmission opens a new round.\n\nSource: \"From elenchus to explanation\", section \"The evidence workflow\".",
+      "Click. Third, written assignments. The trainee submits; the work is sealed; a cognitive engine proposes a score, a rubric band and feedback for each item; the instructor confirms or amends, and closes the round. A resubmission opens a new round.\n\nSource: \"From elenchus to explanation\", section \"The evidence workflow\".",
       "Click. Fourth, measures of metacognition: each trainee compared with the cohort, for one lesson or for the whole course.\n\nCHECK: drafted from the speaker's list; no document was read for it. The drawing is a schematic and shows no data. Replace it with a screenshot if one is available.",
       "Click. Fifth, visual maps and agile navigation: the course as a map, with the trainee's position on it. Then go to the live system.\n\nCHECK: drafted from the speaker's list; no document was read for it. A screenshot of the real map would be stronger than this drawing.",
     ],
   });
 
-  // ------------------------------------------------------------------ the data challenge
-  // The answers to the question sent before the bootcamp. Adapted from the talk "The Flaws of Others"
+  // ------------------------------------------------------------------ hands-on activities
+  // Slide 7 of the base deck, a placeholder there ("Hands-on activities throughout the summer school. Example: Texas birth rate
+  // data: showcasing the complexity of seemingly simple data"). The answers are adapted from the talk "The Flaws of Others"
   // (UT Health San Antonio, December 2026), slides "nineteen" and "spread"; the counts are in the order of that talk.
   const COUNTS = ["112,565", "113,310", "29,124", "112,565", "112,565", "95,708", "112,565 or 43,453", "112,565", "180,103", "1,387", "1,800,103", "112,565", "34,267", "6", "6", "113,310", "112,565", "113,310", "108,770"];
 
-  // The board and the spread on one slide (two slides of the earlier candidate; the slide on the challenge itself was removed).
   D.use("answers", {
-    id: "answers", section: "Data challenge", kicker: "Pre-bootcamp data challenge · Texas birth data · the first hour of the bootcamp",
+    id: "answers", section: "Hands-on", kicker: "Hands-on activities throughout the summer school · example: Texas birth rate data",
     title: "Why is reproducibility *so hard?*",
     label: "The question, sent before the bootcamp",
     question: "How many live births occurred in Texas in 1969 to mothers residing in Texas?",
-    lines: [
-      "*Nineteen analysts.* The same file. The same data dictionary. The same source code.",
-      "Seven agree on *112,565*.\nThere are *eleven* different answers.",
-    ],
     answers: COUNTS, modal: "112,565", decades: 7,
     range: "Range: 6 to 1,800,103", ratio: "about 300,000×",
     close: {
@@ -3258,49 +3779,20 @@ body.print #ui, body.print #wipe { display: none; }
       text: "No field of the file says “live birth”, and “residing in Texas” has three readings in the data dictionary.",
     },
     notes: [
-      "Before the bootcamp every participant receives a data challenge on Texas birth records, and with it one question: how many live births occurred in Texas in 1969 to mothers residing in Texas? In the first hour of the bootcamp they find all the answers side by side. Read the question aloud. Nineteen analysts; everyone opened the same file, with the same data dictionary and the same source code.\n\nADAPTED from the talk \"The Flaws of Others\" (UT Health San Antonio, December 2026), slides \"nineteen\" and \"spread\": the question, the nineteen counts, the plot, the range and the ratio. The question is item R3 of data_challenge/Assessment.tex, and Unit 7, Block B, returns to it. NEW: one slide in place of two, and the removal of the slide that described the challenge itself, at the speaker's request of December 15, 2026; the title, from the speaker's description of the first hour (\"Why is reproducibility so hard?\"); the tiles that turn like a departures board. The analyst who reported two numbers is shown one place later than in the San Antonio talk, so that both numbers stay in one row.\n\nCHECK: the source of the nineteen counts. The notes of the San Antonio talk say that they come from the ELEVATE workshop (nineteen instructors, each one working with a language model). If the board should show the answers of a DAIR-3 cohort, replace the list COUNTS in deck.js. CHECK: \"the same source code\" follows the speaker's description of the challenge.",
-      "Click. Every answer goes to its place on one axis, logarithmic, from one to ten million. Each dot is an analyst. Seven agree on 112,565; the tower is that answer and its near neighbors. Two analysts reported six births in Texas in 1969. The range is 6 to 1,800,103: a ratio of about 300,000. Eleven different answers to one question about one file. So the first question of the bootcamp is theirs: why so many?\n\nADAPTED: \"Seven agree on 112,565. Eleven different answers.\" Eleven counts the distinct values, the second number of the analyst who reported two (43,453, the hollow dot) included. NEW: the tiles travel to the axis and become the dots.",
-      "Click. The dataset did not support the question, yet it was answered by humans and machines. The file has no flag for a live birth; it is the absence of certain mortality indicators, which were encoded differently across years. And \"residing in Texas\" has three readings: the resident flag, the place-of-residence field and the reporting-area field. Three readings, three counts. Nobody wrote back that the question needed a decision before it could be answered, and a count that does not state its decisions cannot be reproduced. The bootcamp starts here: in Unit 7 each team returns to this count and delivers annotated code that explains each decision.\n\nThe sentence on the band was given by the speaker on December 15, 2026; it replaces \"The variance is in the interpretation, and the interpretation was never written down.\" NEW: the line under it, shortened from the two reasons of the earlier candidate (source: the notes of the San Antonio talk, and curriculum/unit7_LLMs.tex, Block B). CHECK: the DAIR-3 curriculum speaks of \"different correct implementations\" and of \"the most defensible interpretation\"; the band now says that the dataset did not support the question.",
+      "Before the bootcamp every participant receives a data challenge on Texas birth records, and with it one question: how many live births occurred in Texas in 1969 to mothers residing in Texas? In the first hour of the bootcamp they find all the answers side by side. Read the question aloud. Nineteen analysts; everyone opened the same file, with the same data dictionary and the same source code.\n\nBASE: slide 7 of version 4, a placeholder there: \"Hands-on activities throughout the summer school. Example: Texas birth rate data: showcasing the complexity of seemingly simple data\". The kicker follows it; the title is the speaker's. ADAPTED from the talk \"The Flaws of Others\" (UT Health San Antonio, December 2026), slides \"nineteen\" and \"spread\": the question, the nineteen counts, the plot, the range and the ratio. The question is item R3 of data_challenge/Assessment.tex, and Unit 7, Block B, returns to it. NEW: one slide in place of two, and the removal of the slide that described the challenge itself, at the speaker's request of December 15, 2026; the title, from the speaker's description of the first hour (\"Why is reproducibility so hard?\"); the tiles that turn like a departures board. The analyst who reported two numbers is shown one place later than in the San Antonio talk, so that both numbers stay in one row.\n\nRemoved from the slide on December 15, 2026 at the speaker's request, for the voice: \"Nineteen analysts. The same file. The same data dictionary. The same source code.\" and \"Seven agree on 112,565. There are eleven different answers.\"\n\nCHECK: the source of the nineteen counts. The notes of the San Antonio talk say that they come from the ELEVATE workshop (nineteen instructors, each one working with a language model). If the board should show the answers of a DAIR-3 cohort, replace the list COUNTS in deck.js. CHECK: \"the same source code\" follows the speaker's description of the challenge.",
+      "Click. Every answer goes to its place on one axis, logarithmic, from one to ten million. Each dot is an analyst. Seven agree on 112,565; the tower is that answer and its near neighbors. Two analysts reported six births in Texas in 1969. The range is 6 to 1,800,103: a ratio of about 300,000. Eleven different answers to one question about one file. Why so many? The dataset did not support the question, yet it was answered by humans and machines. The file has no flag for a live birth; it is the absence of certain mortality indicators, which were encoded differently across years. And \"residing in Texas\" has three readings: the resident flag, the place-of-residence field and the reporting-area field. Three readings, three counts. Nobody wrote back that the question needed a decision before it could be answered, and a count that does not state its decisions cannot be reproduced. The bootcamp starts here: in Unit 7 each team returns to this count and delivers annotated code that explains each decision.\n\nOne step since December 15, 2026 (the plot and the band had a step each). Eleven counts the distinct values, the second number of the analyst who reported two (43,453, the hollow dot) included. NEW: the tiles travel to the axis and become the dots. The sentence on the band was given by the speaker on December 15, 2026; it replaces \"The variance is in the interpretation, and the interpretation was never written down.\" NEW: the line under it, shortened from the two reasons of the earlier candidate (source: the notes of the San Antonio talk, and curriculum/unit7_LLMs.tex, Block B). CHECK: the DAIR-3 curriculum speaks of \"different correct implementations\" and of \"the most defensible interpretation\"; the band now says that the dataset did not support the question.",
     ],
   });
 
-  // ------------------------------------------------------------------ the curriculum
-  // The eight units and the three years on one slide (two slides of the earlier candidate).
-  D.use("hive", {
-    id: "curriculum", section: "The curriculum", kicker: "The curriculum", title: "Eight units, *revised every year*",
-    markLabel: "Shown today", flipLabel: "Turned over: what trainees do",
-    units: [
-      { name: "Responsible conduct and ethics", does: "Evaluate consent, representation and potential harms.", mark: true },
-      { name: "Data management", does: "Document variables, provenance and conditions for sharing." },
-      { name: "Rigorous statistical design", does: "Define the population, comparison and analysis." },
-      { name: "Interpretable predictive models", does: "Justify features and report model performance." },
-      { name: "Reproducible workflows", does: "Version code and rebuild the analysis environment.", mark: true },
-      { name: "Data integration and meta-analysis", does: "Assess whether findings can be combined across studies." },
-      { name: "Large language models and agents", does: "Check model outputs and document human review.", mark: true },
-      { name: "Jackson Heart Study", does: "Use cohort documentation to interpret variables.", mark: true },
-    ],
-    years: [
-      { year: "2024", head: "Launched the bootcamps", text: "Introduced the core curriculum and the digital learning system. Added content on large language models." },
-      { year: "2025", head: "Refined preparation and assessment", text: "Revised learning objectives, assessments and pre-bootcamp materials. Expanded the curriculum to include agentic systems." },
-      { year: "2026", head: "Added a common data challenge", text: "Relaunched a newly designed digital learning system." },
-    ],
-    notes: [
-      "Eight units, from responsible conduct to the Jackson Heart Study. The four marked units are the ones shown today: ethics, reproducible workflows, large language models, and the Jackson Heart Study. On the left, what changed each year. 2024: the first bootcamps, with the core curriculum, the digital learning system, and content on large language models from the start. 2025: we revised the learning objectives, the assessments and the pre-bootcamp materials, and expanded the curriculum to include agentic systems. 2026: a common data challenge for everyone, the one you just saw, and the digital learning system relaunched with a new design; that system is ALICE. The revision of 2025 followed the method of the slides on outcomes, tasks and criteria.\n\nBASE: the eight titles, the eight descriptions and the three rows of years (as revised by the speaker on December 14, 2026). NEW: one slide in place of two, at the speaker's request of December 15, 2026; the title. Placed after the data challenge and directly before the demonstrations, the order proposed by Jing Liu (pedagogy, ALICE, pre-bootcamp challenge, curriculum overview, demos, then JHS). NEW: the mark \"Shown today\" on units 1, 5, 7 and 8, from the comment of Jing Liu (\"highlight the units that we will show in the demo: ethics, LLM, workflow, JHS\"). CHECK: that these are the four.",
-      "Click. Every cell turns over. The front is the topic; the back is what a trainee does. Each of these is a verb that we can observe, as the slides on outcomes asked. The four marked units come next.",
-    ],
-  });
-
-
-  // ------------------------------------------------------------------ demos
-  D.use("demo", {
-    id: "demo-ethics", section: "Demonstrations", n: 1, of: 3, title: "AI ethics",
-    lead: "Unit 1 · Responsible conduct and ethics",
-    notes: "The first demonstration. The three slides that follow belong to it: what trainees bring to the ethics sessions, the three questions the sessions build on, and what the room said about generative AI.\n\nBASE: the title \"Demo: AI ethics\". CHECK: the presenter, and whether anything runs live here; the mark on the right reads \"LIVE DEMO\".",
+  // ------------------------------------------------------------------ AI ethics
+  D.use("section", {
+    id: "ethics", section: "AI ethics", kicker: "Unit 1 · Responsible conduct and ethics", title: "AI ethics",
+    notes: "The first of the three parts of the curriculum shown today. Two slides follow: what trainees bring to the ethics sessions, and the three questions that the sessions build on.\n\nBASE: the title (slide 8). It is a section title in the base deck, so the mark \"LIVE DEMO\" of the earlier candidate is gone. NEW: the line that names the unit.",
   });
 
   D.use("cloud", {
-    id: "ethics-words", section: "Demonstrations", kicker: "Demo 1 · AI ethics · where trainees start",
-    title: "Trainees arrive thinking about *privacy and compliance*",
+    id: "ethics-words", section: "AI ethics", kicker: "AI ethics · where trainees start",
+    title: "How trainees thought about *ethics*",
     question: "What comes to mind when you think about ethics in data science?",
     rows: [
       [["Privacy", 3], ["IRB", 2], ["Confidentiality", 2]],
@@ -3309,89 +3801,35 @@ body.print #ui, body.print #wipe { display: none; }
       [["Beneficence", 1], ["Safety", 1], ["Reliability", 1], ["Informed consent", 1], ["Health equity", 1]],
     ],
     source: "Slido word cloud from two sessions: Ann Arbor (May 18, 2026, 45 participants) and San Antonio (June 8, 2026, 27 participants).",
-    notes: "At the start of the ethics session we ask one question: what comes to mind when you think about ethics in data science? The words arrive from the least frequent to the most frequent. Fairness, beneficence and health equity are there, in small type. The largest word is privacy, with IRB, confidentiality and protecting patient data around it. Trainees arrive thinking about privacy and compliance.\n\nBASE: the title, the question, the fifteen words, their three sizes, their rows and the source line. NEW: the order in which the words arrive, and the shape of the tiles.",
+    notes: "At the start of the ethics session we ask one question: what comes to mind when you think about ethics in data science? The words arrive from the least frequent to the most frequent. Fairness, beneficence and health equity are there, in small type. The largest word is privacy, with IRB, confidentiality and protecting patient data around it. Trainees arrive thinking about privacy and compliance.\n\nBASE: the title (slide 9 of version 4; versions 2 and 3 read \"Trainees arrive thinking about privacy and compliance\"), the question, the fifteen words, their three sizes, their rows and the source line. NEW: the order in which the words arrive, and the shape of the tiles.",
   });
 
   D.use("questions", {
-    id: "ethics-questions", section: "Demonstrations", kicker: "Demo 1 · AI ethics · the sessions",
-    title: "The ethics sessions build on *three questions*",
+    id: "ethics-questions", section: "AI ethics", kicker: "AI ethics · the sessions",
+    title: "We translate these concepts into *concrete practices*",
     from: "Ethics of Biomedical Data Science (Ann Arbor, May 2026) and Responsible Conduct of Research with AI (San Antonio, June 2026)",
     items: [
       { q: "How do core bioethical principles apply?", points: ["Autonomy, beneficence, nonmaleficence and justice", "Consent, privacy and secondary use of data", "Cases: the Havasupai, Henrietta Lacks, and the DAIR^3^ challenge with Texas birth data"] },
       { q: "How do principles expand in a sociotechnical systems framework?", points: ["Links among people, institutions and technology", "Effects on individuals and on populations", "Who the data represent, and who is left out"] },
       { q: "How are principles put into practice through governance?", points: ["Organizational, state and federal policy", "Community engagement and anticipatory governance", "Trainees draft a governance framework for public health data"] },
     ],
-    notes: [
-      "The two ethics sessions of 2026 build on three questions. First: how do the core bioethical principles apply? Autonomy, beneficence, nonmaleficence and justice; consent, privacy and the secondary use of data. The cases are the Havasupai, Henrietta Lacks, and our own data challenge with Texas birth data.\n\nBASE: all text on this slide. The third point of the first question reads in the base deck: \"Cases: the Havasupai, Henrietta Lacks, DAIR3 Challenge: using Texas birthrate data\".",
-      "Click. Second: how do the principles expand in a sociotechnical systems framework? The links among people, institutions and technology; effects on individuals and on populations; who the data represent, and who is left out.",
-      "Click. Third: how are principles put into practice through governance? Organizational, state and federal policy; community engagement and anticipatory governance. And the trainees draft a governance framework for public health data.",
-    ],
+    once: true,
+    notes:
+      "The two ethics sessions of 2026 build on three questions; they arrive together. First: how do the core bioethical principles apply? Autonomy, beneficence, nonmaleficence and justice; consent, privacy and the secondary use of data. The cases are the Havasupai, Henrietta Lacks, and our own data challenge with Texas birth data. Second: how do the principles expand in a sociotechnical systems framework? The links among people, institutions and technology; effects on individuals and on populations; who the data represent, and who is left out. Third: how are principles put into practice through governance? Organizational, state and federal policy; community engagement and anticipatory governance. And the trainees draft a governance framework for public health data.\n\nBASE: all text on this slide. The third point of the first question reads in the base deck: \"Cases: the Havasupai, Henrietta Lacks, DAIR3 Challenge: using Texas birthrate data\". One step since December 15, 2026, at the speaker's request (it had a step for each question).",
   });
 
-  D.use("polls", {
-    id: "genai-norms", section: "Demonstrations", kicker: "Demo 1 · AI ethics · what the room said",
-    title: "Trainees use generative AI often but lack *clear lab norms*",
-    bars: {
-      q: "How do you use generative AI in your research?", sub: "Top five of nine options. Select all that apply. 34 respondents.",
-      rows: [
-        { label: "Editing manuscripts for grammar or clarity", pct: 88 }, { label: "Writing emails or letters", pct: 71 }, { label: "Writing code", pct: 62 },
-        { label: "Summarizing literature", pct: 59 }, { label: "Creating images", pct: 32 },
-      ],
-    },
-    shares: {
-      q: "Have you discussed appropriate uses of LLMs with your lab or research group?", unit: "27 respondents. One mark is one respondent.",
-      rows: [
-        { pct: 15, n: 4, label: "Yes, and it is very clear how I should be using LLMs", tone: "alert" },
-        { pct: 52, n: 14, label: "Yes, but I am still uncertain about how to use LLMs appropriately" },
-        { pct: 33, n: 9, label: "No", tone: "quiet" },
-      ],
-    },
-    close: "DAIR^3^ trains faculty and staff together to *set norms in local settings*",
-    source: "Slido polls, Responsible Conduct of Research with AI session, UT San Antonio, June 8, 2026.",
-    notes: [
-      "In San Antonio we asked the room how they use generative AI in their research. Thirty-four people answered and could choose several options. Eighty-eight percent edit manuscripts with it. Seventy-one percent write emails or letters. Sixty-two percent write code. Fifty-nine percent summarize literature.\n\nBASE: the title, both questions, every label and every percentage, and the source line; its two counts of respondents stand here under the two questions.",
-      "Click. Then we asked: have you discussed appropriate uses of LLMs with your lab or research group? Fifteen percent said yes, and it is very clear how I should be using them. Fifty-two percent said yes, but I am still uncertain. A third said no.\n\nNEW and CHECK: the marks, one for each respondent. The base deck gives percentages of 27 respondents; 4, 14 and 9 respondents are the only whole numbers that give 15, 52 and 33 percent.",
-      "Click. This is the case for training faculty and staff together: the norm is set in the lab, by the people who work there.\n\nBASE: the sentence, word for word.",
-    ],
-  });
-
+  // ------------------------------------------------------------------ demonstrations
+  // The base deck has "Demo: generative AI" before "Demo: reproducible workflow". The speaker keeps the order below.
   D.use("demo", {
-    id: "demo-genai", section: "Demonstrations", n: 2, of: 3, title: "Generative AI",
-    lead: "Unit 7 · Large language models and agents",
-    notes: "Live demonstration. This slide stays up while it runs.\n\nBASE: the title \"Demo: generative AI\". CHECK: the presenter, and one line on what the room will see.",
-  });
-  // What trainees do with language models in Unit 7, and what the unit asks them to check. From curriculum/unit7_LLMs.tex.
-  D.use("pairs", {
-    id: "genai-tasks", section: "Demonstrations", kicker: "Demo 2 · Generative AI · Unit 7 in practice",
-    title: "Trainees use LLMs on real research tasks and *verify every output*",
-    cols: ["The task", "What trainees ask an LLM ensemble to do", "What we guide them to do"],
-    rows: [
-      { name: "Query a data dictionary", a: "Identify every field behind the Texas birth count, flag ambiguous wording, and write the query.", b: "Run the query, compare counts across teams, and deliver code that explains each decision." },
-      { name: "Critique their own model report", a: "Find claims in the methods that cannot be reproduced from the text, or that conflict with a stated limitation.", b: "Check each critique against the model code before accepting or rejecting it." },
-      { name: "Review an NIH grant", a: "Review a public proposal with one prompt for each of the five NIH review criteria.", b: "Compare with the actual panel summary: what the ensemble detected and what it missed." },
-      { name: "Draft Specific Aims", a: "Given a Jackson Heart Study question and three candidate aims, evaluate which is most defensible.", b: "Verify every claim against the published papers, revise, and write the disclosure statement." },
-    ],
-    close: {
-      head: "Every interaction is logged. Every failure is classified: *factual, logical, normative or structural*.",
-      text: "The log, a governance protocol and a disclosure statement are deliverables of the unit.",
-    },
-    notes: [
-      "What we teach in Unit 7, by example. Four tasks that trainees give to an ensemble of language models: several models answer, and each critiques the others. First, the data dictionary: identify every field behind the Texas birth count, flag ambiguous wording, write the query. Second, their own model report from Unit 4: find claims that cannot be reproduced from the text or that conflict with a stated limitation. Third, a public NIH proposal, with one prompt for each of the five review criteria. Fourth, a Specific Aims page on Jackson Heart Study data; the prompt we teach never says \"write my Specific Aims\". It gives the question, the prior work and three candidate aims, and asks which structure is most defensible.\n\nNEW: this slide, made on December 15, 2026 after the comment of Jing Liu (\"examples of what we ask students to use LLM to do and then what we guide them for\"). Source: curriculum/unit7_LLMs.tex, section \"AI Agents for Technical Tasks\" (Block B and the model report critique) and section \"AI Agents for Grant Review and Manuscript Preparation\" (Blocks A and B). The sentences are shortened from that text. CHECK: with the presenter of this demonstration, that these four are the examples to show.",
-      "Click. And what we guide them to do with each answer. Run the query and compare counts across teams; the deliverable is code that explains each decision. Check each critique against the model code before accepting or rejecting it. Compare the ensemble's review with the actual summary statement of the panel: what it detected, what it missed. Verify every claim about the Jackson Heart Study against the published papers, revise, and write the disclosure statement. One rule to say aloud: federal agencies prohibit uploading unpublished proposals to unapproved AI systems; the proposals used in class are public examples.\n\nSource: the same sections; the rule on unpublished proposals is in the introduction of the section on grant review.",
-      "Click. The frame around all four: every interaction with the ensemble is logged, and every failure of a model is classified as factual, logical, normative or structural, each with its own way of verification. The log, the governance protocol of the team and a disclosure statement fit for a publication are deliverables of the unit.\n\nSource: curriculum/unit7_LLMs.tex, section \"The Ethics of AI Agents\" (the four types of invalidation; assessment items 2, 4 and 9). The curriculum's word is \"invalidation\"; the slide says \"failure\".",
-    ],
-  });
-
-  D.use("demo", {
-    id: "demo-repro", section: "Demonstrations", n: 3, of: 3, title: "Reproducible workflow",
+    id: "demo-repro", section: "Demonstrations", n: 1, of: 2, title: "Reproducible workflow",
     lead: "Unit 5 · Reproducible workflows",
     links: [{ label: "Full set of slides:", url: "https://github.com/gjhunt/repro_course" }, { label: "For today:", url: "https://github.com/gjhunt/repro_course/blob/main/slides/00_goals.pdf" }],
-    notes: "Live demonstration. This slide stays up while it runs. The two links open in the browser.\n\nBASE: the title and the two links.",
+    notes: "The first demonstration. This slide stays up while it runs. The two links open in the browser. The two slides that follow hold its content.\n\nBASE: the title and the two links (slide 12). CHECK: the base deck has this demonstration after \"Demo: generative AI\"; the speaker keeps it first (December 15, 2026).",
   });
 
-  // The content of the third demonstration, from ../johann_demo.md ("Everyday Reproducibility": reproducibility and its goals).
+  // The content of the first demonstration, from ../johann_demo.md ("Everyday Reproducibility": reproducibility and its goals).
   D.use("honeycomb", {
-    id: "repro-goals", section: "Demonstrations", kicker: "Demo 3 · Reproducible workflow · what are we really trying to achieve?",
+    id: "repro-goals", section: "Demonstrations", kicker: "Demo 1 · Reproducible workflow · what are we really trying to achieve?",
     title: "Reproducibility has *six distinct goals*", backLabel: "GOAL",
     units: [
       { name: "Exactly reproducible", does: "The code produces every plot, table and number in the paper, from the most original data." },
@@ -3413,7 +3851,7 @@ body.print #ui, body.print #wipe { display: none; }
   });
 
   D.use("discuss", {
-    id: "repro-everyday", section: "Demonstrations", kicker: "Demo 3 · Reproducible workflow · the focus of the unit",
+    id: "repro-everyday", section: "Demonstrations", kicker: "Demo 1 · Reproducible workflow · the focus of the unit",
     title: "Start with *everyday reproducibility*",
     head: "Most of these goals are readily achievable for *everyday projects*.",
     listCap: "The harder challenges",
@@ -3432,45 +3870,84 @@ body.print #ui, body.print #wipe { display: none; }
     ],
   });
 
-  // ------------------------------------------------------------------ data for in-depth projects
-  // From ../JHS_Rigor_and_Reproducibility_Unit.pdf (Unit 8: "Rigor & Reproducibility with Jackson Heart Study Data", three pages).
-  D.use("feature", {
-    id: "jhs", section: "Data", kicker: "Powerful datasets that we leverage · Unit 8",
-    title: "Jackson Heart Study: comprehensive data for *in-depth projects*",
-    lead: "The study investigates genetic and environmental risk factors for cardiovascular disease in African American adults, paired with community outreach and biomedical research training.",
-    cards: [
-      { cap: "Theory to practice", head: "Units 1 to 7 on real data", text: "Trainees apply the data science skills of the earlier units directly to authentic Jackson Heart Study datasets." },
-      { cap: "Data architecture", head: "Exam cycles and codebooks", text: "Exams, follow-up, surveillance, biomarkers and multi-omics. Trainees match research questions to exact variables." },
-      { cap: "Research pathways", head: "Governance and ethics", text: "Proposals, data use agreements and repositories, so that scholars can launch their own projects." },
+  D.use("demo", {
+    id: "demo-genai", section: "Demonstrations", n: 2, of: 2, title: "Better use of *cognitive engines*",
+    lead: "Generative AI · Unit 7 · Large language models and agents",
+    points: [
+      "*Verification*: check each claim against the data and the sources.",
+      "*Attribution*: record what a model produced and what a researcher verified.",
+      "*Trust*: rely on an output as far as it has been checked.",
+      "*Veracity*: judge a statement by its evidence, however fluent the text.",
     ],
-    path: {
-      cap: "From data access to a scholar-led project",
-      steps: [
-        { head: "Proposal review", text: "To the JHS Publications and Presentations Subcommittee." },
-        { head: "Data use agreement", text: "Data request form, agreements, and human subjects ethics." },
-        { head: "Repository retrieval", text: "Approved data or specimens from a JHS or NIH repository." },
-        { head: "Scholar outcome", text: "A reproducible analysis, then a JHS project or manuscript." },
-      ],
-      foot: "Access taught: *JHS Coordinating Center*, *NIH BioLINCC*, *NIH dbGaP*",
-    },
+    notes: "The second demonstration. The subject is the better use of cognitive engines, and four words organize it. Verification: check each claim against the data and the sources. Attribution: record what a model produced and what a researcher verified. Trust: rely on an output as far as it has been checked. Veracity: judge a statement by its evidence, however fluent the text. The two slides that follow belong to it: why every output of a model is verified, and how several models check one another.\n\nBASE: the slide \"Demo: generative AI\" (slide 11), which reads \"Let's show one concrete example that the audience can follow during the presentation\". CHECK: that example is not chosen yet; the two slides that follow are this deck's proposal. NEW, at the speaker's request of December 15, 2026: the title, \"Better use of cognitive engines\", and the four words. CHECK: the four one-line glosses were drafted for this deck; the second follows slide 4 of the base deck (\"Record what the model or agent produced and what a researcher verified\").",
+  });
+  // Two slides adapted from the talk "The Flaws of Others" (UT Health San Antonio, December 2026): its slides S17 ("floor":
+  // no trained model has zero chance of error) and S18 ("foo": a model cannot audit itself). The base deck has neither.
+  D.use("theorem", {
+    id: "llm-floor", section: "Demonstrations", kicker: "Demo 2 · Cognitive engines · why every output is verified",
+    title: "No trained model has *zero chance of error*",
+    premises: [
+      { math: "q_{corp} > 0", gloss: "the corpus contains invalid statements" },
+      { math: "KL(Q || P_θ) < ∞", gloss: "the model stays within finite divergence of the corpus" },
+    ],
+    result: { math: "p_θ > 0", gloss: "the model assigns positive probability to invalid outputs" },
+    askLabel: "The question to ask", ask: "“Are its failure modes *acceptable*, and are they *visible*?”",
+    doThis: "Name the failure. Check for that one.", notThis: "Say only “Double-check it.” That names no failure.",
+    types: [
+      { name: "factual", text: "A variable named as a field that the file does not have." },
+      { name: "logical", text: "A rate denominator that contradicts the population of the research question." },
+      { name: "normative", text: "An answer to a question that cannot be answered from the data.", from: "The data challenge" },
+      { name: "structural", text: "A query for APGAR scores before 1977, when the file had no such columns." },
+    ],
+    source: "Gutiérrez (2025). A mathematical theory of discursive networks. arXiv:2507.06565",
     notes: [
-      "After the three demonstrations, the fourth unit shown today. The Jackson Heart Study investigates genetic and environmental risk factors for cardiovascular disease in African American adults, paired with community outreach and biomedical research training. It is the data set for in-depth projects, and the unit has been part of the curriculum since the first year.\n\nBASE: the title (\"Powerful datasets that we leverage: Jackson Heart Study: comprehensive data for in-depth projects\"). The sentence on the study is from JHS_Rigor_and_Reproducibility_Unit.pdf, page 1 (\"About the Jackson Heart Study\"), nearly word for word. The slide was rewritten from that file on December 15, 2026; the earlier version followed curriculum/unit8_JHS.tex.",
-      "Click. The three objectives of the unit. Theory to practice: apply the skills of Units 1 to 7 to authentic JHS datasets. Data architecture: the three longitudinal exams, annual follow-up, surveillance of cardiovascular events and mortality, clinical biomarkers, whole-genome and exome sequencing, and the TOPMed multi-omics; the hands-on exercise matches research questions to exact variables across exam cycles, using the codebooks. Research pathways: governance, ethics and repositories.\n\nSource: the same file, page 1 (\"Core unit objectives\") and page 2 (\"Mastering JHS Data Architecture & Codebooks\"). The text of the cards is shortened from those pages.",
-      "Click. From data access to a scholar-led project, in four steps: a manuscript or ancillary study proposal to the Publications and Presentations Subcommittee; the data request form, data use agreements and human subjects ethics; retrieval from the appropriate repository; and a reproducible analysis that becomes a project or a manuscript after the bootcamp. The unit teaches three access pathways: the JHS Coordinating Center, NIH BioLINCC for phenotype data and biospecimens, and NIH dbGaP for genotype and multi-omics data. From here to what trainees did after the bootcamp.\n\nSource: the same file, page 3 (\"From Data Access to Scholar Research Outcomes\"). CHECK with the Jackson State colleagues: the wording of the four steps, shortened here; the second step is headed \"Governance & Ethics\" in the file and \"Data use agreement\" on the slide, because the third card already carries the words governance and ethics.",
+      "One line of mathematics, in words first. Read each term as it arrives. The corpus contains invalid statements: it is human writing. The model stays within finite divergence of that corpus; that is what training on it means. Therefore the model assigns positive probability to invalid outputs. It is a property of the setting, and no product escapes it. Unit 7 opens with this: invalidation is mathematically inevitable in any output of a language model, so human verification is not optional.\n\nADAPTED from the talk \"The Flaws of Others\" (UT Health San Antonio, December 2026), slide S17 (\"floor\"): the title (without its number), the inequality, the three glosses, the question, the two rows and the four types. Two steps here; five in that talk. NEW: the inequality is drawn by the deck itself (no mathematics font), in the DAIR-3 look. The sentence on Unit 7 follows curriculum/unit7_LLMs.tex, introduction (\"mathematically inevitable in any LLM-generated output; human verification is therefore not optional\"). The citation at the bottom left is from the notes of that talk.",
+      "Click. Deployed systems add retrieval, verification and review, and that is the point: reliability cannot come from the model alone. So the question to ask of a model is whether its failure modes are acceptable, and whether they are visible. The instruction is the taxonomy. The reflex of a room is the word hallucination, which names only the first type. Name the failure, then check for that one. Factual: a variable named as a field that the file does not have. Logical: a rate denominator that contradicts the population of the research question. Normative: an answer to a question that cannot be answered from the data, which is what the room saw in the data challenge. Structural: a query for APGAR scores before 1977, when the file had no such columns. This is the outcome of Unit 7 that stood on the slide of learning outcomes, and each type has its own way of verification.\n\nADAPTED: the question and the rows DO THIS and NOT THIS, word for word from slide S17. The examples of that slide came from other parts of the San Antonio talk (the Florida iBudget case); here the factual, logical and structural examples are the NCHS examples of curriculum/unit7_LLMs.tex, section \"The Ethics of AI Agents\", block 2, shortened. The normative example is the one of slide S17 and points to the data challenge. CHECK: the curriculum gives another normative example (an LLM that reads racial disparities in birthweight as biological differences and not as the consequences of racism); replace the text if that one should be shown. CHECK: the wording of the three shortened examples.",
+    ],
+  });
+
+  D.use("loop", {
+    id: "llm-loop", section: "Demonstrations", kicker: "Demo 2 · Cognitive engines · the Flaws of Others loop",
+    title: "A model cannot audit itself.\n*Other vendors share fewer of its blind spots.*",
+    labels: { request: "Request", distribute: "Distribute", model: "LLM", assemble: "Assemble", differ: "Differ?", yes: "Yes", no: "No", verify: "Verify", respond: "Respond", again: "Add consensus instructions", rounds: "A fixed number of rounds; then report the disagreement." },
+    caption: "*Flaws of Others*: broadcast, cross-examination, harmonization, revision.",
+    head: "Blind spots are shared within a model family.",
+    noteLabel: "In Unit 7", note: "Teams run this loop on the Texas birth count, their own model report, a public NIH proposal and a Specific Aims page.",
+    doThis: "Give the draft to an approved model from another vendor.", notThis: "Ask a model to review its own work.",
+    notes: [
+      "The loop that Unit 7 teaches, the Flaws of Others. A request is distributed to several models; each produces an output; the outputs are assembled; if they differ, consensus instructions go back around. Broadcast, cross-examination, harmonization, revision. Agreement alone proves nothing: in the data challenge seven analysts agreed on an answer that cannot be justified. So the agreed answer is verified against the data and the sources before it goes out, and the number of rounds is fixed in advance; when the rounds run out, the disagreement is reported.\n\nADAPTED from the talk \"The Flaws of Others\" (UT Health San Antonio, December 2026), slide S18 (\"foo\"): the title (without its number), the loop with the step Verify before Respond, the line on the fixed number of rounds, the four words, and the moving tokens. Redrawn in the DAIR-3 look, with the models as hexagons. Two steps here; three in that talk. The curriculum names the same algorithm (curriculum/unit7_LLMs.tex, section \"AI Agents for Technical Tasks\": \"multiple agents independently produce outputs, each critiques the others' responses, and a harmonizer synthesizes the critiques\").",
+      "Click. Blind spots are shared within a model family, so the critics must come from elsewhere: the three models take three colors, three vendors. Do this: give the draft to an approved model from another vendor; approved, because the second vendor also needs clearance for the data. Never ask a model to review its own work. In Unit 7 the teams run this loop four times: on the Texas birth count, on their own model report from Unit 4, on a public NIH proposal, and on a Specific Aims page with Jackson Heart Study data. Every interaction is logged and every failure is classified with the four types of the slide before.\n\nADAPTED: the statement and the two rows, word for word from slide S18. Not carried over: the example \"The two mathematicians used models from two vendors\", which refers to an earlier part of that talk. NEW: the three colors of the models at this step, and the line \"In Unit 7\", which keeps on the slide the four tasks of the slide that this one replaces (source: curriculum/unit7_LLMs.tex, sections \"AI Agents for Technical Tasks\" and \"AI Agents for Grant Review and Manuscript Preparation\"). CHECK with Jing Liu: her comment of December 15 asked for examples of what trainees ask an LLM to do and what we guide them to do; the slide that answered it (id \"genai-tasks\") was replaced by these two, and its text is in the history of the repository.",
     ],
   });
 
   // ------------------------------------------------------------------ results
-  D.use("tally", {
-    id: "projects", section: "Results", kicker: "The year after", title: "What trainees did after the bootcamp",
-    total: { n: 82, text: "implementation projects by the 2024 and 2025 cohorts" },
-    parts: [{ n: 47, label: "Biomedical research projects" }, { n: 22, label: "Research-resource projects" }, { n: 13, label: "Teaching projects" }],
-    notes: [
-      "From data for in-depth projects to the projects themselves. The third component is the year after. The 2024 and 2025 cohorts carried out 82 implementation projects; the room saw this number on the slide of reach and participants.\n\nBASE: all numbers and labels (47 + 22 + 13 = 82). Placed after the Jackson Heart Study at the speaker's request of December 15, 2026. CHECK: the same numbers are also on slide 7 (reach and participants); if once is enough, delete this slide here or the block \"projects\" there.",
-      "Click. Forty-seven were biomedical research projects.",
-      "Click. Twenty-two built research resources.",
-      "Click. Thirteen were teaching projects: the practice passed on.",
+  // Slide 13 of the base deck.
+  D.use("matrix", {
+    id: "class", section: "Results", kicker: "Lessons from the classroom",
+    title: "What worked in class, and *what remains hard?*",
+    heads: ["", "What trainees told us", "How we’re responding"], labelWidth: 330, tones: ["quiet", ""], size: 33,
+    rows: [
+      { label: "Hands-on practice", cells: ["Trainees valued demos and real data and still asked for more time to practice.", "We added a Data Challenge and set aside class time for guided practice."] },
+      { label: "Preparation and pace", cells: ["Uneven starting points needed scaffolding.", "We provided pre-training readings, offered more technical support during the summer school, and adjusted the pace of technical sessions."] },
+      { label: "Peers and mentors", cells: ["Trainees appreciated networking and collaboration time with peers, and mentoring in the implementation year.", null] },
     ],
+    notes:
+      "What we learned from teaching mixed backgrounds. Hands-on practice: trainees valued the demonstrations and the real data, and still asked for more time to practice; we added a data challenge and set aside class time for guided practice. Preparation and pace: uneven starting points needed scaffolding; we provided pre-training readings, offered more technical support during the summer school, and adjusted the pace of the technical sessions. Peers and mentors: trainees appreciated the time for networking and collaboration with peers, and the mentoring in the implementation year.\n\nBASE: the title, the two headings, the three labels and every text (slide 13). CHECK: the third row has no response in the base deck; its right cell is empty here as well. This slide answers the request of ODSS for lessons from teaching mixed backgrounds and for what has been harder to change.",
+  });
+
+  // Slide 14 of the base deck: the three kinds of project, each with its count and one example. It joins the slide of
+  // counts and the slide of samples of the earlier candidate.
+  D.use("samples", {
+    id: "projects", section: "Results", kicker: "The year after the bootcamp", title: "Year-long mentored *implementation projects*",
+    once: true,
+    cols: [
+      { num: 47, cap: "Biomedical research", text: "Temitope Olorunfemi’s computer vision workflow reduced relative neuron-counting error from *16%* to *8%*.", name: "Temitope Olorunfemi", org: "University of Minnesota Duluth", img: "trainee_olorunfemi" },
+      { num: 22, cap: "Research resources", text: "Yunting Yin prepared metadata and a documented workflow for sharing veterans’ voice data and created a public repository.", name: "Yunting Yin", org: "Stony Brook University", img: "trainee_yin" },
+      { num: 13, cap: "Teaching", text: "Bryan Fowler designed three neuroscience assignments in which students assess answers from large language models.", name: "Bryan Fowler", org: "UT San Antonio", img: "trainee_fowler" },
+    ],
+    close: "*82* completed implementation projects in the 2024–2025 cohorts",
+    notes:
+      "The third component is the year after, with a mentor. The 2024 and 2025 cohorts completed 82 implementation projects; everything arrives at once. Forty-seven in biomedical research: Temitope Olorunfemi, University of Minnesota Duluth, built a computer vision workflow that reduced the relative error of neuron counting from 16 percent to 8 percent. Twenty-two built research resources: Yunting Yin, Stony Brook University, prepared metadata and a documented workflow for sharing veterans' voice data, and created a public repository. Thirteen in teaching: Bryan Fowler, UT San Antonio, designed three neuroscience assignments in which students assess answers from large language models.\n\nBASE: the title, the three counts, the three kinds, the three examples, the three institutions and the closing line (slide 14; 47 + 22 + 13 = 82). NEW: the three photographs, from the first version of the base deck. One step.",
   });
 
   D.use("highlight", {
@@ -3486,91 +3963,71 @@ body.print #ui, body.print #wipe { display: none; }
     ],
     funnel: [{ n: 2042, label: "records identified" }, { n: 456, label: "abstracts screened" }, { n: 96, label: "studies selected for full-text review" }],
     close: "Carli and Kanel also applied these practices when supervising students and research staff.",
-    notes: [
-      "One project in detail. Giulia Carli and Prabesh Kanel, University of Michigan. Their question: how does white matter lesion burden relate to motor and cognitive outcomes in Parkinson's disease?\n\nBASE: all text on this slide, the three numbers and the two photographs. The title of the base slide is \"Implementation project highlight: Strengthening evidence synthesis in Parkinson's disease\"; its first part is the line above the title here.",
-      "Click. How DAIR-3 helped. They focused the question by defining the population, the exposure and the outcomes, and they set eligibility criteria before screening. They searched systematically, and the data extraction was independent and blinded. Units 3 and 6 at work.\n\nCHECK: \"Units 3 and 6\" is the speaker's line, not on the slide; confirm or drop.",
-      "Click. The search identified 2,042 records. Each square is one record.\n\nNEW: the drawing, one square for each record.",
-      "Click. 456 abstracts were screened.\n\nCHECK: the drawing shows the 456 as part of the 2,042, and the 96 as part of the 456. Confirm that this is the flow of the review.",
-      "Click. 96 studies were selected for full-text review.",
-      "Click. And the practice went further than the paper: Carli and Kanel applied it when supervising students and research staff.",
-    ],
+    once: true,
+    notes:
+      "One project in detail; the slide arrives complete. Giulia Carli and Prabesh Kanel, University of Michigan. Their question: how does white matter lesion burden relate to motor and cognitive outcomes in Parkinson's disease? How DAIR-3 helped: they focused the question by defining the population, the exposure and the outcomes, and they set eligibility criteria before screening. They searched systematically, and the data extraction was independent and blinded. Units 3 and 6 at work. The search identified 2,042 records; each square is one record. 456 abstracts were screened, and 96 studies were selected for full-text review. And the practice went further than the paper: Carli and Kanel applied it when supervising students and research staff.\n\nBASE: all text on this slide, the three numbers and the two photographs. The title of the base slide is \"Implementation project highlight: Strengthening evidence synthesis in Parkinson's disease\"; its first part is the line above the title here. NEW: the drawing, one square for each record. One step since December 15, 2026, at the speaker's request (it had six). CHECK: \"Units 3 and 6\" is the speaker's line, not on the slide; confirm or drop. CHECK: the drawing shows the 456 as part of the 2,042, and the 96 as part of the 456. Confirm that this is the flow of the review.",
   });
 
-  // The first version of the base deck had a slide for one trainee, Temitope Olorunfemi ("Improving a neuron-counting
-  // workflow", 16% and 8% as two bars). The second version moves that project into the sample below. To bring the slide back, add:
-  //   D.use("case", { id: "olorunfemi", section: "Results", kicker: "One trainee", title: "Improving a neuron-counting workflow",
-  //     img: "trainee_olorunfemi", name: "Temitope Olorunfemi", org: "University of Minnesota Duluth",
-  //     measure: "Relative error in the trainee’s neuron-counting pipeline", unit: "%",
-  //     before: { v: 16, label: "Earlier workflow" }, after: { v: 8, label: "Revised workflow" },
-  //     also: "Olorunfemi also incorporated DAIR^3^ materials into university courses.", notes: ["", "", ""] });
-
-  D.use("samples", {
-    id: "samples", section: "Results", kicker: "One of each kind", title: "A sample of implementation projects",
-    cols: [
-      { cap: "Biomedical research", head: "More accurate neuron counts", text: "A computer vision workflow cut relative counting error from *16%* to *8%*.", name: "Temitope Olorunfemi", org: "University of Minnesota Duluth", img: "trainee_olorunfemi" },
-      { cap: "Research resources", head: "Sharing data on vocal aging", text: "A public repository that supports responsible sharing of voice data from veterans.", name: "Yunting Yin", org: "Stony Brook University", img: "trainee_yin" },
-      { cap: "Teaching", head: "Evaluating AI answers", text: "Neuroscience class assignments to guide students to assess answers from large language models.", name: "Bryan Fowler", org: "University of Texas San Antonio", img: "trainee_fowler" },
+  // ------------------------------------------------------------------ evaluation
+  // Slide 16 of the base deck.
+  D.use("matrix", {
+    id: "evaluation", section: "Evaluation", kicker: "Evaluation", title: "How we look for *changes in practice*",
+    labelWidth: 600, size: 35,
+    rows: [
+      { over: "During the bootcamp", label: "What can trainees do?", cells: ["Unit exercises and assessments ask teams to explain technical choices."] },
+      { over: "During the mentoring year", label: "What did teams implement?", cells: ["Plans and project summaries show what teams tried. Mentor meetings give them a place to revisit decisions."] },
+      { over: "At follow-up", label: "What carried over into their work?", cells: ["Alumni report changes in research, teaching and supervision. Their examples show where they applied a practice."] },
     ],
-    notes: [
-      "One project of each kind. Biomedical research: Temitope Olorunfemi, University of Minnesota Duluth, counts neurons. A computer vision workflow cut the relative counting error from 16 percent to 8 percent. Half the error.\n\nBASE: all text on this slide. NEW: the three photographs, which the first version of the base deck showed and the second does not.",
-      "Click. Research resources: Yunting Yin, Stony Brook University, built a public repository that supports responsible sharing of voice data from veterans.",
-      "Click. Teaching: Bryan Fowler, University of Texas San Antonio, wrote neuroscience class assignments that guide students to assess answers from large language models. The practice reached the classroom.",
-    ],
+    close: "We still need to collect data on *long-term research practice changes*.",
+    notes:
+      "How we look for changes in practice, at three moments. During the bootcamp the question is what trainees can do: unit exercises and assessments ask teams to explain their technical choices. During the mentoring year: what did teams implement? Plans and project summaries show what teams tried, and mentor meetings give them a place to revisit decisions. At follow-up: what carried over into their work? Alumni report changes in research, teaching and supervision, and their examples show where they applied a practice. What we do not have yet: data on long-term changes in research practice.\n\nBASE: all text on this slide (slide 16). CHECK: the last line reads \"collect date\" in the base deck; \"data\" here.",
   });
 
-  D.use("followup", {
-    id: "followup", section: "Results", kicker: "Follow-up survey", title: "What the 2025 cohort reported at follow-up",
-    asked: 69, answered: 50, lead: "*50 of 69* trainees responded. The program enabled the following:",
-    rings: [
-      { pct: 98, label: "Better understanding of rigor and reproducibility" },
-      { pct: 98, label: "Better able to ensure rigor and reproducibility in their work" },
-      { pct: 92, label: "Better able to apply data science and AI methods" },
-    ],
-    callout: { num: "87.5%", text: "changed how they do research", sub: "42 of 48 respondents to this item" },
-    notes: [
-      "The 2025 cohort, a year later. Fifty of 69 trainees answered the follow-up survey.\n\nBASE: the title, \"n=50\", \"The program enabled the following\", the four percentages and their labels. CHECK: \"50 of 69\" and \"42 of 48 respondents to this item\" are from the first version of the base deck; the second version gives only n=50 and 87.5%. They are kept here because 87.5% is 42 of 48, not a share of 50.",
-      "Click. Ninety-eight percent reported a better understanding of rigor and reproducibility. Ninety-eight percent, better able to ensure it in their own work. Ninety-two percent, better able to apply data science and AI methods.",
-      "Click. The number that matters most: 87.5 percent changed how they do research. These are self-reports; the discussion at the end can take up what stronger evidence would look like.",
-    ],
-  });
-
-  D.use("quotes", {
-    id: "valued", section: "Results", kicker: "In their words", title: "What trainees valued",
-    main: {
-      text: "The DAIR^3^ program played a pivotal role in this transition. Through its emphasis on reproducible workflows and AI‑driven biomedical data analysis, I was able to strengthen my research and teaching portfolio well beyond my previous role as a Systems Analyst. I am truly grateful for the support and opportunities the DAIR^3^ experience provided, and I look forward to applying these skills in my new role.",
-      name: "Khodeza Begum Mitchell", role: "Assistant Professor of Research\nUniversity of Texas at El Paso", img: "trainee_mitchell",
+  // Slide 17 of the base deck.
+  D.use("change", {
+    id: "change", section: "Evaluation", kicker: "Evaluation · what trainees report",
+    title: "What changed after the bootcamp and *mentoring year?*",
+    left: {
+      cap: "Self-reported change", hero: { n: 87.5, dec: 1, suf: "%", text: "said they changed how they conduct research" },
+      rings: [{ pct: 98, label: "better understood R^3^ principles" }, { pct: 98, label: "better able to apply those principles" }],
     },
-    side: { text: "We especially came away with newfound knowledge about how to ensure that we are handling our metadata and statistical approaches in a reproducible and effective manner.… We both have since incorporated these data considerations into research grants that we have submitted to the NIH and other foundations.", by: "Anonymous 2025 cohort respondent" },
-    notes: [
-      "In their words. Khodeza Begum Mitchell, now Assistant Professor of Research at the University of Texas at El Paso. Read the middle sentence: through its emphasis on reproducible workflows and AI-driven biomedical data analysis, I was able to strengthen my research and teaching portfolio well beyond my previous role as a Systems Analyst.\n\nBASE: both quotations, the attribution and the photograph, from version 3 of the base deck (December 15, 2026), which gives the first quotation at full length and replaces the second.",
-      "Click. And a team: what they learned about handling metadata and statistical approaches reproducibly has since gone into grant applications submitted to the NIH and to foundations.\n\nBASE: word for word, the mark of omission included.",
-    ],
+    right: {
+      cap: "Remaining challenges",
+      done: "Individual teams documented changes in study design, data sharing and other practices through the implementation projects.",
+      needHead: "We still need data on", needs: ["which practices last across labs", "how consistently researchers check AI-assisted work"],
+    },
+    source: "Follow-up survey, 2025 cohort: 50 of 69 trainees responded; 42 of 48 answered the item on research practice.",
+    notes:
+      "What trainees report a year later; everything arrives at once. 87.5 percent said they changed how they conduct research. Ninety-eight percent better understood the principles of rigor and reproducibility, and ninety-eight percent were better able to apply them. These are self-reports. What remains: individual teams documented changes in study design, data sharing and other practices through their implementation projects. We still need data on which practices last across labs, and on how consistently researchers check AI-assisted work. That last question is verification, and it is where the discussion can start.\n\nBASE: the title, the two headings, the three percentages with their labels, and the text of the remaining challenges (slide 17), which reads \"study design, data sharing etc\" in the base deck. NEW: the division of its second sentence into two items. CHECK: the line at the bottom (the cohort, 50 of 69, 42 of 48) is from versions 2 and 3 of the base deck; version 4 does not carry it. Not on the slide any more: the third ring of the earlier candidate (92 percent better able to apply data science and AI methods), which version 4 omits.",
   });
 
   // ------------------------------------------------------------------ next
-  D.use("mosaic", {
-    id: "numbers", section: "Next", kicker: "What we told you", title: "Three years of DAIR^3^, in six numbers",
-    cells: [
-      { n: 3, label: "years of bootcamps" }, { n: 6, label: "bootcamps in three cities" }, { n: 225, label: "trainees" },
-      { n: 58, label: "institutions represented" }, { n: 82, label: "implementation projects, 2024 and 2025 cohorts" }, { n: 8, label: "curriculum units" },
+  // Slides 18 and 19 of the base deck. They take the place of "Three years of DAIR3, in six numbers" and "Taking DAIR3 online".
+  D.use("tiles", {
+    id: "involve", section: "Next", kicker: "Next steps", title: "How you and your team can *get involved*", ground: "navy",
+    qr: { url: "https://dair-3.org/application/", label: "dair-3.org/application" },
+    items: [
+      { head: "Share the 2027 bootcamp call", text: "Ann Arbor, May 24–29 · San Antonio, June 14–19\nPriority deadline: January 28, 2027.", link: "https://dair-3.org/application/" },
+      { head: "Take the upcoming virtual course", text: "Available later in 2027." },
+      { head: "Use DAIR^3^ in your own teaching", text: "We will share our curriculum, teaching materials and exercises at any time." },
+      { head: "Tell us where you’re stuck", text: "What R^3^ challenges do you need to address?" },
     ],
-    notes: "Tell them what you told them. Three years, six bootcamps, 225 trainees from 58 institutions; 82 projects from the first two cohorts; eight units, each with outcomes, tasks and criteria that agree.\n\nNEW: this slide. Every number is on an earlier slide of the base deck.",
+    contact: [["Contact the DAIR³ team:", "dair3-contact@umich.edu"]],
+    notes:
+      "Four ways to get involved. Share the call for the 2027 bootcamps: Ann Arbor, May 24 to 29, and San Antonio, June 14 to 19; the priority deadline is January 28, 2027. Take the virtual course, available later in 2027. Use DAIR-3 in your own teaching: we will share the curriculum, the teaching materials and the exercises at any time. And tell us where you are stuck: which challenges of rigor and reproducibility do you need to address?\n\nBASE: all text on this slide (slide 18). NEW: the QR code at the top right, which opens https://dair-3.org/application/. CHECK: the dates and the deadline, before the talk. No longer on a slide: the plan for years 4 and 5 (\"Taking DAIR-3 online\") and \"English and Spanish materials in year 5\", which version 4 does not carry.",
   });
 
-  D.use("roadmap", {
-    id: "online", section: "Next", kicker: "Next steps and discussion", title: "Taking DAIR^3^ online",
-    qr: SITE_QR,
-    cols: [
-      { tag: "Year 4", head: "Offer the last in-person training and develop the virtual course", text: "Refine preparation and mentoring. Adapt the hands-on exercises and feedback for remote learners." },
-      { tag: "Year 5", head: "Offer the course online", text: "Plan a formal online offering, followed by freely available, self-paced materials. English and Spanish materials in year 5." },
+  D.use("tiles", {
+    id: "discussion", section: "Next", kicker: "Questions for the room", title: "Discussion", qr: SITE_QR,
+    items: [
+      { head: "Emerging uses", text: "How are researchers using AI beyond traditional machine learning, computer vision and natural language processing?" },
+      { head: "Rigor and reproducibility", text: "When AI is part of a study, what concerns you most about rigor or reproducibility?" },
+      { head: "Training and guidance", text: "What training or guidance is available for rigorous, reproducible AI use? What has helped your teams in practice?" },
+      { head: "Potential benefits and harms", text: "Where could AI improve biomedical research, and where could its use cause harm?" },
     ],
-    ask: "Discussion: How to better advance NIH goals?",
-    contact: [["Program and curriculum:", "dair-3.org"], ["Contact:", "dair3-contact@umich.edu"]],
-    notes: [
-      "Next. Year 4: the last in-person training, and the development of the virtual course. Refine preparation and mentoring, and adapt the hands-on exercises and the feedback for remote learners.\n\nBASE: the two headings and the discussion question. CHECK: the sentence under each heading and the contact line are from the first version of the base deck; the second version does not carry them. \"English and Spanish materials in year 5\" was set by the speaker.",
-      "Click. Year 5: offer it online, then release freely available, self-paced materials, with English and Spanish materials in year 5.",
-      "Click. And the discussion: how can this program better advance NIH goals? Stop here and listen. The QR code at the top right opens https://dair-3.org, the same code as on the first slide. This is the last slide of the talk; the one after it holds the settings of the deck.",
-    ],
+    foot: { cap: "For better use of cognitive engines", words: ["Verification", "Attribution", "Trust", "Veracity"] },
+    notes:
+      "The discussion. Four prompts: emerging uses, rigor and reproducibility, training and guidance, and potential benefits and harms. Let the room choose. Our entry to the conversation is the line at the bottom: better use of cognitive engines needs verification, attribution, trust and veracity. This is the last slide of the talk; the QR code at the top right opens https://dair-3.org, the same code as on the first slide. The slide after it holds the settings of the deck.\n\nBASE: the title, the four headings and the four prompts, word for word (slide 19); they are the prompts of ODSS, so they keep the word \"AI\". NEW: the line at the bottom, at the speaker's request of December 15, 2026 (\"We need to enter verification, attribution, trust and veracity into the conversation\").",
   });
 
   // ------------------------------------------------------------------ settings (after the talk)

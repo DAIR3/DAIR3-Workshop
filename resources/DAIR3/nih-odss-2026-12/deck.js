@@ -1,11 +1,16 @@
 // DAIR3 briefing for NIH program officers and R25 training programs, December 2026.
 //
 // The running order and all the text. Every slide is a reusable module from resources/deck/modules.
-// Base: "DAIR3-NIH-ODSS presentation Dec. 2026.pptx-Ver3.pdf" (one folder up), the third version of the base deck. It differs from the
-// second in the quotations of "What trainees valued" and in one corrected word. Also one folder up: johann_demo.md (third
-// demonstration) and JHS_Rigor_and_Reproducibility_Unit.pdf (Unit 8).
+// Base: "DAIR3 NIH presentation v2 Dec 2026.pptx-Ver4.pdf" (one folder up), the fourth version of the base deck, 19 slides.
+// This deck follows its order and its wording. It differs from it in four ways, all decided by the speaker on December 15, 2026:
+//   1. the slides on the design of the curriculum and on ALICE are kept (the base deck has none);
+//   2. slide 3 has a fourth row, on cognitive engines: LLM accuracy and cognitive offloading as current issues;
+//   3. the demonstration of the reproducible workflow comes before the one of generative AI, and each has slides of content;
+//   4. the term "cognitive engines" stands where this deck's own text said "AI".
+// Also one folder up: johann_demo.md (the reproducible workflow) and JHS_Rigor_and_Reproducibility_Unit.pdf (Unit 8, no longer
+// shown). Two slides are adapted from the talk "The Flaws of Others" (UT Health San Antonio, December 2026).
 // In the notes:
-//   BASE   wording and numbers taken from the base deck
+//   BASE   wording and numbers taken from the base deck (version 4 unless another version is named)
 //   NEW    drafted for this candidate; the team has not seen it
 //   CHECK  a statement to confirm before the talk
 "use strict";
@@ -29,21 +34,6 @@
       "Leave this slide up while the room settles. The name spells the mark: Data, AI, Intensive, Research give DAIR; Research, Rigor and Reproducibility are the three R's of the cube.\n\nBASE: title, award number, photograph. NEW: the QR code at the bottom left, which opens https://dair-3.org. NEW: the animation of the name. NEW: every slide carries, bottom right, the first seven characters of the SHA-256 hash of its own text. Change one word and the hash changes. It is a small demonstration of what Unit 5 teaches.",
   });
 
-  D.use("plan", {
-    id: "plan", section: "Opening", kicker: "Today",
-    title: "Guidelines for rigor are plentiful. DAIR^3^ trains *the practice*.",
-    parts: [
-      { name: "The program", tag: "Whom we train, how we train them, and who has come." },
-      { name: "The curriculum", tag: "Its design, its tools and its data. Three live demonstrations." },
-      { name: "The results", tag: "What trainees did next, and the plan to go online." },
-    ],
-    notes: [
-      "One sentence for the whole briefing: guidelines exist; what researchers lack is the practice, and the practice is what DAIR-3 trains.\n\nNEW: this slide and its sentence. The base deck has no agenda slide.",
-      "Click. Three parts. The program: who we train, how, and who has come in three years. The curriculum: how it is designed, the platform, the data challenge, the eight units, three short demonstrations of what we teach, and the Jackson Heart Study. The results: what trainees did afterwards, and where we go in years 4 and 5.\n\nNEW: the three parts and their wording, revised on December 15, 2026 for the new running order (reach and participants now belong to the first part).",
-    ],
-  });
-
-  // ------------------------------------------------------------------ the program
   D.use("people", {
     id: "team", section: "The program", kicker: "Past and current instructors", title: "The team", noun: "instructors",
     people: [
@@ -68,37 +58,47 @@
       "Sixteen past and current instructors from four institutions. Name the two PIs and the program manager; do not read the list.\n\nBASE: names, affiliations, roles and photographs. NEW: the two counts, computed from the list. CHECK: the photograph of Marigold VanEseltine is 80 pixels wide in the base deck and is soft at this size; a larger file would fix it.",
   });
 
-  D.use("statements", {
-    id: "gap", section: "The program", kicker: "The need", title: "What gaps we aim to fill",
-    lines: [
-      "Guidelines and standards about research rigor and reproducibility are plentiful.",
-      "However, their impact is limited.",
-      "Researchers need to figure out how to translate guidelines into actual practice, implement in their actual work, and pass along this learning to trainees and colleagues.",
+  // ------------------------------------------------------------------ the program
+  // Slide 3 of the base deck. It takes the place of three slides of the earlier candidate ("plan", "gap", "teams").
+  // The fourth row is not in the base deck: the speaker asked for it on December 15, 2026.
+  D.use("matrix", {
+    id: "challenges", section: "The program", kicker: "The need",
+    title: "R^3^ challenges that we see and *aim to address*",
+    heads: ["What exists", "What is needed"], link: true, tones: ["quiet", "strong"],
+    rows: [
+      { cells: ["Guidelines for research rigor and reproducibility.", "Practices that researchers can implement."] },
+      { cells: ["Rapidly advancing research methodologies.", "Researchers struggle to keep up, which creates new R^3^ issues and exacerbates existing ones."] },
+      { cells: ["Training programs for students.", "Systematic training for the current workforce who shapes today’s research and tomorrow’s workforce."] },
+      {
+        at: 1, mark: true, grow: 2.2,
+        cells: [
+          {
+            tag: "Current issues", text: "Cognitive engines (large language models and agents) in everyday research.",
+            items: [["LLM accuracy", "No trained model has zero chance of error."], ["Cognitive offloading", "Researchers hand reasoning to the tool and check less."]],
+          },
+          { text: "Better use of *cognitive engines*:", chips: ["Verification", "Attribution", "Trust", "Veracity"] },
+        ],
+      },
     ],
-    picture: { docs: ["FAIR", "CONSORT", "STROBE", "PRISMA", "ARRIVE", "TRIPOD", "MIAME"], gap: "The gap", bridge: "Translate + implement", practice: "Daily\npractice", reach: ["Trainees", "Colleagues"] },
     notes: [
-      "Guidelines are plentiful. The pile on the right holds seven that most of this room knows.\n\nBASE: the three sentences, word for word. NEW: the drawing. CHECK: the seven names in the pile (FAIR, CONSORT, STROBE, PRISMA, ARRIVE, TRIPOD, MIAME) are examples chosen in drafting.",
-      "Click. However, their impact is limited: between the documents and what happens at the bench or at the keyboard there is a gap.",
-      "Click. Researchers have to work out how to translate a guideline into practice, implement it in their own work, and pass that learning to trainees and colleagues. That is the design of the program.\n\nCHECK: the sentence is word for word from the base deck, \"implement in their actual work\" included. NEW: the label on the bridge, \"Translate + implement\".",
+      "Three challenges, each as what exists and what is needed. Guidelines for rigor and reproducibility exist; what is needed is practices that researchers can implement. Research methodologies advance rapidly; researchers struggle to keep up, and that creates new R-cubed issues and makes existing ones worse. Training programs exist for students; what is needed is systematic training for the current workforce, the people who shape today's research and tomorrow's workforce. That is the place of DAIR-3: teams of faculty and research staff.\n\nBASE: the title, the two headings and the three rows (slide 3). CHECK: the second row reads in the base deck \"Researchers struggling to keep up, which creates new R3 issues and exacerbating existing ones\"; the verbs are corrected here. This slide replaces three slides of the earlier candidate: the agenda, \"What gaps we aim to fill\" and \"Why train teams of current researchers\".",
+      "Click. The current issue. Cognitive engines, that is, large language models and agents, are now part of everyday research. Two issues come with them. LLM accuracy: no trained model has zero chance of error; the second demonstration shows why. Cognitive offloading: researchers hand reasoning to the tool and check less. What is needed is better use of cognitive engines, and four words name it: verification, attribution, trust and veracity. They return in the second demonstration and in the discussion.\n\nNEW: this row, at the speaker's request of December 15, 2026 (\"Add LLM accuracy and cognitive offloading as current issue\"; \"better use of cognitive engines\"; \"verification, attribution, trust & veracity\"). The term \"cognitive engines\" is the speaker's; it stands in place of \"AI\" in the text that this deck adds. CHECK: the gloss in parentheses and the two one-line descriptions were drafted for this deck. The first is the title of the slide on the inequality; the second has no source yet.",
     ],
   });
 
-  D.use("split", {
-    id: "teams", section: "The program", kicker: "Whom we train", title: "Why train teams of current researchers", photo: "photo_teams",
-    lines: [
-      { head: "Faculty shape the study." },
-      { head: "Research staff shape the workflow “on the ground”." },
-      { head: "They provide complementary perspectives and skills to shape the current research practices." },
-      { head: "They also need to train the future research workforce." },
-      { head: "But they have *few dedicated upskilling opportunities*.", close: true },
+  // Slide 4 of the base deck. It takes the place of the slide of eight units.
+  D.use("matrix", {
+    id: "issues", section: "The program", kicker: "The curriculum",
+    title: "R^3^ issues in our curriculum, and *what we address*",
+    heads: ["R³ issue", "What we address"], labelWidth: 520, size: 31,
+    rows: [
+      { label: "Using and sharing data ethically", tag: "Shown today", cells: ["Data representation and missingness, appropriate consent, potential harms of a study. Data sharing terms and approaches."] },
+      { label: "Whether the analysis supports the claim", cells: ["Pre-define the population, comparison and analysis. Justify predictors and report model performance. Check what each study measured before pooling results."] },
+      { label: "Catching machine-generated error", tag: "Shown today", cells: ["Check claims against sources and test code. Record what the model or agent produced and what a researcher verified."] },
+      { label: "Reproducing analysis", tag: "Shown today", cells: ["Document data sources and variable definitions. Save all components of a workflow and the environment for reproduction."] },
     ],
-    notes: [
-      "We train people who are already doing research. Faculty decide the design of the study.\n\nBASE: the five statements and the photograph.",
-      "Click. Research staff decide how the work is actually done.",
-      "Click. Together they bring complementary perspectives and skills, and they shape how research is done today.",
-      "Click. They are also the people who train the next research workforce.",
-      "Click. And yet few upskilling opportunities are made for them. That is the place of DAIR-3.\n\nCHECK: the base deck reads \"little dedicated upskilling opportunities\"; this slide reads \"few\".",
-    ],
+    notes:
+      "Four issues of rigor and reproducibility, and what the curriculum does about each. Using and sharing data ethically: representation and missingness, appropriate consent, the potential harms of a study, and the terms and approaches of data sharing. Whether the analysis supports the claim: pre-define the population, the comparison and the analysis; justify predictors and report model performance; check what each study measured before pooling results. Catching machine-generated error: check claims against sources and test code; record what the model or agent produced and what a researcher verified. That last sentence is verification and attribution. Reproducing analysis: document data sources and variable definitions; save every component of the workflow and the environment. Three of the four are shown today: ethics, then the two demonstrations.\n\nBASE: the two headings, the four issues and the four texts (slide 4). CHECK: two issues are corrected in spelling: \"Whether the analysis support the claim\" and \"Catching machine generated error\" in the base deck. NEW: the three marks \"Shown today\", which answer Jing Liu's earlier request to highlight what the demonstrations show. This slide replaces the slide of eight units and three years; the Jackson Heart Study unit is no longer shown.",
   });
 
   D.use("stages", {
@@ -115,9 +115,8 @@
     ],
   });
 
-  // Reach, participants and projects on one slide (three slides of the earlier candidate). One step: every mark starts at once.
   D.use("snapshot", {
-    id: "reach", section: "The program", kicker: "Reach and participants", title: "Six bootcamps and *225 trainees* in three years",
+    id: "reach", section: "The program", kicker: "Reach and participants", title: "*225 trainees* in 2024–2026",
     cohorts: { cap: "Trainees by year", unit: "One dot is one trainee", groups: [{ label: "2024", n: 67 }, { label: "2025", n: 69 }, { label: "2026", n: 89 }] },
     stat: { num: 58, text: "institutions represented" },
     roles: { cap: "Professional roles", rows: [{ label: "Faculty", pct: 36 }, { label: "Staff", pct: 22 }, { label: "Postdocs and graduate students", pct: 40 }] },
@@ -126,12 +125,13 @@
       cap: "Primary research area",
       rows: [{ label: "Clinical or healthcare research", pct: 35 }, { label: "Population / epidemiology", pct: 23 }, { label: "Omics", pct: 16 }, { label: "Molecular / cellular research", pct: 8 }, { label: "Physiology", pct: 8 }, { label: "Other", pct: 10, quiet: true }],
     },
-    projects: { cap: "Implementation projects\n2024 and 2025 cohorts", total: 82, parts: [{ n: 47, label: "Biomedical research" }, { n: 22, label: "Research resources" }, { n: 13, label: "Teaching" }] },
+    note: "Primary research areas span the entire range of biomedical research, *from omics to epidemiology*.",
     notes:
-      "The program in numbers; everything arrives at once, so speak over it. Six bootcamps in three years: 67, 69 and 89 trainees, 225 in all, from 58 institutions. By role: faculty 36 percent, staff 22 percent, postdocs and graduate students 40 percent. That is the team model: the people who design studies and the people who run them. The number to dwell on: 89 percent were at public research universities. By research area, clinical and healthcare research leads, then population research and epidemiology, then omics. And the first two cohorts carried out 82 implementation projects; we come back to them after the demonstrations.\n\nBASE: every number and label (67 + 69 + 89 = 225; 47 + 22 + 13 = 82; 89%, 10% and 1% from the sentence \"89% were at public research universities, 10% at private research universities and 1% at liberal arts colleges\"). NEW: this slide, which joins three slides of the earlier candidate (reach, who participated, projects) at the speaker's request of December 15, 2026; the title; the bars, all on one scale. CHECK: the three roles add to 98 percent in the base deck. CHECK: the base deck names no cohort and no number of trainees for the percentages. CHECK: the base title reads \"from more than 50 institutions\"; the slide gives the number of the base deck, 58. The research areas are in order of size with \"Other\" last; the base deck lists omics before population research.",
+      "The trainees in numbers; everything arrives at once, so speak over it. 225 trainees in three years: 67, 69 and 89, from 58 institutions. By role: faculty 36 percent, staff 22 percent, postdocs and graduate students 40 percent. That is the team model: the people who design studies and the people who run them. The number to dwell on: 89 percent were at public research universities; the others were at private research universities and liberal arts colleges. Primary research areas span the entire range of biomedical research, from omics to epidemiology.\n\nBASE: the title, the three roles with their percentages, the 89 percent and the sentence on research areas (slide 6), which reads there \"Primary research area span the entire range of biomedical research from -omics research to epidemiology\". CHECK: version 4 does not carry four things that stand here from versions 2 and 3: the three cohorts (67 + 69 + 89 = 225), the 58 institutions (version 4: \"more than 50 institutions\"), the 10 and 1 percent of the other institutions, and the six percentages of research areas. Remove any of them if the team dropped it on purpose. CHECK: the three roles add to 98 percent. Not here: the photograph of slide 6 of the base deck, and the implementation projects, which now have their own slide after the demonstrations.",
   });
 
   // ------------------------------------------------------------------ pedagogy: the design of the curriculum
+  // Four slides that the base deck does not have. The speaker chose to keep them (December 15, 2026).
   D.use("alignment", {
     id: "three", section: "Curriculum design", kicker: "How the curriculum is designed",
     title: "Every lesson states *three things*. They must describe the same course.",
@@ -153,16 +153,16 @@
     source: AIDCIF + ". After Mager (1962), Biggs (1996), Wiggins and McTighe (2005).",
     notes: [
       "This is the theory under the curriculum. Every lesson states three things. Outcomes: what the trainee will be able to do. Tasks: what makes that performance visible. Criteria: how the evidence is judged.\n\nNEW: this slide. Source: AID-CIF, section \"Implementation considerations: the curriculum specification\" (outcomes, tasks and evaluative criteria). The definitions are shortened from that section. NEW: the QR code, top right, opens the paper at https://arxiv.org/abs/2612.00952.",
-      "Click. When the three agree, they describe one course. In the DAIR-3 curriculum document they are the learning objectives, the assessment instrument and the evaluation rubric of each lesson. Constructive alignment is an old idea: Mager, Biggs, Wiggins and McTighe. What is new is that an AI agent has to be given it in writing.\n\nCHECK: \"Learning objectives, Assessment instrument, Evaluation rubric\" are the headings of the 2026 curriculum document; every unit has all three.",
+      "Click. When the three agree, they describe one course. In the DAIR-3 curriculum document they are the learning objectives, the assessment instrument and the evaluation rubric of each lesson. Constructive alignment is an old idea: Mager, Biggs, Wiggins and McTighe. What is new is that an agent has to be given it in writing.\n\nCHECK: \"Learning objectives, Assessment instrument, Evaluation rubric\" are the headings of the 2026 curriculum document; every unit has all three.",
       "Click. Four ways the three stop agreeing. An outcome that is stated and never assessed. An outcome that is assessed and never stated. An outcome that asks for reasoning, with a task that can be solved by recall. An assessment that emphasizes what instruction did not. Each one is a relation between documents, so each one can be audited.\n\nNEW. Source: AID-CIF, table \"Failures of alignment\" (four of its six rows, shortened).",
     ],
   });
 
-  D.use("slo", {
+  D.use("rewrites", {
     id: "slo", section: "Curriculum design", kicker: "Learning outcomes",
     title: "An outcome that can be observed has *four parts*",
     qr: AIDCIF_QR,
-    weakLabel: "As often written", strongLabel: "Rewritten", stamps: ["Not observable", "Not measurable"],
+    weakLabel: "As often written", strongLabel: "Rewritten",
     parts: [
       { name: "Verb", def: "A response that a scorer can point to." },
       { name: "Content", def: "The boundary of the outcome." },
@@ -172,50 +172,38 @@
     examples: [
       {
         weak: "Understand reproducible workflows.", weakVerb: "Understand",
-        verdict: [["bad", "names a process; no response"], ["meh", "a topic with no boundary"], ["bad", "none stated"], ["bad", "none stated"]],
         strong: [["k", "Given a colleague’s analysis repository,"], ["", " "], ["v", "rebuild"], ["", " "], ["c", "its computational environment"], ["", " and "], ["v", "rerun"], ["", " "], ["c", "the pipeline"], ["", " "], ["s", "so that every reported number matches the original."]],
-        found: ["rebuild, rerun", "environment, pipeline", "a colleague’s repository", "every number matches"],
         origin: "Illustration drafted for this briefing",
       },
       {
         weak: "Be aware of ethical issues in data science.", weakVerb: "Be aware of",
-        verdict: [["bad", "awareness cannot be scored"], ["meh", "a topic with no boundary"], ["bad", "none stated"], ["bad", "none stated"]],
         strong: [["k", "Given a study proposal that uses county-level vital statistics,"], ["", " "], ["v", "identify"], ["", " "], ["c", "ethical concerns in the secondary use of the data"], ["", ": "], ["s", "at least three, each with the stakeholders that it affects."]],
-        found: ["identify", "secondary use of data", "a study proposal", "three, with stakeholders"],
         origin: "Illustration drafted for this briefing",
       },
       {
         weak: "Appreciate the limits of large language models.", weakVerb: "Appreciate",
-        verdict: [["bad", "names an attitude; no response"], ["meh", "a topic with no boundary"], ["bad", "none stated"], ["bad", "none stated"]],
         strong: [["v", "Apply"], ["", " "], ["c", "the four-type invalidation taxonomy (factual, logical, normative, and structural)"], ["", " "], ["k", "to concrete scenarios involving the NCHS vital statistics database,"], ["", " and "], ["v", "identify"], ["", " "], ["c", "the appropriate verification strategy"], ["", " "], ["s", "for each type."]],
-        found: ["apply, identify", "four-type taxonomy", "NCHS scenarios", "a strategy for each type"],
         origin: "DAIR³ 2026 curriculum, Unit 7",
       },
     ],
     notes: [
-      "Start with an outcome as it is often written: understand reproducible workflows. Every syllabus has one. Ask the room: how would you know that a trainee has it?\n\nNEW: this slide. Source: AID-CIF, section \"Learning outcomes\": an outcome that an agent can serve has an observable verb, specific content, the conditions of performance and a criterion of success. The QR code, top right, opens the paper.",
-      "Click. Examine it against the four parts. Understand names a process inside the trainee's head, and no response that a scorer can point to. The content is a topic with no boundary. No conditions. No criterion. So it is not observable, and it is not measurable. A caution from the paper: no verb is banned. The defect is a process with no stated response.",
-      "Click. Rewritten. Given a colleague's repository, the condition. Rebuild and rerun, verbs with a visible response. The environment and the pipeline, the content. Every reported number matches, the criterion. Now two instructors would grade the same work the same way.\n\nNEW and CHECK: this rewrite is an illustration drafted for this briefing. It is not in the curriculum document.",
-      "Click. A second one: be aware of ethical issues. Awareness cannot be scored.",
-      "Click. Rewritten: given a study proposal that uses county-level vital statistics, identify at least three ethical concerns in the secondary use of the data, each with the stakeholders it affects.\n\nNEW and CHECK: an illustration drafted for this briefing. It follows the assessment instrument of Unit 1 (\"Identify at least three ethical concerns when projecting underweight newborns and infant mortality by county\").",
-      "Click. A third: appreciate the limits of large language models. An attitude, with no response.",
-      "Click. And this one is in the 2026 curriculum as written, Unit 7: apply the four-type invalidation taxonomy to concrete scenarios involving the NCHS vital statistics database, and identify the appropriate verification strategy for each type.\n\nBASE of the sentence: curriculum/unit7_LLMs.tex, learning objective 2, word for word. CHECK: the assignment of its phrases to the four parts was made in drafting. \"For each type\" is marked as the criterion; the rubric of the unit carries the rest of the standard.",
+      "Three outcomes as they are often written: understand reproducible workflows, be aware of ethical issues in data science, appreciate the limits of large language models. Every syllabus has them. Ask the room: how would you know that a trainee has it? An outcome that can be observed has four parts, the four under the list: a verb with a response that a scorer can point to, content with a boundary, conditions, and a criterion. A caution from the paper: no verb is banned. The defect is a process with no stated response.\n\nNEW: this slide. Source: AID-CIF, section \"Learning outcomes\": an outcome that an agent can serve has an observable verb, specific content, the conditions of performance and a criterion of success. The QR code, top right, opens the paper. Changed on December 15, 2026 at the speaker's request: the three examples stand side by side and the slide has two steps; the earlier candidate examined them one at a time, in seven steps, with the stamps \"Not observable\" and \"Not measurable\".",
+      "Click. The three, rewritten; the colors are the four parts. Given a colleague's repository, the condition. Rebuild and rerun, verbs with a visible response. The environment and the pipeline, the content. Every reported number matches, the criterion. Now two instructors would grade the same work the same way. The second: given a study proposal that uses county-level vital statistics, identify at least three ethical concerns in the secondary use of the data, each with the stakeholders it affects. The third is in the 2026 curriculum as written, Unit 7; it comes back in the second demonstration.\n\nNEW and CHECK: the first two rewrites are illustrations drafted for this briefing; they are not in the curriculum document. The second follows the assessment instrument of Unit 1 (\"Identify at least three ethical concerns when projecting underweight newborns and infant mortality by county\"). BASE of the third: curriculum/unit7_LLMs.tex, learning objective 2, word for word. CHECK: the assignment of its phrases to the four parts was made in drafting. \"For each type\" is marked as the criterion; the rubric of the unit carries the rest of the standard.",
     ],
   });
 
   D.use("admissible", {
     id: "admissible", section: "Curriculum design", kicker: "Why it matters now",
-    title: "AI tutors personalize. The specification keeps every path *inside the course*.",
+    title: "Cognitive engines personalize. The specification keeps every path *inside the course*.",
     states: [
       { tag: "Without a specification", head: "As many curricula as learners", text: "An agent that is given a vague outcome must invent the missing parts." },
       { tag: "With a specification", head: "Paths differ. Every path stays admissible.", text: "Examples, language, order and pace can vary. The outcome, its conditions and its criterion do not." },
     ],
     labels: { start: "Lesson", end: "Outcome", set: "Admissible set" },
-    quote: "“An agent given that sentence must invent the missing parts, each invention being a curricular decision made without authority.”",
     source: AIDCIF,
     notes: [
-      "Why this matters now. A human instructor carries much of a course in their head. An AI tutor composes its answer at the moment of use, from a model trained without reference to the course. Give it a vague outcome and every learner gets a different course.\n\nNEW: this slide. Source: AID-CIF, sections \"Structural coherence as an invariant\" and \"Learning outcomes\". The drawing is a schematic of the admissible set; it shows no data.",
-      "Click. With a specification, personalization is still free to vary examples, language, order and pace. What it cannot do is leave the course. This is the condition for taking DAIR-3 online with AI support, and it is the reason we revised the outcomes before building the virtual course.\n\nThe quotation is from AID-CIF, section \"Learning outcomes\", word for word.",
+      "Why this matters now. A human instructor carries much of a course in their head. A tutor built on a cognitive engine composes its answer at the moment of use, from a model trained without reference to the course. Give it a vague outcome and every learner gets a different course.\n\nNEW: this slide. Source: AID-CIF, sections \"Structural coherence as an invariant\" and \"Learning outcomes\". The drawing is a schematic of the admissible set; it shows no data.",
+      "Click. With a specification, personalization is still free to vary examples, language, order and pace. What it cannot do is leave the course. This is the condition for taking DAIR-3 online with the support of cognitive engines, and it is the reason we revised the outcomes before building the virtual course.\n\nRemoved from the slide on December 15, 2026 at the speaker's request, for the voice if wanted: \"An agent given that sentence must invent the missing parts, each invention being a curricular decision made without authority.\" (AID-CIF, section \"Learning outcomes\", word for word).",
     ],
   });
 
@@ -225,34 +213,30 @@
     items: [
       { name: "Curricular coherence", art: "coherence", text: "Every lesson states its learning outcomes, one or several. Every assessment item attaches to one of them and has a banded rubric." },
       { name: "Verification by several agents", art: "agents", text: "In learner mode, critics check each reply of the tutor against the outcomes of the lesson. In researcher mode, independent agents examine a draft before it is used." },
-      { name: "Written assignments with AI-assisted grading", art: "grading", text: "Trainees submit written work. AI proposes a score, a rubric band and feedback. The instructor confirms or amends." },
+      { name: "Written assignments with assisted grading", art: "grading", text: "Trainees submit written work. A cognitive engine proposes a score, a rubric band and feedback. The instructor confirms or amends." },
       { name: "Measures of metacognition", art: "meta", note: "Schematic. It shows no data.", text: "Each trainee is compared with the cohort, for one lesson or for the whole course." },
       { name: "Visual maps and agile navigation", art: "map", text: "The course is a map. A trainee sees where they are and reaches any lesson in one step." },
     ],
     notes: [
       "ALICE is the platform where trainees meet the curriculum. Five things it does. First, coherence: every lesson states its learning outcomes, and a lesson can have several. Every assessment item attaches to one specific outcome, and every item has a banded rubric. The triangle of three slides ago is built into the platform.\n\nNEW: this slide; the base deck has only the title \"Interactive system: ALICE\". Sources: the speaker's list of five capabilities; for capability 1, the manuscript \"From elenchus to explanation\", section \"The alignment chain\" (\"every assessment item attaches to a specific SLO. The lesson at large is too coarse an attachment\"). The drawing shows one lesson with three outcomes and five items as an example; the speaker stated on December 14, 2026 that a lesson can have several outcomes. The expansion of the name, Adaptive Learning Intelligence via Cognitive Engines, was given by the speaker.",
       "Click. Second, verification by several agents. One agent writes; independent critics examine the draft; a harmonizer reconciles them; every critique is kept on record. In learner mode the critics check the tutor: did it question first, and explain only once the outcome was demonstrated? In researcher mode the same pattern examines a draft before it is used.\n\nSource for learner mode: \"From elenchus to explanation\", sections \"Two policies, one platform\" and \"Adversarial review of the gate\". CHECK: the sentence on researcher mode was drafted from the speaker's list; no document was read for it. CHECK: in the deployed learner mode the review is advisory (verdicts are recorded and the draft is delivered); the drawing therefore shows a record and no revision loop.",
-      "Click. Third, written assignments. The trainee submits; the work is sealed; AI proposes a score, a rubric band and feedback for each item; the instructor confirms or amends, and closes the round. A resubmission opens a new round.\n\nSource: \"From elenchus to explanation\", section \"The evidence workflow\".",
+      "Click. Third, written assignments. The trainee submits; the work is sealed; a cognitive engine proposes a score, a rubric band and feedback for each item; the instructor confirms or amends, and closes the round. A resubmission opens a new round.\n\nSource: \"From elenchus to explanation\", section \"The evidence workflow\".",
       "Click. Fourth, measures of metacognition: each trainee compared with the cohort, for one lesson or for the whole course.\n\nCHECK: drafted from the speaker's list; no document was read for it. The drawing is a schematic and shows no data. Replace it with a screenshot if one is available.",
       "Click. Fifth, visual maps and agile navigation: the course as a map, with the trainee's position on it. Then go to the live system.\n\nCHECK: drafted from the speaker's list; no document was read for it. A screenshot of the real map would be stronger than this drawing.",
     ],
   });
 
-  // ------------------------------------------------------------------ the data challenge
-  // The answers to the question sent before the bootcamp. Adapted from the talk "The Flaws of Others"
+  // ------------------------------------------------------------------ hands-on activities
+  // Slide 7 of the base deck, a placeholder there ("Hands-on activities throughout the summer school. Example: Texas birth rate
+  // data: showcasing the complexity of seemingly simple data"). The answers are adapted from the talk "The Flaws of Others"
   // (UT Health San Antonio, December 2026), slides "nineteen" and "spread"; the counts are in the order of that talk.
   const COUNTS = ["112,565", "113,310", "29,124", "112,565", "112,565", "95,708", "112,565 or 43,453", "112,565", "180,103", "1,387", "1,800,103", "112,565", "34,267", "6", "6", "113,310", "112,565", "113,310", "108,770"];
 
-  // The board and the spread on one slide (two slides of the earlier candidate; the slide on the challenge itself was removed).
   D.use("answers", {
-    id: "answers", section: "Data challenge", kicker: "Pre-bootcamp data challenge · Texas birth data · the first hour of the bootcamp",
+    id: "answers", section: "Hands-on", kicker: "Hands-on activities throughout the summer school · example: Texas birth rate data",
     title: "Why is reproducibility *so hard?*",
     label: "The question, sent before the bootcamp",
     question: "How many live births occurred in Texas in 1969 to mothers residing in Texas?",
-    lines: [
-      "*Nineteen analysts.* The same file. The same data dictionary. The same source code.",
-      "Seven agree on *112,565*.\nThere are *eleven* different answers.",
-    ],
     answers: COUNTS, modal: "112,565", decades: 7,
     range: "Range: 6 to 1,800,103", ratio: "about 300,000×",
     close: {
@@ -260,49 +244,20 @@
       text: "No field of the file says “live birth”, and “residing in Texas” has three readings in the data dictionary.",
     },
     notes: [
-      "Before the bootcamp every participant receives a data challenge on Texas birth records, and with it one question: how many live births occurred in Texas in 1969 to mothers residing in Texas? In the first hour of the bootcamp they find all the answers side by side. Read the question aloud. Nineteen analysts; everyone opened the same file, with the same data dictionary and the same source code.\n\nADAPTED from the talk \"The Flaws of Others\" (UT Health San Antonio, December 2026), slides \"nineteen\" and \"spread\": the question, the nineteen counts, the plot, the range and the ratio. The question is item R3 of data_challenge/Assessment.tex, and Unit 7, Block B, returns to it. NEW: one slide in place of two, and the removal of the slide that described the challenge itself, at the speaker's request of December 15, 2026; the title, from the speaker's description of the first hour (\"Why is reproducibility so hard?\"); the tiles that turn like a departures board. The analyst who reported two numbers is shown one place later than in the San Antonio talk, so that both numbers stay in one row.\n\nCHECK: the source of the nineteen counts. The notes of the San Antonio talk say that they come from the ELEVATE workshop (nineteen instructors, each one working with a language model). If the board should show the answers of a DAIR-3 cohort, replace the list COUNTS in deck.js. CHECK: \"the same source code\" follows the speaker's description of the challenge.",
-      "Click. Every answer goes to its place on one axis, logarithmic, from one to ten million. Each dot is an analyst. Seven agree on 112,565; the tower is that answer and its near neighbors. Two analysts reported six births in Texas in 1969. The range is 6 to 1,800,103: a ratio of about 300,000. Eleven different answers to one question about one file. So the first question of the bootcamp is theirs: why so many?\n\nADAPTED: \"Seven agree on 112,565. Eleven different answers.\" Eleven counts the distinct values, the second number of the analyst who reported two (43,453, the hollow dot) included. NEW: the tiles travel to the axis and become the dots.",
-      "Click. The dataset did not support the question, yet it was answered by humans and machines. The file has no flag for a live birth; it is the absence of certain mortality indicators, which were encoded differently across years. And \"residing in Texas\" has three readings: the resident flag, the place-of-residence field and the reporting-area field. Three readings, three counts. Nobody wrote back that the question needed a decision before it could be answered, and a count that does not state its decisions cannot be reproduced. The bootcamp starts here: in Unit 7 each team returns to this count and delivers annotated code that explains each decision.\n\nThe sentence on the band was given by the speaker on December 15, 2026; it replaces \"The variance is in the interpretation, and the interpretation was never written down.\" NEW: the line under it, shortened from the two reasons of the earlier candidate (source: the notes of the San Antonio talk, and curriculum/unit7_LLMs.tex, Block B). CHECK: the DAIR-3 curriculum speaks of \"different correct implementations\" and of \"the most defensible interpretation\"; the band now says that the dataset did not support the question.",
+      "Before the bootcamp every participant receives a data challenge on Texas birth records, and with it one question: how many live births occurred in Texas in 1969 to mothers residing in Texas? In the first hour of the bootcamp they find all the answers side by side. Read the question aloud. Nineteen analysts; everyone opened the same file, with the same data dictionary and the same source code.\n\nBASE: slide 7 of version 4, a placeholder there: \"Hands-on activities throughout the summer school. Example: Texas birth rate data: showcasing the complexity of seemingly simple data\". The kicker follows it; the title is the speaker's. ADAPTED from the talk \"The Flaws of Others\" (UT Health San Antonio, December 2026), slides \"nineteen\" and \"spread\": the question, the nineteen counts, the plot, the range and the ratio. The question is item R3 of data_challenge/Assessment.tex, and Unit 7, Block B, returns to it. NEW: one slide in place of two, and the removal of the slide that described the challenge itself, at the speaker's request of December 15, 2026; the title, from the speaker's description of the first hour (\"Why is reproducibility so hard?\"); the tiles that turn like a departures board. The analyst who reported two numbers is shown one place later than in the San Antonio talk, so that both numbers stay in one row.\n\nRemoved from the slide on December 15, 2026 at the speaker's request, for the voice: \"Nineteen analysts. The same file. The same data dictionary. The same source code.\" and \"Seven agree on 112,565. There are eleven different answers.\"\n\nCHECK: the source of the nineteen counts. The notes of the San Antonio talk say that they come from the ELEVATE workshop (nineteen instructors, each one working with a language model). If the board should show the answers of a DAIR-3 cohort, replace the list COUNTS in deck.js. CHECK: \"the same source code\" follows the speaker's description of the challenge.",
+      "Click. Every answer goes to its place on one axis, logarithmic, from one to ten million. Each dot is an analyst. Seven agree on 112,565; the tower is that answer and its near neighbors. Two analysts reported six births in Texas in 1969. The range is 6 to 1,800,103: a ratio of about 300,000. Eleven different answers to one question about one file. Why so many? The dataset did not support the question, yet it was answered by humans and machines. The file has no flag for a live birth; it is the absence of certain mortality indicators, which were encoded differently across years. And \"residing in Texas\" has three readings: the resident flag, the place-of-residence field and the reporting-area field. Three readings, three counts. Nobody wrote back that the question needed a decision before it could be answered, and a count that does not state its decisions cannot be reproduced. The bootcamp starts here: in Unit 7 each team returns to this count and delivers annotated code that explains each decision.\n\nOne step since December 15, 2026 (the plot and the band had a step each). Eleven counts the distinct values, the second number of the analyst who reported two (43,453, the hollow dot) included. NEW: the tiles travel to the axis and become the dots. The sentence on the band was given by the speaker on December 15, 2026; it replaces \"The variance is in the interpretation, and the interpretation was never written down.\" NEW: the line under it, shortened from the two reasons of the earlier candidate (source: the notes of the San Antonio talk, and curriculum/unit7_LLMs.tex, Block B). CHECK: the DAIR-3 curriculum speaks of \"different correct implementations\" and of \"the most defensible interpretation\"; the band now says that the dataset did not support the question.",
     ],
   });
 
-  // ------------------------------------------------------------------ the curriculum
-  // The eight units and the three years on one slide (two slides of the earlier candidate).
-  D.use("hive", {
-    id: "curriculum", section: "The curriculum", kicker: "The curriculum", title: "Eight units, *revised every year*",
-    markLabel: "Shown today", flipLabel: "Turned over: what trainees do",
-    units: [
-      { name: "Responsible conduct and ethics", does: "Evaluate consent, representation and potential harms.", mark: true },
-      { name: "Data management", does: "Document variables, provenance and conditions for sharing." },
-      { name: "Rigorous statistical design", does: "Define the population, comparison and analysis." },
-      { name: "Interpretable predictive models", does: "Justify features and report model performance." },
-      { name: "Reproducible workflows", does: "Version code and rebuild the analysis environment.", mark: true },
-      { name: "Data integration and meta-analysis", does: "Assess whether findings can be combined across studies." },
-      { name: "Large language models and agents", does: "Check model outputs and document human review.", mark: true },
-      { name: "Jackson Heart Study", does: "Use cohort documentation to interpret variables.", mark: true },
-    ],
-    years: [
-      { year: "2024", head: "Launched the bootcamps", text: "Introduced the core curriculum and the digital learning system. Added content on large language models." },
-      { year: "2025", head: "Refined preparation and assessment", text: "Revised learning objectives, assessments and pre-bootcamp materials. Expanded the curriculum to include agentic systems." },
-      { year: "2026", head: "Added a common data challenge", text: "Relaunched a newly designed digital learning system." },
-    ],
-    notes: [
-      "Eight units, from responsible conduct to the Jackson Heart Study. The four marked units are the ones shown today: ethics, reproducible workflows, large language models, and the Jackson Heart Study. On the left, what changed each year. 2024: the first bootcamps, with the core curriculum, the digital learning system, and content on large language models from the start. 2025: we revised the learning objectives, the assessments and the pre-bootcamp materials, and expanded the curriculum to include agentic systems. 2026: a common data challenge for everyone, the one you just saw, and the digital learning system relaunched with a new design; that system is ALICE. The revision of 2025 followed the method of the slides on outcomes, tasks and criteria.\n\nBASE: the eight titles, the eight descriptions and the three rows of years (as revised by the speaker on December 14, 2026). NEW: one slide in place of two, at the speaker's request of December 15, 2026; the title. Placed after the data challenge and directly before the demonstrations, the order proposed by Jing Liu (pedagogy, ALICE, pre-bootcamp challenge, curriculum overview, demos, then JHS). NEW: the mark \"Shown today\" on units 1, 5, 7 and 8, from the comment of Jing Liu (\"highlight the units that we will show in the demo: ethics, LLM, workflow, JHS\"). CHECK: that these are the four.",
-      "Click. Every cell turns over. The front is the topic; the back is what a trainee does. Each of these is a verb that we can observe, as the slides on outcomes asked. The four marked units come next.",
-    ],
-  });
-
-
-  // ------------------------------------------------------------------ demos
-  D.use("demo", {
-    id: "demo-ethics", section: "Demonstrations", n: 1, of: 3, title: "AI ethics",
-    lead: "Unit 1 · Responsible conduct and ethics",
-    notes: "The first demonstration. The three slides that follow belong to it: what trainees bring to the ethics sessions, the three questions the sessions build on, and what the room said about generative AI.\n\nBASE: the title \"Demo: AI ethics\". CHECK: the presenter, and whether anything runs live here; the mark on the right reads \"LIVE DEMO\".",
+  // ------------------------------------------------------------------ AI ethics
+  D.use("section", {
+    id: "ethics", section: "AI ethics", kicker: "Unit 1 · Responsible conduct and ethics", title: "AI ethics",
+    notes: "The first of the three parts of the curriculum shown today. Two slides follow: what trainees bring to the ethics sessions, and the three questions that the sessions build on.\n\nBASE: the title (slide 8). It is a section title in the base deck, so the mark \"LIVE DEMO\" of the earlier candidate is gone. NEW: the line that names the unit.",
   });
 
   D.use("cloud", {
-    id: "ethics-words", section: "Demonstrations", kicker: "Demo 1 · AI ethics · where trainees start",
-    title: "Trainees arrive thinking about *privacy and compliance*",
+    id: "ethics-words", section: "AI ethics", kicker: "AI ethics · where trainees start",
+    title: "How trainees thought about *ethics*",
     question: "What comes to mind when you think about ethics in data science?",
     rows: [
       [["Privacy", 3], ["IRB", 2], ["Confidentiality", 2]],
@@ -311,89 +266,35 @@
       [["Beneficence", 1], ["Safety", 1], ["Reliability", 1], ["Informed consent", 1], ["Health equity", 1]],
     ],
     source: "Slido word cloud from two sessions: Ann Arbor (May 18, 2026, 45 participants) and San Antonio (June 8, 2026, 27 participants).",
-    notes: "At the start of the ethics session we ask one question: what comes to mind when you think about ethics in data science? The words arrive from the least frequent to the most frequent. Fairness, beneficence and health equity are there, in small type. The largest word is privacy, with IRB, confidentiality and protecting patient data around it. Trainees arrive thinking about privacy and compliance.\n\nBASE: the title, the question, the fifteen words, their three sizes, their rows and the source line. NEW: the order in which the words arrive, and the shape of the tiles.",
+    notes: "At the start of the ethics session we ask one question: what comes to mind when you think about ethics in data science? The words arrive from the least frequent to the most frequent. Fairness, beneficence and health equity are there, in small type. The largest word is privacy, with IRB, confidentiality and protecting patient data around it. Trainees arrive thinking about privacy and compliance.\n\nBASE: the title (slide 9 of version 4; versions 2 and 3 read \"Trainees arrive thinking about privacy and compliance\"), the question, the fifteen words, their three sizes, their rows and the source line. NEW: the order in which the words arrive, and the shape of the tiles.",
   });
 
   D.use("questions", {
-    id: "ethics-questions", section: "Demonstrations", kicker: "Demo 1 · AI ethics · the sessions",
-    title: "The ethics sessions build on *three questions*",
+    id: "ethics-questions", section: "AI ethics", kicker: "AI ethics · the sessions",
+    title: "We translate these concepts into *concrete practices*",
     from: "Ethics of Biomedical Data Science (Ann Arbor, May 2026) and Responsible Conduct of Research with AI (San Antonio, June 2026)",
     items: [
       { q: "How do core bioethical principles apply?", points: ["Autonomy, beneficence, nonmaleficence and justice", "Consent, privacy and secondary use of data", "Cases: the Havasupai, Henrietta Lacks, and the DAIR^3^ challenge with Texas birth data"] },
       { q: "How do principles expand in a sociotechnical systems framework?", points: ["Links among people, institutions and technology", "Effects on individuals and on populations", "Who the data represent, and who is left out"] },
       { q: "How are principles put into practice through governance?", points: ["Organizational, state and federal policy", "Community engagement and anticipatory governance", "Trainees draft a governance framework for public health data"] },
     ],
-    notes: [
-      "The two ethics sessions of 2026 build on three questions. First: how do the core bioethical principles apply? Autonomy, beneficence, nonmaleficence and justice; consent, privacy and the secondary use of data. The cases are the Havasupai, Henrietta Lacks, and our own data challenge with Texas birth data.\n\nBASE: all text on this slide. The third point of the first question reads in the base deck: \"Cases: the Havasupai, Henrietta Lacks, DAIR3 Challenge: using Texas birthrate data\".",
-      "Click. Second: how do the principles expand in a sociotechnical systems framework? The links among people, institutions and technology; effects on individuals and on populations; who the data represent, and who is left out.",
-      "Click. Third: how are principles put into practice through governance? Organizational, state and federal policy; community engagement and anticipatory governance. And the trainees draft a governance framework for public health data.",
-    ],
+    once: true,
+    notes:
+      "The two ethics sessions of 2026 build on three questions; they arrive together. First: how do the core bioethical principles apply? Autonomy, beneficence, nonmaleficence and justice; consent, privacy and the secondary use of data. The cases are the Havasupai, Henrietta Lacks, and our own data challenge with Texas birth data. Second: how do the principles expand in a sociotechnical systems framework? The links among people, institutions and technology; effects on individuals and on populations; who the data represent, and who is left out. Third: how are principles put into practice through governance? Organizational, state and federal policy; community engagement and anticipatory governance. And the trainees draft a governance framework for public health data.\n\nBASE: all text on this slide. The third point of the first question reads in the base deck: \"Cases: the Havasupai, Henrietta Lacks, DAIR3 Challenge: using Texas birthrate data\". One step since December 15, 2026, at the speaker's request (it had a step for each question).",
   });
 
-  D.use("polls", {
-    id: "genai-norms", section: "Demonstrations", kicker: "Demo 1 · AI ethics · what the room said",
-    title: "Trainees use generative AI often but lack *clear lab norms*",
-    bars: {
-      q: "How do you use generative AI in your research?", sub: "Top five of nine options. Select all that apply. 34 respondents.",
-      rows: [
-        { label: "Editing manuscripts for grammar or clarity", pct: 88 }, { label: "Writing emails or letters", pct: 71 }, { label: "Writing code", pct: 62 },
-        { label: "Summarizing literature", pct: 59 }, { label: "Creating images", pct: 32 },
-      ],
-    },
-    shares: {
-      q: "Have you discussed appropriate uses of LLMs with your lab or research group?", unit: "27 respondents. One mark is one respondent.",
-      rows: [
-        { pct: 15, n: 4, label: "Yes, and it is very clear how I should be using LLMs", tone: "alert" },
-        { pct: 52, n: 14, label: "Yes, but I am still uncertain about how to use LLMs appropriately" },
-        { pct: 33, n: 9, label: "No", tone: "quiet" },
-      ],
-    },
-    close: "DAIR^3^ trains faculty and staff together to *set norms in local settings*",
-    source: "Slido polls, Responsible Conduct of Research with AI session, UT San Antonio, June 8, 2026.",
-    notes: [
-      "In San Antonio we asked the room how they use generative AI in their research. Thirty-four people answered and could choose several options. Eighty-eight percent edit manuscripts with it. Seventy-one percent write emails or letters. Sixty-two percent write code. Fifty-nine percent summarize literature.\n\nBASE: the title, both questions, every label and every percentage, and the source line; its two counts of respondents stand here under the two questions.",
-      "Click. Then we asked: have you discussed appropriate uses of LLMs with your lab or research group? Fifteen percent said yes, and it is very clear how I should be using them. Fifty-two percent said yes, but I am still uncertain. A third said no.\n\nNEW and CHECK: the marks, one for each respondent. The base deck gives percentages of 27 respondents; 4, 14 and 9 respondents are the only whole numbers that give 15, 52 and 33 percent.",
-      "Click. This is the case for training faculty and staff together: the norm is set in the lab, by the people who work there.\n\nBASE: the sentence, word for word.",
-    ],
-  });
-
+  // ------------------------------------------------------------------ demonstrations
+  // The base deck has "Demo: generative AI" before "Demo: reproducible workflow". The speaker keeps the order below.
   D.use("demo", {
-    id: "demo-genai", section: "Demonstrations", n: 2, of: 3, title: "Generative AI",
-    lead: "Unit 7 · Large language models and agents",
-    notes: "Live demonstration. This slide stays up while it runs.\n\nBASE: the title \"Demo: generative AI\". CHECK: the presenter, and one line on what the room will see.",
-  });
-  // What trainees do with language models in Unit 7, and what the unit asks them to check. From curriculum/unit7_LLMs.tex.
-  D.use("pairs", {
-    id: "genai-tasks", section: "Demonstrations", kicker: "Demo 2 · Generative AI · Unit 7 in practice",
-    title: "Trainees use LLMs on real research tasks and *verify every output*",
-    cols: ["The task", "What trainees ask an LLM ensemble to do", "What we guide them to do"],
-    rows: [
-      { name: "Query a data dictionary", a: "Identify every field behind the Texas birth count, flag ambiguous wording, and write the query.", b: "Run the query, compare counts across teams, and deliver code that explains each decision." },
-      { name: "Critique their own model report", a: "Find claims in the methods that cannot be reproduced from the text, or that conflict with a stated limitation.", b: "Check each critique against the model code before accepting or rejecting it." },
-      { name: "Review an NIH grant", a: "Review a public proposal with one prompt for each of the five NIH review criteria.", b: "Compare with the actual panel summary: what the ensemble detected and what it missed." },
-      { name: "Draft Specific Aims", a: "Given a Jackson Heart Study question and three candidate aims, evaluate which is most defensible.", b: "Verify every claim against the published papers, revise, and write the disclosure statement." },
-    ],
-    close: {
-      head: "Every interaction is logged. Every failure is classified: *factual, logical, normative or structural*.",
-      text: "The log, a governance protocol and a disclosure statement are deliverables of the unit.",
-    },
-    notes: [
-      "What we teach in Unit 7, by example. Four tasks that trainees give to an ensemble of language models: several models answer, and each critiques the others. First, the data dictionary: identify every field behind the Texas birth count, flag ambiguous wording, write the query. Second, their own model report from Unit 4: find claims that cannot be reproduced from the text or that conflict with a stated limitation. Third, a public NIH proposal, with one prompt for each of the five review criteria. Fourth, a Specific Aims page on Jackson Heart Study data; the prompt we teach never says \"write my Specific Aims\". It gives the question, the prior work and three candidate aims, and asks which structure is most defensible.\n\nNEW: this slide, made on December 15, 2026 after the comment of Jing Liu (\"examples of what we ask students to use LLM to do and then what we guide them for\"). Source: curriculum/unit7_LLMs.tex, section \"AI Agents for Technical Tasks\" (Block B and the model report critique) and section \"AI Agents for Grant Review and Manuscript Preparation\" (Blocks A and B). The sentences are shortened from that text. CHECK: with the presenter of this demonstration, that these four are the examples to show.",
-      "Click. And what we guide them to do with each answer. Run the query and compare counts across teams; the deliverable is code that explains each decision. Check each critique against the model code before accepting or rejecting it. Compare the ensemble's review with the actual summary statement of the panel: what it detected, what it missed. Verify every claim about the Jackson Heart Study against the published papers, revise, and write the disclosure statement. One rule to say aloud: federal agencies prohibit uploading unpublished proposals to unapproved AI systems; the proposals used in class are public examples.\n\nSource: the same sections; the rule on unpublished proposals is in the introduction of the section on grant review.",
-      "Click. The frame around all four: every interaction with the ensemble is logged, and every failure of a model is classified as factual, logical, normative or structural, each with its own way of verification. The log, the governance protocol of the team and a disclosure statement fit for a publication are deliverables of the unit.\n\nSource: curriculum/unit7_LLMs.tex, section \"The Ethics of AI Agents\" (the four types of invalidation; assessment items 2, 4 and 9). The curriculum's word is \"invalidation\"; the slide says \"failure\".",
-    ],
-  });
-
-  D.use("demo", {
-    id: "demo-repro", section: "Demonstrations", n: 3, of: 3, title: "Reproducible workflow",
+    id: "demo-repro", section: "Demonstrations", n: 1, of: 2, title: "Reproducible workflow",
     lead: "Unit 5 · Reproducible workflows",
     links: [{ label: "Full set of slides:", url: "https://github.com/gjhunt/repro_course" }, { label: "For today:", url: "https://github.com/gjhunt/repro_course/blob/main/slides/00_goals.pdf" }],
-    notes: "Live demonstration. This slide stays up while it runs. The two links open in the browser.\n\nBASE: the title and the two links.",
+    notes: "The first demonstration. This slide stays up while it runs. The two links open in the browser. The two slides that follow hold its content.\n\nBASE: the title and the two links (slide 12). CHECK: the base deck has this demonstration after \"Demo: generative AI\"; the speaker keeps it first (December 15, 2026).",
   });
 
-  // The content of the third demonstration, from ../johann_demo.md ("Everyday Reproducibility": reproducibility and its goals).
+  // The content of the first demonstration, from ../johann_demo.md ("Everyday Reproducibility": reproducibility and its goals).
   D.use("honeycomb", {
-    id: "repro-goals", section: "Demonstrations", kicker: "Demo 3 · Reproducible workflow · what are we really trying to achieve?",
+    id: "repro-goals", section: "Demonstrations", kicker: "Demo 1 · Reproducible workflow · what are we really trying to achieve?",
     title: "Reproducibility has *six distinct goals*", backLabel: "GOAL",
     units: [
       { name: "Exactly reproducible", does: "The code produces every plot, table and number in the paper, from the most original data." },
@@ -415,7 +316,7 @@
   });
 
   D.use("discuss", {
-    id: "repro-everyday", section: "Demonstrations", kicker: "Demo 3 · Reproducible workflow · the focus of the unit",
+    id: "repro-everyday", section: "Demonstrations", kicker: "Demo 1 · Reproducible workflow · the focus of the unit",
     title: "Start with *everyday reproducibility*",
     head: "Most of these goals are readily achievable for *everyday projects*.",
     listCap: "The harder challenges",
@@ -434,45 +335,84 @@
     ],
   });
 
-  // ------------------------------------------------------------------ data for in-depth projects
-  // From ../JHS_Rigor_and_Reproducibility_Unit.pdf (Unit 8: "Rigor & Reproducibility with Jackson Heart Study Data", three pages).
-  D.use("feature", {
-    id: "jhs", section: "Data", kicker: "Powerful datasets that we leverage · Unit 8",
-    title: "Jackson Heart Study: comprehensive data for *in-depth projects*",
-    lead: "The study investigates genetic and environmental risk factors for cardiovascular disease in African American adults, paired with community outreach and biomedical research training.",
-    cards: [
-      { cap: "Theory to practice", head: "Units 1 to 7 on real data", text: "Trainees apply the data science skills of the earlier units directly to authentic Jackson Heart Study datasets." },
-      { cap: "Data architecture", head: "Exam cycles and codebooks", text: "Exams, follow-up, surveillance, biomarkers and multi-omics. Trainees match research questions to exact variables." },
-      { cap: "Research pathways", head: "Governance and ethics", text: "Proposals, data use agreements and repositories, so that scholars can launch their own projects." },
+  D.use("demo", {
+    id: "demo-genai", section: "Demonstrations", n: 2, of: 2, title: "Better use of *cognitive engines*",
+    lead: "Generative AI · Unit 7 · Large language models and agents",
+    points: [
+      "*Verification*: check each claim against the data and the sources.",
+      "*Attribution*: record what a model produced and what a researcher verified.",
+      "*Trust*: rely on an output as far as it has been checked.",
+      "*Veracity*: judge a statement by its evidence, however fluent the text.",
     ],
-    path: {
-      cap: "From data access to a scholar-led project",
-      steps: [
-        { head: "Proposal review", text: "To the JHS Publications and Presentations Subcommittee." },
-        { head: "Data use agreement", text: "Data request form, agreements, and human subjects ethics." },
-        { head: "Repository retrieval", text: "Approved data or specimens from a JHS or NIH repository." },
-        { head: "Scholar outcome", text: "A reproducible analysis, then a JHS project or manuscript." },
-      ],
-      foot: "Access taught: *JHS Coordinating Center*, *NIH BioLINCC*, *NIH dbGaP*",
-    },
+    notes: "The second demonstration. The subject is the better use of cognitive engines, and four words organize it. Verification: check each claim against the data and the sources. Attribution: record what a model produced and what a researcher verified. Trust: rely on an output as far as it has been checked. Veracity: judge a statement by its evidence, however fluent the text. The two slides that follow belong to it: why every output of a model is verified, and how several models check one another.\n\nBASE: the slide \"Demo: generative AI\" (slide 11), which reads \"Let's show one concrete example that the audience can follow during the presentation\". CHECK: that example is not chosen yet; the two slides that follow are this deck's proposal. NEW, at the speaker's request of December 15, 2026: the title, \"Better use of cognitive engines\", and the four words. CHECK: the four one-line glosses were drafted for this deck; the second follows slide 4 of the base deck (\"Record what the model or agent produced and what a researcher verified\").",
+  });
+  // Two slides adapted from the talk "The Flaws of Others" (UT Health San Antonio, December 2026): its slides S17 ("floor":
+  // no trained model has zero chance of error) and S18 ("foo": a model cannot audit itself). The base deck has neither.
+  D.use("theorem", {
+    id: "llm-floor", section: "Demonstrations", kicker: "Demo 2 · Cognitive engines · why every output is verified",
+    title: "No trained model has *zero chance of error*",
+    premises: [
+      { math: "q_{corp} > 0", gloss: "the corpus contains invalid statements" },
+      { math: "KL(Q || P_θ) < ∞", gloss: "the model stays within finite divergence of the corpus" },
+    ],
+    result: { math: "p_θ > 0", gloss: "the model assigns positive probability to invalid outputs" },
+    askLabel: "The question to ask", ask: "“Are its failure modes *acceptable*, and are they *visible*?”",
+    doThis: "Name the failure. Check for that one.", notThis: "Say only “Double-check it.” That names no failure.",
+    types: [
+      { name: "factual", text: "A variable named as a field that the file does not have." },
+      { name: "logical", text: "A rate denominator that contradicts the population of the research question." },
+      { name: "normative", text: "An answer to a question that cannot be answered from the data.", from: "The data challenge" },
+      { name: "structural", text: "A query for APGAR scores before 1977, when the file had no such columns." },
+    ],
+    source: "Gutiérrez (2025). A mathematical theory of discursive networks. arXiv:2507.06565",
     notes: [
-      "After the three demonstrations, the fourth unit shown today. The Jackson Heart Study investigates genetic and environmental risk factors for cardiovascular disease in African American adults, paired with community outreach and biomedical research training. It is the data set for in-depth projects, and the unit has been part of the curriculum since the first year.\n\nBASE: the title (\"Powerful datasets that we leverage: Jackson Heart Study: comprehensive data for in-depth projects\"). The sentence on the study is from JHS_Rigor_and_Reproducibility_Unit.pdf, page 1 (\"About the Jackson Heart Study\"), nearly word for word. The slide was rewritten from that file on December 15, 2026; the earlier version followed curriculum/unit8_JHS.tex.",
-      "Click. The three objectives of the unit. Theory to practice: apply the skills of Units 1 to 7 to authentic JHS datasets. Data architecture: the three longitudinal exams, annual follow-up, surveillance of cardiovascular events and mortality, clinical biomarkers, whole-genome and exome sequencing, and the TOPMed multi-omics; the hands-on exercise matches research questions to exact variables across exam cycles, using the codebooks. Research pathways: governance, ethics and repositories.\n\nSource: the same file, page 1 (\"Core unit objectives\") and page 2 (\"Mastering JHS Data Architecture & Codebooks\"). The text of the cards is shortened from those pages.",
-      "Click. From data access to a scholar-led project, in four steps: a manuscript or ancillary study proposal to the Publications and Presentations Subcommittee; the data request form, data use agreements and human subjects ethics; retrieval from the appropriate repository; and a reproducible analysis that becomes a project or a manuscript after the bootcamp. The unit teaches three access pathways: the JHS Coordinating Center, NIH BioLINCC for phenotype data and biospecimens, and NIH dbGaP for genotype and multi-omics data. From here to what trainees did after the bootcamp.\n\nSource: the same file, page 3 (\"From Data Access to Scholar Research Outcomes\"). CHECK with the Jackson State colleagues: the wording of the four steps, shortened here; the second step is headed \"Governance & Ethics\" in the file and \"Data use agreement\" on the slide, because the third card already carries the words governance and ethics.",
+      "One line of mathematics, in words first. Read each term as it arrives. The corpus contains invalid statements: it is human writing. The model stays within finite divergence of that corpus; that is what training on it means. Therefore the model assigns positive probability to invalid outputs. It is a property of the setting, and no product escapes it. Unit 7 opens with this: invalidation is mathematically inevitable in any output of a language model, so human verification is not optional.\n\nADAPTED from the talk \"The Flaws of Others\" (UT Health San Antonio, December 2026), slide S17 (\"floor\"): the title (without its number), the inequality, the three glosses, the question, the two rows and the four types. Two steps here; five in that talk. NEW: the inequality is drawn by the deck itself (no mathematics font), in the DAIR-3 look. The sentence on Unit 7 follows curriculum/unit7_LLMs.tex, introduction (\"mathematically inevitable in any LLM-generated output; human verification is therefore not optional\"). The citation at the bottom left is from the notes of that talk.",
+      "Click. Deployed systems add retrieval, verification and review, and that is the point: reliability cannot come from the model alone. So the question to ask of a model is whether its failure modes are acceptable, and whether they are visible. The instruction is the taxonomy. The reflex of a room is the word hallucination, which names only the first type. Name the failure, then check for that one. Factual: a variable named as a field that the file does not have. Logical: a rate denominator that contradicts the population of the research question. Normative: an answer to a question that cannot be answered from the data, which is what the room saw in the data challenge. Structural: a query for APGAR scores before 1977, when the file had no such columns. This is the outcome of Unit 7 that stood on the slide of learning outcomes, and each type has its own way of verification.\n\nADAPTED: the question and the rows DO THIS and NOT THIS, word for word from slide S17. The examples of that slide came from other parts of the San Antonio talk (the Florida iBudget case); here the factual, logical and structural examples are the NCHS examples of curriculum/unit7_LLMs.tex, section \"The Ethics of AI Agents\", block 2, shortened. The normative example is the one of slide S17 and points to the data challenge. CHECK: the curriculum gives another normative example (an LLM that reads racial disparities in birthweight as biological differences and not as the consequences of racism); replace the text if that one should be shown. CHECK: the wording of the three shortened examples.",
+    ],
+  });
+
+  D.use("loop", {
+    id: "llm-loop", section: "Demonstrations", kicker: "Demo 2 · Cognitive engines · the Flaws of Others loop",
+    title: "A model cannot audit itself.\n*Other vendors share fewer of its blind spots.*",
+    labels: { request: "Request", distribute: "Distribute", model: "LLM", assemble: "Assemble", differ: "Differ?", yes: "Yes", no: "No", verify: "Verify", respond: "Respond", again: "Add consensus instructions", rounds: "A fixed number of rounds; then report the disagreement." },
+    caption: "*Flaws of Others*: broadcast, cross-examination, harmonization, revision.",
+    head: "Blind spots are shared within a model family.",
+    noteLabel: "In Unit 7", note: "Teams run this loop on the Texas birth count, their own model report, a public NIH proposal and a Specific Aims page.",
+    doThis: "Give the draft to an approved model from another vendor.", notThis: "Ask a model to review its own work.",
+    notes: [
+      "The loop that Unit 7 teaches, the Flaws of Others. A request is distributed to several models; each produces an output; the outputs are assembled; if they differ, consensus instructions go back around. Broadcast, cross-examination, harmonization, revision. Agreement alone proves nothing: in the data challenge seven analysts agreed on an answer that cannot be justified. So the agreed answer is verified against the data and the sources before it goes out, and the number of rounds is fixed in advance; when the rounds run out, the disagreement is reported.\n\nADAPTED from the talk \"The Flaws of Others\" (UT Health San Antonio, December 2026), slide S18 (\"foo\"): the title (without its number), the loop with the step Verify before Respond, the line on the fixed number of rounds, the four words, and the moving tokens. Redrawn in the DAIR-3 look, with the models as hexagons. Two steps here; three in that talk. The curriculum names the same algorithm (curriculum/unit7_LLMs.tex, section \"AI Agents for Technical Tasks\": \"multiple agents independently produce outputs, each critiques the others' responses, and a harmonizer synthesizes the critiques\").",
+      "Click. Blind spots are shared within a model family, so the critics must come from elsewhere: the three models take three colors, three vendors. Do this: give the draft to an approved model from another vendor; approved, because the second vendor also needs clearance for the data. Never ask a model to review its own work. In Unit 7 the teams run this loop four times: on the Texas birth count, on their own model report from Unit 4, on a public NIH proposal, and on a Specific Aims page with Jackson Heart Study data. Every interaction is logged and every failure is classified with the four types of the slide before.\n\nADAPTED: the statement and the two rows, word for word from slide S18. Not carried over: the example \"The two mathematicians used models from two vendors\", which refers to an earlier part of that talk. NEW: the three colors of the models at this step, and the line \"In Unit 7\", which keeps on the slide the four tasks of the slide that this one replaces (source: curriculum/unit7_LLMs.tex, sections \"AI Agents for Technical Tasks\" and \"AI Agents for Grant Review and Manuscript Preparation\"). CHECK with Jing Liu: her comment of December 15 asked for examples of what trainees ask an LLM to do and what we guide them to do; the slide that answered it (id \"genai-tasks\") was replaced by these two, and its text is in the history of the repository.",
     ],
   });
 
   // ------------------------------------------------------------------ results
-  D.use("tally", {
-    id: "projects", section: "Results", kicker: "The year after", title: "What trainees did after the bootcamp",
-    total: { n: 82, text: "implementation projects by the 2024 and 2025 cohorts" },
-    parts: [{ n: 47, label: "Biomedical research projects" }, { n: 22, label: "Research-resource projects" }, { n: 13, label: "Teaching projects" }],
-    notes: [
-      "From data for in-depth projects to the projects themselves. The third component is the year after. The 2024 and 2025 cohorts carried out 82 implementation projects; the room saw this number on the slide of reach and participants.\n\nBASE: all numbers and labels (47 + 22 + 13 = 82). Placed after the Jackson Heart Study at the speaker's request of December 15, 2026. CHECK: the same numbers are also on slide 7 (reach and participants); if once is enough, delete this slide here or the block \"projects\" there.",
-      "Click. Forty-seven were biomedical research projects.",
-      "Click. Twenty-two built research resources.",
-      "Click. Thirteen were teaching projects: the practice passed on.",
+  // Slide 13 of the base deck.
+  D.use("matrix", {
+    id: "class", section: "Results", kicker: "Lessons from the classroom",
+    title: "What worked in class, and *what remains hard?*",
+    heads: ["", "What trainees told us", "How we’re responding"], labelWidth: 330, tones: ["quiet", ""], size: 33,
+    rows: [
+      { label: "Hands-on practice", cells: ["Trainees valued demos and real data and still asked for more time to practice.", "We added a Data Challenge and set aside class time for guided practice."] },
+      { label: "Preparation and pace", cells: ["Uneven starting points needed scaffolding.", "We provided pre-training readings, offered more technical support during the summer school, and adjusted the pace of technical sessions."] },
+      { label: "Peers and mentors", cells: ["Trainees appreciated networking and collaboration time with peers, and mentoring in the implementation year.", null] },
     ],
+    notes:
+      "What we learned from teaching mixed backgrounds. Hands-on practice: trainees valued the demonstrations and the real data, and still asked for more time to practice; we added a data challenge and set aside class time for guided practice. Preparation and pace: uneven starting points needed scaffolding; we provided pre-training readings, offered more technical support during the summer school, and adjusted the pace of the technical sessions. Peers and mentors: trainees appreciated the time for networking and collaboration with peers, and the mentoring in the implementation year.\n\nBASE: the title, the two headings, the three labels and every text (slide 13). CHECK: the third row has no response in the base deck; its right cell is empty here as well. This slide answers the request of ODSS for lessons from teaching mixed backgrounds and for what has been harder to change.",
+  });
+
+  // Slide 14 of the base deck: the three kinds of project, each with its count and one example. It joins the slide of
+  // counts and the slide of samples of the earlier candidate.
+  D.use("samples", {
+    id: "projects", section: "Results", kicker: "The year after the bootcamp", title: "Year-long mentored *implementation projects*",
+    once: true,
+    cols: [
+      { num: 47, cap: "Biomedical research", text: "Temitope Olorunfemi’s computer vision workflow reduced relative neuron-counting error from *16%* to *8%*.", name: "Temitope Olorunfemi", org: "University of Minnesota Duluth", img: "trainee_olorunfemi" },
+      { num: 22, cap: "Research resources", text: "Yunting Yin prepared metadata and a documented workflow for sharing veterans’ voice data and created a public repository.", name: "Yunting Yin", org: "Stony Brook University", img: "trainee_yin" },
+      { num: 13, cap: "Teaching", text: "Bryan Fowler designed three neuroscience assignments in which students assess answers from large language models.", name: "Bryan Fowler", org: "UT San Antonio", img: "trainee_fowler" },
+    ],
+    close: "*82* completed implementation projects in the 2024–2025 cohorts",
+    notes:
+      "The third component is the year after, with a mentor. The 2024 and 2025 cohorts completed 82 implementation projects; everything arrives at once. Forty-seven in biomedical research: Temitope Olorunfemi, University of Minnesota Duluth, built a computer vision workflow that reduced the relative error of neuron counting from 16 percent to 8 percent. Twenty-two built research resources: Yunting Yin, Stony Brook University, prepared metadata and a documented workflow for sharing veterans' voice data, and created a public repository. Thirteen in teaching: Bryan Fowler, UT San Antonio, designed three neuroscience assignments in which students assess answers from large language models.\n\nBASE: the title, the three counts, the three kinds, the three examples, the three institutions and the closing line (slide 14; 47 + 22 + 13 = 82). NEW: the three photographs, from the first version of the base deck. One step.",
   });
 
   D.use("highlight", {
@@ -488,91 +428,71 @@
     ],
     funnel: [{ n: 2042, label: "records identified" }, { n: 456, label: "abstracts screened" }, { n: 96, label: "studies selected for full-text review" }],
     close: "Carli and Kanel also applied these practices when supervising students and research staff.",
-    notes: [
-      "One project in detail. Giulia Carli and Prabesh Kanel, University of Michigan. Their question: how does white matter lesion burden relate to motor and cognitive outcomes in Parkinson's disease?\n\nBASE: all text on this slide, the three numbers and the two photographs. The title of the base slide is \"Implementation project highlight: Strengthening evidence synthesis in Parkinson's disease\"; its first part is the line above the title here.",
-      "Click. How DAIR-3 helped. They focused the question by defining the population, the exposure and the outcomes, and they set eligibility criteria before screening. They searched systematically, and the data extraction was independent and blinded. Units 3 and 6 at work.\n\nCHECK: \"Units 3 and 6\" is the speaker's line, not on the slide; confirm or drop.",
-      "Click. The search identified 2,042 records. Each square is one record.\n\nNEW: the drawing, one square for each record.",
-      "Click. 456 abstracts were screened.\n\nCHECK: the drawing shows the 456 as part of the 2,042, and the 96 as part of the 456. Confirm that this is the flow of the review.",
-      "Click. 96 studies were selected for full-text review.",
-      "Click. And the practice went further than the paper: Carli and Kanel applied it when supervising students and research staff.",
-    ],
+    once: true,
+    notes:
+      "One project in detail; the slide arrives complete. Giulia Carli and Prabesh Kanel, University of Michigan. Their question: how does white matter lesion burden relate to motor and cognitive outcomes in Parkinson's disease? How DAIR-3 helped: they focused the question by defining the population, the exposure and the outcomes, and they set eligibility criteria before screening. They searched systematically, and the data extraction was independent and blinded. Units 3 and 6 at work. The search identified 2,042 records; each square is one record. 456 abstracts were screened, and 96 studies were selected for full-text review. And the practice went further than the paper: Carli and Kanel applied it when supervising students and research staff.\n\nBASE: all text on this slide, the three numbers and the two photographs. The title of the base slide is \"Implementation project highlight: Strengthening evidence synthesis in Parkinson's disease\"; its first part is the line above the title here. NEW: the drawing, one square for each record. One step since December 15, 2026, at the speaker's request (it had six). CHECK: \"Units 3 and 6\" is the speaker's line, not on the slide; confirm or drop. CHECK: the drawing shows the 456 as part of the 2,042, and the 96 as part of the 456. Confirm that this is the flow of the review.",
   });
 
-  // The first version of the base deck had a slide for one trainee, Temitope Olorunfemi ("Improving a neuron-counting
-  // workflow", 16% and 8% as two bars). The second version moves that project into the sample below. To bring the slide back, add:
-  //   D.use("case", { id: "olorunfemi", section: "Results", kicker: "One trainee", title: "Improving a neuron-counting workflow",
-  //     img: "trainee_olorunfemi", name: "Temitope Olorunfemi", org: "University of Minnesota Duluth",
-  //     measure: "Relative error in the trainee’s neuron-counting pipeline", unit: "%",
-  //     before: { v: 16, label: "Earlier workflow" }, after: { v: 8, label: "Revised workflow" },
-  //     also: "Olorunfemi also incorporated DAIR^3^ materials into university courses.", notes: ["", "", ""] });
-
-  D.use("samples", {
-    id: "samples", section: "Results", kicker: "One of each kind", title: "A sample of implementation projects",
-    cols: [
-      { cap: "Biomedical research", head: "More accurate neuron counts", text: "A computer vision workflow cut relative counting error from *16%* to *8%*.", name: "Temitope Olorunfemi", org: "University of Minnesota Duluth", img: "trainee_olorunfemi" },
-      { cap: "Research resources", head: "Sharing data on vocal aging", text: "A public repository that supports responsible sharing of voice data from veterans.", name: "Yunting Yin", org: "Stony Brook University", img: "trainee_yin" },
-      { cap: "Teaching", head: "Evaluating AI answers", text: "Neuroscience class assignments to guide students to assess answers from large language models.", name: "Bryan Fowler", org: "University of Texas San Antonio", img: "trainee_fowler" },
+  // ------------------------------------------------------------------ evaluation
+  // Slide 16 of the base deck.
+  D.use("matrix", {
+    id: "evaluation", section: "Evaluation", kicker: "Evaluation", title: "How we look for *changes in practice*",
+    labelWidth: 600, size: 35,
+    rows: [
+      { over: "During the bootcamp", label: "What can trainees do?", cells: ["Unit exercises and assessments ask teams to explain technical choices."] },
+      { over: "During the mentoring year", label: "What did teams implement?", cells: ["Plans and project summaries show what teams tried. Mentor meetings give them a place to revisit decisions."] },
+      { over: "At follow-up", label: "What carried over into their work?", cells: ["Alumni report changes in research, teaching and supervision. Their examples show where they applied a practice."] },
     ],
-    notes: [
-      "One project of each kind. Biomedical research: Temitope Olorunfemi, University of Minnesota Duluth, counts neurons. A computer vision workflow cut the relative counting error from 16 percent to 8 percent. Half the error.\n\nBASE: all text on this slide. NEW: the three photographs, which the first version of the base deck showed and the second does not.",
-      "Click. Research resources: Yunting Yin, Stony Brook University, built a public repository that supports responsible sharing of voice data from veterans.",
-      "Click. Teaching: Bryan Fowler, University of Texas San Antonio, wrote neuroscience class assignments that guide students to assess answers from large language models. The practice reached the classroom.",
-    ],
+    close: "We still need to collect data on *long-term research practice changes*.",
+    notes:
+      "How we look for changes in practice, at three moments. During the bootcamp the question is what trainees can do: unit exercises and assessments ask teams to explain their technical choices. During the mentoring year: what did teams implement? Plans and project summaries show what teams tried, and mentor meetings give them a place to revisit decisions. At follow-up: what carried over into their work? Alumni report changes in research, teaching and supervision, and their examples show where they applied a practice. What we do not have yet: data on long-term changes in research practice.\n\nBASE: all text on this slide (slide 16). CHECK: the last line reads \"collect date\" in the base deck; \"data\" here.",
   });
 
-  D.use("followup", {
-    id: "followup", section: "Results", kicker: "Follow-up survey", title: "What the 2025 cohort reported at follow-up",
-    asked: 69, answered: 50, lead: "*50 of 69* trainees responded. The program enabled the following:",
-    rings: [
-      { pct: 98, label: "Better understanding of rigor and reproducibility" },
-      { pct: 98, label: "Better able to ensure rigor and reproducibility in their work" },
-      { pct: 92, label: "Better able to apply data science and AI methods" },
-    ],
-    callout: { num: "87.5%", text: "changed how they do research", sub: "42 of 48 respondents to this item" },
-    notes: [
-      "The 2025 cohort, a year later. Fifty of 69 trainees answered the follow-up survey.\n\nBASE: the title, \"n=50\", \"The program enabled the following\", the four percentages and their labels. CHECK: \"50 of 69\" and \"42 of 48 respondents to this item\" are from the first version of the base deck; the second version gives only n=50 and 87.5%. They are kept here because 87.5% is 42 of 48, not a share of 50.",
-      "Click. Ninety-eight percent reported a better understanding of rigor and reproducibility. Ninety-eight percent, better able to ensure it in their own work. Ninety-two percent, better able to apply data science and AI methods.",
-      "Click. The number that matters most: 87.5 percent changed how they do research. These are self-reports; the discussion at the end can take up what stronger evidence would look like.",
-    ],
-  });
-
-  D.use("quotes", {
-    id: "valued", section: "Results", kicker: "In their words", title: "What trainees valued",
-    main: {
-      text: "The DAIR^3^ program played a pivotal role in this transition. Through its emphasis on reproducible workflows and AI‑driven biomedical data analysis, I was able to strengthen my research and teaching portfolio well beyond my previous role as a Systems Analyst. I am truly grateful for the support and opportunities the DAIR^3^ experience provided, and I look forward to applying these skills in my new role.",
-      name: "Khodeza Begum Mitchell", role: "Assistant Professor of Research\nUniversity of Texas at El Paso", img: "trainee_mitchell",
+  // Slide 17 of the base deck.
+  D.use("change", {
+    id: "change", section: "Evaluation", kicker: "Evaluation · what trainees report",
+    title: "What changed after the bootcamp and *mentoring year?*",
+    left: {
+      cap: "Self-reported change", hero: { n: 87.5, dec: 1, suf: "%", text: "said they changed how they conduct research" },
+      rings: [{ pct: 98, label: "better understood R^3^ principles" }, { pct: 98, label: "better able to apply those principles" }],
     },
-    side: { text: "We especially came away with newfound knowledge about how to ensure that we are handling our metadata and statistical approaches in a reproducible and effective manner.… We both have since incorporated these data considerations into research grants that we have submitted to the NIH and other foundations.", by: "Anonymous 2025 cohort respondent" },
-    notes: [
-      "In their words. Khodeza Begum Mitchell, now Assistant Professor of Research at the University of Texas at El Paso. Read the middle sentence: through its emphasis on reproducible workflows and AI-driven biomedical data analysis, I was able to strengthen my research and teaching portfolio well beyond my previous role as a Systems Analyst.\n\nBASE: both quotations, the attribution and the photograph, from version 3 of the base deck (December 15, 2026), which gives the first quotation at full length and replaces the second.",
-      "Click. And a team: what they learned about handling metadata and statistical approaches reproducibly has since gone into grant applications submitted to the NIH and to foundations.\n\nBASE: word for word, the mark of omission included.",
-    ],
+    right: {
+      cap: "Remaining challenges",
+      done: "Individual teams documented changes in study design, data sharing and other practices through the implementation projects.",
+      needHead: "We still need data on", needs: ["which practices last across labs", "how consistently researchers check AI-assisted work"],
+    },
+    source: "Follow-up survey, 2025 cohort: 50 of 69 trainees responded; 42 of 48 answered the item on research practice.",
+    notes:
+      "What trainees report a year later; everything arrives at once. 87.5 percent said they changed how they conduct research. Ninety-eight percent better understood the principles of rigor and reproducibility, and ninety-eight percent were better able to apply them. These are self-reports. What remains: individual teams documented changes in study design, data sharing and other practices through their implementation projects. We still need data on which practices last across labs, and on how consistently researchers check AI-assisted work. That last question is verification, and it is where the discussion can start.\n\nBASE: the title, the two headings, the three percentages with their labels, and the text of the remaining challenges (slide 17), which reads \"study design, data sharing etc\" in the base deck. NEW: the division of its second sentence into two items. CHECK: the line at the bottom (the cohort, 50 of 69, 42 of 48) is from versions 2 and 3 of the base deck; version 4 does not carry it. Not on the slide any more: the third ring of the earlier candidate (92 percent better able to apply data science and AI methods), which version 4 omits.",
   });
 
   // ------------------------------------------------------------------ next
-  D.use("mosaic", {
-    id: "numbers", section: "Next", kicker: "What we told you", title: "Three years of DAIR^3^, in six numbers",
-    cells: [
-      { n: 3, label: "years of bootcamps" }, { n: 6, label: "bootcamps in three cities" }, { n: 225, label: "trainees" },
-      { n: 58, label: "institutions represented" }, { n: 82, label: "implementation projects, 2024 and 2025 cohorts" }, { n: 8, label: "curriculum units" },
+  // Slides 18 and 19 of the base deck. They take the place of "Three years of DAIR3, in six numbers" and "Taking DAIR3 online".
+  D.use("tiles", {
+    id: "involve", section: "Next", kicker: "Next steps", title: "How you and your team can *get involved*", ground: "navy",
+    qr: { url: "https://dair-3.org/application/", label: "dair-3.org/application" },
+    items: [
+      { head: "Share the 2027 bootcamp call", text: "Ann Arbor, May 24–29 · San Antonio, June 14–19\nPriority deadline: January 28, 2027.", link: "https://dair-3.org/application/" },
+      { head: "Take the upcoming virtual course", text: "Available later in 2027." },
+      { head: "Use DAIR^3^ in your own teaching", text: "We will share our curriculum, teaching materials and exercises at any time." },
+      { head: "Tell us where you’re stuck", text: "What R^3^ challenges do you need to address?" },
     ],
-    notes: "Tell them what you told them. Three years, six bootcamps, 225 trainees from 58 institutions; 82 projects from the first two cohorts; eight units, each with outcomes, tasks and criteria that agree.\n\nNEW: this slide. Every number is on an earlier slide of the base deck.",
+    contact: [["Contact the DAIR³ team:", "dair3-contact@umich.edu"]],
+    notes:
+      "Four ways to get involved. Share the call for the 2027 bootcamps: Ann Arbor, May 24 to 29, and San Antonio, June 14 to 19; the priority deadline is January 28, 2027. Take the virtual course, available later in 2027. Use DAIR-3 in your own teaching: we will share the curriculum, the teaching materials and the exercises at any time. And tell us where you are stuck: which challenges of rigor and reproducibility do you need to address?\n\nBASE: all text on this slide (slide 18). NEW: the QR code at the top right, which opens https://dair-3.org/application/. CHECK: the dates and the deadline, before the talk. No longer on a slide: the plan for years 4 and 5 (\"Taking DAIR-3 online\") and \"English and Spanish materials in year 5\", which version 4 does not carry.",
   });
 
-  D.use("roadmap", {
-    id: "online", section: "Next", kicker: "Next steps and discussion", title: "Taking DAIR^3^ online",
-    qr: SITE_QR,
-    cols: [
-      { tag: "Year 4", head: "Offer the last in-person training and develop the virtual course", text: "Refine preparation and mentoring. Adapt the hands-on exercises and feedback for remote learners." },
-      { tag: "Year 5", head: "Offer the course online", text: "Plan a formal online offering, followed by freely available, self-paced materials. English and Spanish materials in year 5." },
+  D.use("tiles", {
+    id: "discussion", section: "Next", kicker: "Questions for the room", title: "Discussion", qr: SITE_QR,
+    items: [
+      { head: "Emerging uses", text: "How are researchers using AI beyond traditional machine learning, computer vision and natural language processing?" },
+      { head: "Rigor and reproducibility", text: "When AI is part of a study, what concerns you most about rigor or reproducibility?" },
+      { head: "Training and guidance", text: "What training or guidance is available for rigorous, reproducible AI use? What has helped your teams in practice?" },
+      { head: "Potential benefits and harms", text: "Where could AI improve biomedical research, and where could its use cause harm?" },
     ],
-    ask: "Discussion: How to better advance NIH goals?",
-    contact: [["Program and curriculum:", "dair-3.org"], ["Contact:", "dair3-contact@umich.edu"]],
-    notes: [
-      "Next. Year 4: the last in-person training, and the development of the virtual course. Refine preparation and mentoring, and adapt the hands-on exercises and the feedback for remote learners.\n\nBASE: the two headings and the discussion question. CHECK: the sentence under each heading and the contact line are from the first version of the base deck; the second version does not carry them. \"English and Spanish materials in year 5\" was set by the speaker.",
-      "Click. Year 5: offer it online, then release freely available, self-paced materials, with English and Spanish materials in year 5.",
-      "Click. And the discussion: how can this program better advance NIH goals? Stop here and listen. The QR code at the top right opens https://dair-3.org, the same code as on the first slide. This is the last slide of the talk; the one after it holds the settings of the deck.",
-    ],
+    foot: { cap: "For better use of cognitive engines", words: ["Verification", "Attribution", "Trust", "Veracity"] },
+    notes:
+      "The discussion. Four prompts: emerging uses, rigor and reproducibility, training and guidance, and potential benefits and harms. Let the room choose. Our entry to the conversation is the line at the bottom: better use of cognitive engines needs verification, attribution, trust and veracity. This is the last slide of the talk; the QR code at the top right opens https://dair-3.org, the same code as on the first slide. The slide after it holds the settings of the deck.\n\nBASE: the title, the four headings and the four prompts, word for word (slide 19); they are the prompts of ODSS, so they keep the word \"AI\". NEW: the line at the bottom, at the speaker's request of December 15, 2026 (\"We need to enter verification, attribution, trust and veracity into the conversation\").",
   });
 
   // ------------------------------------------------------------------ settings (after the talk)

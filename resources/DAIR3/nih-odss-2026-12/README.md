@@ -2,106 +2,97 @@
 
 A candidate deck. Open `index.html` in a current browser (Chrome, Edge, Safari, Firefox; a laptop or a phone) and press F for full screen. It works offline. Press ? for the keys, N for the speaker notes, O for all slides. On a phone: tap for the next step, swipe left for next and right for back, and hold the phone sideways.
 
-- Base: `../DAIR3-NIH-ODSS presentation Dec. 2026.pptx-Ver3.pdf` (24 pages). It differs from version 2 in the two quotations of "What trainees valued" and in one corrected word. Versions 1 and 2 are kept beside it.
-- Also used: `../johann_demo.md` (the third demonstration, "Everyday Reproducibility"), `../JHS_Rigor_and_Reproducibility_Unit.pdf` (Unit 8) and `curriculum/unit7_LLMs.tex` at the root of the repository (the second demonstration).
+- Base: `../DAIR3 NIH presentation v2 Dec 2026.pptx-Ver4.pdf` (19 pages), the fourth version of the base deck. The deck follows its order and its wording; the section "Where this deck differs from version 4" lists every difference. Versions 1 to 3 are kept beside it.
+- Also used: `../johann_demo.md` (the demonstration of the reproducible workflow), `curriculum/unit7_LLMs.tex` at the root of the repository, and slides S17 and S18 of the talk "The Flaws of Others" (UT Health San Antonio, December 2026).
 - Text and running order: `deck.js`. After an edit, rebuild with `node resources/deck/build.mjs resources/DAIR3/nih-odss-2026-12`.
 - The slide modules are the common kit in `resources/deck` (see its README).
-- 31 slides, 81 steps. The talk is slides 1 to 30; slide 31 holds the settings of the deck and is not presented. The speaker notes mark each statement `BASE` (from the base deck), `NEW` (drafted for this candidate) or `CHECK` (to confirm before the talk).
+- 28 slides, 44 steps. The talk is slides 1 to 27; slide 28 holds the settings of the deck and is not presented. The speaker notes mark each statement `BASE` (from the base deck), `NEW` (drafted for this candidate) or `CHECK` (to confirm before the talk).
 - The deck plays the same motion on every device. It does not follow the "Reduce Motion" setting of a phone or a laptop. For a still deck, open `index.html?calm`.
 - The eye at the top right of every slide opens a list of palettes for color vision: standard, protanopia, deuteranopia, tritanopia. The key C steps through them. The eye turns maize while a palette other than the standard one is in use, so a palette left on by accident is seen at once.
 
 ## Running order
 
-Revised twice on December 15, 2026.
+Rebuilt on December 15, 2026 on version 4 of the base deck (the fourth revision of that day; 44 steps in place of 62). The column "Ver4" gives the page of the base deck.
 
-At the speaker's request: three slides of numbers became one slide after the training components (7); the curriculum and its yearly changes became one slide (13); the slide that described the data challenge was removed and its two slides of answers became one (12); the Jackson Heart Study moved after the third demonstration (23), followed by the projects (24).
+| # | Slide | Steps | Ver4 | Source |
+| --- | --- | --- | --- | --- |
+| 1 | Title, with a QR code to dair-3.org | 1 | 1 | base; QR code new |
+| 2 | The team | 1 | 2 | base |
+| 3 | R³ challenges that we see and aim to address: three rows of what exists and what is needed; then a fourth row on cognitive engines | 2 | 3 | base; the fourth row new, at the speaker's request |
+| 4 | R³ issues in our curriculum, and what we address | 1 | 4 | base; the marks "Shown today" new |
+| 5 | Training components: preparation (environment setup and a data challenge), intensive learning, implementation | 3 | 5 | base; "environment setup" added by the speaker |
+| 6 | 225 trainees in 2024–2026: trainees by year, 58 institutions, roles, 89% at public research universities, research areas | 1 | 6 | base; four details from versions 2 and 3 |
+| 7 | Every lesson states three things | 3 | none | kept by the speaker; from AID-CIF |
+| 8 | An outcome that can be observed has four parts | 2 | none | kept by the speaker; from AID-CIF and ELEVATE lesson 5 |
+| 9 | Cognitive engines personalize; the specification keeps every path inside the course | 2 | none | kept by the speaker; from AID-CIF |
+| 10 | ALICE: five capabilities | 5 | none | kept by the speaker |
+| 11 | Hands-on activities, example Texas birth rate data: "Why is reproducibility so hard?" The question and the board of nineteen answers; then the plot and the closing sentence | 2 | 7 | a placeholder in the base; content adapted from "The Flaws of Others", slides `nineteen` and `spread` |
+| 12 | AI ethics (section title) | 1 | 8 | base |
+| 13 | How trainees thought about ethics (word cloud) | 1 | 9 | base |
+| 14 | We translate these concepts into concrete practices (three questions) | 1 | 10 | base |
+| 15 | Demo 1 of 2: Reproducible workflow | 1 | 12 | base |
+| 16 | Reproducibility has six distinct goals | 2 | none | from `johann_demo.md` |
+| 17 | Start with everyday reproducibility | 2 | none | from `johann_demo.md` |
+| 18 | Demo 2 of 2: Better use of cognitive engines (generative AI), with verification, attribution, trust and veracity | 1 | 11 | base slide; title and the four lines new, at the speaker's request |
+| 19 | No trained model has zero chance of error | 2 | none | adapted from "The Flaws of Others", slide S17 |
+| 20 | A model cannot audit itself. Other vendors share fewer of its blind spots | 2 | none | adapted from "The Flaws of Others", slide S18 |
+| 21 | What worked in class, and what remains hard? | 1 | 13 | base |
+| 22 | Year-long mentored implementation projects: 47, 22 and 13, with one example of each kind; 82 in all | 1 | 14 | base; portraits from version 1 |
+| 23 | Implementation project highlight: evidence synthesis in Parkinson's disease | 1 | 15 | base |
+| 24 | Evaluation: how we look for changes in practice | 1 | 16 | base |
+| 25 | What changed after the bootcamp and mentoring year? 87.5%, 98%, 98%; remaining challenges | 1 | 17 | base; the line of respondents from versions 2 and 3 |
+| 26 | How you and your team can get involved, with a QR code to the application page | 1 | 18 | base; QR code new |
+| 27 | Discussion: four prompts, and the four words for better use of cognitive engines; QR code to dair-3.org | 1 | 19 | base; the line of four words new, at the speaker's request |
+| 28 | Settings: color vision and motion | 1 | none | after the talk |
 
-After the comments of Jing Liu: the order is pedagogy, ALICE, the pre-bootcamp challenge, the curriculum overview, the demonstrations, then the Jackson Heart Study; the four units shown are marked on the curriculum slide; and the second and third demonstrations and the Jackson Heart Study now show what is taught (19, 21, 22, 23).
+Removed in this revision, because version 4 has no place for them: the agenda ("Today"), "What gaps we aim to fill", "Why train teams of current researchers" (all three replaced by slide 3), the eight units and three years (replaced by slide 4), the two polls on generative AI, the Jackson Heart Study, "What trainees valued", "Three years of DAIR³, in six numbers" and "Taking DAIR³ online" (replaced by slides 26 and 27). Their modules stay in the kit (`plan`, `statements`, `split`, `hive`, `polls`, `feature`, `quotes`, `mosaic`, `roadmap`, `outcomes`, and the earlier `towers`, `regroup`, `timeline`, `board`, `spread`, `slo`, `pairs`, `tally`, `followup`), and their text is in the history of `deck.js` (commit `45db6a9` and the working copy before this revision).
 
-| # | Slide | Steps | Source |
-| --- | --- | --- | --- |
-| 1 | Title, with a QR code to dair-3.org | 1 | base; QR code new |
-| 2 | Today: one sentence and three parts | 2 | new |
-| 3 | The team | 1 | base |
-| 4 | What gaps we aim to fill | 3 | base text, new drawing |
-| 5 | Why train teams of current researchers | 5 | base |
-| 6 | Training components: preparation (environment setup and a data challenge), intensive learning, implementation | 3 | base; "environment setup" added by the speaker |
-| 7 | Six bootcamps and 225 trainees in three years: trainees by year, 58 institutions, roles, 89% at public research universities, research areas, 82 projects | 1 | base numbers; one slide in place of three; every mark starts at once |
-| 8 | Every lesson states three things | 3 | new, from AID-CIF |
-| 9 | An outcome that can be observed has four parts | 7 | new, from AID-CIF and ELEVATE lesson 5 |
-| 10 | AI tutors personalize; the specification keeps every path inside the course | 2 | new, from AID-CIF |
-| 11 | ALICE: five capabilities | 5 | base title, new content |
-| 12 | Why is reproducibility so hard? The question and the board of nineteen answers; the tiles travel to a logarithmic axis; the closing sentence | 3 | adapted from the talk "The Flaws of Others" (UTHSCSA, December 2026), slides `nineteen` and `spread`; closing sentence by the speaker |
-| 13 | Eight units, revised every year: the units as a cluster of hexagons (four marked "Shown today"), the three years beside them; the cells turn over | 2 | base; one slide in place of two |
-| 14 | Demo 1: AI ethics | 1 | base |
-| 15 | Trainees arrive thinking about privacy and compliance (word cloud) | 1 | base |
-| 16 | The ethics sessions build on three questions | 3 | base |
-| 17 | Trainees use generative AI often but lack clear lab norms (two polls) | 3 | base |
-| 18 | Demo 2: Generative AI | 1 | base |
-| 19 | Trainees use LLMs on real research tasks and verify every output: four tasks, what trainees ask an LLM ensemble to do, what we guide them to do | 3 | new, from `curriculum/unit7_LLMs.tex` |
-| 20 | Demo 3: Reproducible workflow | 1 | base |
-| 21 | Reproducibility has six distinct goals (the cells turn over); words that start with R | 2 | new, from `johann_demo.md` |
-| 22 | Start with everyday reproducibility: the harder challenges, and five questions for discussion | 2 | new, from `johann_demo.md` |
-| 23 | Jackson Heart Study: the study, three objectives of Unit 8, four steps from data access to a scholar-led project | 3 | base title; content from `JHS_Rigor_and_Reproducibility_Unit.pdf` |
-| 24 | What trainees did after the bootcamp | 4 | base |
-| 25 | Implementation project highlight: evidence synthesis in Parkinson's disease | 6 | base |
-| 26 | A sample of implementation projects | 3 | base |
-| 27 | What the 2025 cohort reported at follow-up | 3 | base |
-| 28 | What trainees valued | 2 | base (version 3: both quotations) |
-| 29 | Three years of DAIR³, in six numbers | 1 | new, numbers from earlier slides |
-| 30 | Taking DAIR³ online, with the same QR code | 3 | base; QR code new |
-| 31 | Settings: color vision and motion | 1 | new; after the talk |
+## Where this deck differs from version 4
 
-Version 2 of the base deck replaced two slides of version 1 ("Improving a neuron-counting workflow" and "How trainees changed research and teaching") with slides 25 and 26. The call for the first of them is kept as a comment in `deck.js`, before slide 26, and brings it back if wanted.
+Decided by the speaker on December 15, 2026:
 
-The kit still holds the modules of the slides that were joined or removed (`towers`, `regroup`, `timeline`, `board`, `spread`, and `feature` with an axis of years). The text of the removed slide on the data challenge is in the history of `deck.js`.
+1. **Slides 7 to 10 are kept.** The design of the curriculum (three slides) and ALICE; version 4 has none of them. They stand after the trainees and before the hands-on example.
+2. **Slide 3 has a fourth row**, shown at the click: cognitive engines in everyday research, with LLM accuracy and cognitive offloading as current issues, and "better use of cognitive engines: verification, attribution, trust, veracity" as what is needed.
+3. **Order of the demonstrations.** Version 4 has "Demo: generative AI" (page 11) before "Demo: reproducible workflow" (page 12). Here the reproducible workflow is first, and each demonstration is followed by two slides of content (16 and 17; 19 and 20) that version 4 does not have.
+4. **The term "cognitive engines".** It stands where this deck's own text said "AI": slide 3 (fourth row), slide 9 (title), slide 10 (third capability and its drawing), slide 18 (title), the kickers of slides 19 and 20, the line at the bottom of slide 27, and the speaker notes of those slides. "AI" is unchanged in the name of the program, in the titles and texts of version 4 ("AI ethics", "AI-assisted work" on slide 25), in the four prompts of ODSS on slide 27, in the names of the two ethics sessions, and in the titles of cited works.
+
+Made in drafting, each marked `CHECK` in the notes:
+
+5. **Corrections of the base text.** Slide 3: "Researchers struggle to keep up, which creates new R³ issues and exacerbates existing ones" (base: "struggling", "exacerbating"). Slide 4: "Whether the analysis supports the claim" and "Catching machine-generated error". Slide 6: "Primary research areas span the entire range of biomedical research, from omics to epidemiology". Slide 24: "collect data" (base: "date"). Slide 25: "data sharing and other practices" (base: "data sharing etc").
+6. **Kept from versions 2 and 3 although version 4 dropped them.** Slide 6: the three cohorts (67, 69, 89), 58 institutions (version 4: "more than 50"), the 10% and 1% of the other institutions, and the six percentages of research areas. Slide 25: "50 of 69 trainees responded; 42 of 48 answered the item on research practice" as a line of small type. Slide 22: the three portraits. Remove any of them if the team dropped it on purpose.
+7. **Not carried over from version 4.** The photograph of the room on page 6, and the sentence "Let's show one concrete example that the audience can follow during the presentation" of page 11, which is in the notes of slide 18.
+8. **Slide 11.** Version 4 has a placeholder ("Example: Texas birth rate data: showcasing the complexity of seemingly simple data"). The slide keeps the speaker's title, "Why is reproducibility so hard?", and names the hands-on activities in the line above it.
 
 ## To confirm before the talk
 
-From the second revision of December 15, 2026 (the comments of Jing Liu):
+New in this revision:
 
-1. **Pedagogy and ALICE were not shortened.** The comment asks for more of what is taught and less of the backend. The content was added (slides 19, 21, 22, 23); slides 8 to 11 (17 steps) stand as they were, in the place the proposed order gives them.
-2. **Slide 19 (what trainees do with LLMs).** Four tasks chosen from Unit 7 and shortened from `curriculum/unit7_LLMs.tex`: the Texas birth count (Block B of the technical session), the critique of the Unit 4 model report, the review of a public NIH proposal, and the Specific Aims on Jackson Heart Study data. The curriculum's word is "invalidation"; the band says "failure". Confirm the choice with the presenter of the second demonstration.
-3. **Slides 21 and 22 (reproducibility).** Made from `johann_demo.md`. The backs of the six cells are shortened from the file; the title of slide 22 and the label "try it with your own team" were drafted here. Confirm with the presenter whether the demonstration runs on these slides or on the slides of github.com/gjhunt/repro_course, which slide 20 still links.
-4. **Slide 23 (Jackson Heart Study).** Rewritten from `JHS_Rigor_and_Reproducibility_Unit.pdf`; the earlier version followed `curriculum/unit8_JHS.tex`. The four steps are shortened, and the second is headed "Data use agreement" where the file reads "Governance & Ethics". Confirm with the Jackson State colleagues.
-5. **Units marked "Shown today" (slide 13).** Units 1, 5, 7 and 8. The demonstration slides still count three demonstrations (1 of 3 to 3 of 3); the Jackson Heart Study follows them as a slide of its own.
-6. **Marks "LIVE DEMO" (slides 14, 18, 20).** Each demonstration now has slides of content after it. If nothing runs live, the marks should go.
+1. **Slide 3, the fourth row.** Three texts were drafted here: the gloss "(large language models and agents)", "No trained model has zero chance of error" under LLM accuracy (the title of slide 19), and "Researchers hand reasoning to the tool and check less" under cognitive offloading, which has no source yet.
+2. **Slide 18, the four glosses.** Verification: check each claim against the data and the sources. Attribution: record what a model produced and what a researcher verified (after slide 4 of the base deck). Trust: rely on an output as far as it has been checked. Veracity: judge a statement by its evidence, however fluent the text. All four were drafted here.
+3. **Slide 18, the title.** "Better use of cognitive engines" stands in place of "Generative AI", which is now in the line under it. Jing Liu wrote the base title; tell her.
+4. **Slide 21, the third row.** "Peers and mentors" has no response in version 4; the cell is empty here as well.
+5. **Slide 4, "Shown today".** Three of the four issues carry the mark: ethics (slides 12 to 14), machine-generated error (18 to 20) and reproducing analysis (15 to 17).
+6. **Slide 26.** The dates of the 2027 bootcamps, the priority deadline and the address dair-3.org/application/ are those of version 4. Scan the QR code once before the talk.
+7. **Slide 12.** "AI ethics" is a section title in version 4, so it no longer carries the mark "LIVE DEMO". Slides 15 and 18 still do; if nothing runs live, the marks should go.
+8. **No longer on a slide.** The Jackson Heart Study unit, the two polls on generative AI, both quotations of trainees, the plan for years 4 and 5 with "English and Spanish materials in year 5", and the 92% of the follow-up survey. Confirm with the Jackson State colleagues that their unit is meant to be absent.
 
-From the first revision of December 15, 2026:
+Standing from earlier revisions:
 
-7. **The 82 projects appear twice.** Slide 7 shows 82 projects by kind in one corner, and slide 24 shows them step by step. If once is enough, delete the block `projects` of slide 7 or the slide `projects`, in `deck.js`.
-8. **Slide 7.** The title reads "Six bootcamps and 225 trainees in three years"; the base title reads "from more than 50 institutions" and the slide gives 58. The three roles add to 98% in the base deck. The base deck names no cohort for the percentages. The research areas are in order of size with "Other" last. The sentence on the three sites (Ann Arbor, Jackson, San Antonio), which came from version 1, is no longer on a slide.
-9. **Closing sentence of slide 12.** "The dataset did not support the question, yet it was answered by humans and machines", given by the speaker. The line under it was shortened from the earlier slide. The DAIR³ curriculum (Unit 7, Block B) speaks of different correct implementations and of the most defensible interpretation.
-10. **The data challenge itself.** With its slide removed, the task (projections for 2030 by county) and the three data sources are no longer shown; slide 12 names the challenge in the line above its title only.
-11. **Training components (slide 6).** Version 3 of the base deck still reads "Trainees complete a data challenge"; the slide adds the environment setup, as the speaker asked. Version 3 also keeps the earlier wording of the three years; slide 13 follows the speaker's revision of December 14.
-
-From the base deck:
-
-12. **Kept from version 1 although later versions dropped it.** "50 of 69" and "42 of 48 respondents to this item" (slide 27; kept because 87.5% is 42 of 48 and is no share of 50); the sentence under each heading and the contact line (slide 30).
-13. **Two wordings (slides 4 and 5).** Slide 4 keeps "implement in their actual work" word for word. Slide 5 reads "few dedicated upskilling opportunities"; the base deck reads "little".
-14. **Marks on slide 17.** The base deck gives 15%, 52% and 33% of 27 respondents. The marks show 4, 14 and 9 respondents, the only whole numbers that give those percentages.
-15. **Squares on slide 25.** The drawing shows the 456 abstracts as part of the 2,042 records, and the 96 studies as part of the 456. The speaker's line "Units 3 and 6 at work" is in the notes only.
-16. **Photographs on slide 26.** The base deck shows this slide without portraits. The three portraits are those of version 1.
-17. **Quotations (slide 28).** Both are those of version 3, word for word, set in smaller type so that they fit.
-
-Added on December 14, 2026:
-
-- **QR code (slides 1 and 30).** It encodes `https://dair-3.org`, the address in the contact line of slide 30. Scan it once with a phone before the talk; it was not tested against the live site.
-- **Palettes for color vision.** The three palettes were checked by simulation only (see the kit's README). No viewer with a color vision deficiency has looked at them.
-
-Standing from the first candidate:
-
-18. **Guideline names (slide 4).** FAIR, CONSORT, STROBE, PRISMA, ARRIVE, TRIPOD and MIAME were chosen in drafting as examples.
-19. **Outcome rewrites (slide 9).** Examples 1 and 2 are illustrations drafted for this briefing and are labeled so on the slide. Example 3 is Unit 7, learning objective 2, word for word; the assignment of its phrases to the four parts was made in drafting.
-20. **ALICE (slide 11).** Capabilities 1 to 3 follow the manuscript "From elenchus to explanation". The sentence on researcher mode, the measures of metacognition and the visual maps were drafted from the list of five capabilities alone; no document was read for them. Their drawings are schematics. Screenshots of the live system would be stronger for capabilities 4 and 5.
-21. **Demonstrations (slides 14, 18 and 20).** Each needs the presenter's name.
-22. **Photograph of Marigold VanEseltine.** The file in the base deck is 80 pixels wide and is soft at the size of the team slide.
-23. **Citation.** AID-CIF is cited as arXiv:2612.00952, as in the UTHSCSA deck.
-24. **The nineteen answers (slide 12).** The counts are those of the UTHSCSA talk, whose notes say that they come from the ELEVATE workshop (nineteen instructors, each one working with a language model). The slide presents them as the answers to the pre-bootcamp question. If the answers of a DAIR³ cohort should be shown, replace the list `COUNTS` in `deck.js`. The analyst who reported two numbers stands one place later on the board than in that talk, so that both numbers stay in one row.
+9. **Slides 19 and 20.** They answered, in an earlier form, a comment of Jing Liu, who asked for examples of what trainees ask an LLM to do and what we guide them to do. Slide 20 keeps the four tasks of Unit 7 in one line. On slide 19 the factual, logical and structural examples are the NCHS examples of Unit 7, shortened; the normative example points to the data challenge. The inequality is drawn without a mathematics font; compare it once with the slide of the San Antonio talk.
+10. **Slides 16 and 17.** Made from `johann_demo.md`. Confirm with the presenter whether the demonstration runs on these slides or on the slides of github.com/gjhunt/repro_course, which slide 15 links.
+11. **Slide 6.** The three roles add to 98% in the base deck.
+12. **Slide 11.** The nineteen counts are those of the San Antonio talk, whose notes say that they come from the ELEVATE workshop. If the answers of a DAIR³ cohort should be shown, replace the list `COUNTS` in `deck.js`. The closing sentence, "The dataset did not support the question, yet it was answered by humans and machines", was given by the speaker.
+13. **Slide 8.** Examples 1 and 2 are illustrations drafted for this briefing and are labeled so on the slide. Example 3 is Unit 7, learning objective 2, word for word.
+14. **Slide 10.** Capabilities 1 to 3 follow the manuscript "From elenchus to explanation". The sentence on researcher mode, the measures of metacognition and the visual maps were drafted from the speaker's list alone; their drawings are schematics.
+15. **Slide 23.** The drawing shows the 456 abstracts as part of the 2,042 records, and the 96 studies as part of the 456.
+16. **Demonstrations (slides 15 and 18).** Each needs the presenter's name.
+17. **Photograph of Marigold VanEseltine.** The file in the base deck is 80 pixels wide and is soft at the size of the team slide.
+18. **QR codes.** Slides 1 and 27 encode `https://dair-3.org`; slide 26 encodes `https://dair-3.org/application/`; slides 7 and 8 encode the address of AID-CIF, cited as arXiv:2612.00952. None was tested against the live sites.
+19. **Palettes for color vision.** Checked by simulation only (see the kit's README).
 
 ## Tested
 
-Every one of the 81 states was rendered in Chrome and in WebKit 18.4 (the engine of Safari), and the two sets of images were compared; the three slides made on December 15 were also filmed in WebKit on an iPhone-sized screen with "Reduce Motion" on. Tap, swipe, the overview and `?print` were run in the phone layout. The eye, the list of palettes, the key C and the settings slide were driven by mouse and keyboard in Chrome, in WebKit and in the phone layout. Not tested: a physical iPhone, and Safari older than 18.4. Before the talk, walk the deck once on the phone and the projector that will be used.
+After this revision every one of the 44 states was rendered in Chrome and in WebKit 18.4 (the engine of Safari), with no console message in either, and the two sets of images were compared: the largest difference is on slide 6 (1.6% of the pixels, numbers caught mid-count and text one or two pixels apart), slide 25 follows (0.7%), and every other slide made or changed in this revision differs by 0.3% or less. The deck was walked forward and back by keyboard in Chrome (44 of 44 states reached; no console message; no request left the page). Slides 3, 4, 6, 18, 21, 22 and 24 to 27 were rendered in the phone layout (WebKit, iPhone profile) and inspected. Not run again in this revision: films of the animations with "Reduce Motion" on, tap, swipe, the overview, `?print`, and the three palettes for color vision on the new slides (they use the palette's own colors only). Not tested: a physical iPhone, and Safari older than 18.4. Before the talk, walk the deck once on the phone and the projector that will be used.
 
 ## Before this folder is committed
 

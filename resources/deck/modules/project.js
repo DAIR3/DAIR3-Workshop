@@ -5,8 +5,11 @@
 //                { id, section, kicker, title, people: [{ name, img }], org, questionLabel, question,
 //                  helpHead, help: [..], funnel: [{ n, label }, ...], close, notes }
 //                Steps: 0 who and the question, 1 the help, then one for each stage of the funnel, then the closing band.
+//                With once: true the slide has one step: everything arrives together and the count runs to its last stage.
 //   "samples"    projects side by side, one step each
-//                { id, section, kicker, title, cols: [{ cap, head, text, name, org, img }], notes }
+//                { id, section, kicker, title, cols: [{ cap, num, head, text, name, org, img }], close, once, notes }
+//                num is a count for the column, drawn large beside its cap; close is a band under the columns;
+//                with once: true the columns arrive together, in one step
 "use strict";
 (() => {
   DAIR3.css(`
@@ -44,12 +47,24 @@
   .smp-who img { flex: none; width: 124px; height: 140px; object-fit: cover; object-position: 50% 20%; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
   .smp-who b { display: block; font: 600 32px/1.1 var(--sans); letter-spacing: -0.008em; }
   .smp-who span { display: block; font: 400 24px/1.2 var(--sans); color: var(--acc); margin-top: 6px; }
+  .smp-a { display: flex; flex-direction: column; }
+  .smp-a .smp { flex: 1; min-height: 0; }
+  .smp-a .band { margin-top: 22px; padding-top: 20px; padding-bottom: 22px; }
+  .smp-n { display: flex; align-items: flex-end; gap: 22px; margin: -4px 0 22px; }
+  .smp-n .num { font-size: 132px; color: var(--acc); margin-left: -4px; }
+  .smp-n .cap { padding-bottom: 12px; font-size: 22px; color: var(--fg); }
+  .smp-col.n:nth-child(2) { border-top-color: var(--coral); }
+  .smp-col:nth-child(2) .smp-n .num { color: var(--coral); } .smp-col:nth-child(3) .smp-n .num { color: var(--navy); }
+  .smp-col.n p { font-size: 31px; line-height: 1.28; color: var(--fg); }
+  .smp-col.n .smp-who img { width: 106px; height: 120px; }
   `);
 
   const meta = (o) => ({ id: o.id, title: o.title.replace(/[*^]/g, ""), section: o.section, notes: o.notes });
 
   DAIR3.module("highlight", (o, K) => {
-    const F = o.funnel, N = F[0].n, first = 2, last = first + F.length; // the funnel takes steps first .. last - 1; the band is at step last
+    const once = !!o.once;
+    const F = o.funnel, N = F[0].n, first = once ? 0 : 2, last = once ? 0 : first + F.length; // the funnel takes steps first .. last - 1; the band is at step last
+    const at = (k) => (once ? 0 : k);
     const SW = 1146, SH = 112, ROWS = 15, COLS = Math.ceil(N / ROWS), PX = SW / COLS, PY = SH / ROWS, Q = Math.min(PX, PY) - 2.2;
     // colors of a square: not counted yet, counted, left behind, faintly lit, kept at the last stage. Read from the palette in use.
     const OFF = "OFF", LIT = "LIT", OUT = "OUT", DIM = "DIM", KEPT = "KEPT";
@@ -63,7 +78,7 @@
       return end && i < F[s - 2].n ? DIM : OUT;
     };
     let from = 0, to = 0, t0 = 0, settled = false, sv = null;
-    const stageOf = (k) => K.clamp(k - first + 1, 0, F.length);
+    const stageOf = (k) => (once ? (k >= 0 ? F.length : 0) : K.clamp(k - first + 1, 0, F.length));
     const draw = (ctx) => {
       if (!sv || !sv.cv.width || (settled && !sv.dirty)) return;
       sv.dirty = false;
@@ -86,7 +101,7 @@
       settled = !moving;
     };
     return {
-      ...meta(o), steps: last + (o.close ? 1 : 0),
+      ...meta(o), steps: once ? 1 : last + (o.close ? 1 : 0),
       html: () => `${K.head(o, K)}
         <div class="area hl">
           <div><div class="hl-pics">${o.people.map((p, i) => `<div class="hl-pic" data-at="0" data-fx="rise" style="--d:${0.35 + i * 0.15}s"><img alt="" src="${K.asset(p.img)}"><b>${K.esc(p.name)}</b></div>`).join("")}</div>
@@ -94,12 +109,12 @@
             <div class="cap hl-ql" data-at="0" data-fx="fade" style="--d:1s">${K.esc(o.questionLabel || "")}</div>
             <p class="hl-q" data-at="0" data-fx="rise" style="--d:1s">${K.md(o.question)}</p></div>
           <div class="hl-r">
-            <h3 data-at="1" data-fx="rise">${K.md(o.helpHead)}</h3>
-            <ul class="hl-help">${o.help.map((h, i) => `<li data-at="1" data-fx="rise" style="--d:${(0.25 + i * 0.5).toFixed(2)}s">${K.md(h)}</li>`).join("")}</ul>
+            <h3 data-at="${at(1)}" data-fx="rise"${once ? ' style="--d:.4s"' : ""}>${K.md(o.helpHead)}</h3>
+            <ul class="hl-help">${o.help.map((h, i) => `<li data-at="${at(1)}" data-fx="rise" style="--d:${(once ? 0.5 + i * 0.15 : 0.25 + i * 0.5).toFixed(2)}s">${K.md(h)}</li>`).join("")}</ul>
             <div class="hl-sieve"></div>
-            <div class="hl-nums">${F.map((f, i) => `<div class="hl-num" data-at="${first + i}" data-fx="rise"><b data-n="${f.n}">${f.n.toLocaleString("en-US")}</b><span>${K.md(f.label)}</span>${i < F.length - 1 ? `<i data-at="${first + i + 1}" data-fx="left">${K.icon.arrow}</i>` : ""}</div>`).join("")}</div>
+            <div class="hl-nums">${F.map((f, i) => `<div class="hl-num" data-at="${at(first + i)}" data-fx="rise"${once ? ` style="--d:${(0.6 + i * 0.12).toFixed(2)}s"` : ""}><b data-n="${f.n}">${f.n.toLocaleString("en-US")}</b><span>${K.md(f.label)}</span>${i < F.length - 1 ? `<i data-at="${at(first + i + 1)}" data-fx="left"${once ? ` style="--d:${(0.7 + i * 0.12).toFixed(2)}s"` : ""}>${K.icon.arrow}</i>` : ""}</div>`).join("")}</div>
           </div>
-          ${o.close ? `<div class="band" data-at="${last}" data-fx="wipe"><h3>${K.md(o.close)}</h3></div>` : ""}
+          ${o.close ? `<div class="band" data-at="${last}" data-fx="wipe"${once ? ' style="--d:.9s"' : ""}><h3>${K.md(o.close)}</h3></div>` : ""}
         </div>`,
       setup(ctx) {
         sv = K.boxCanvas(ctx.$(".hl-sieve"), SW, SH);
@@ -111,17 +126,25 @@
         if (ctx.prev < 0) from = ctx.instant ? to : 0;
         t0 = performance.now();
         settled = false;
-        ctx.$$(".hl-num b").forEach((e, i) => K.count(e, +e.dataset.n, { dur: 1.1, delay: 0.1, instant: ctx.instant || !(k === first + i && ctx.prev < k) }));
+        ctx.$$(".hl-num b").forEach((e, i) => K.count(e, +e.dataset.n, { dur: 1.1, delay: 0.1, instant: ctx.instant || !(once ? k === 0 && ctx.prev < 0 : k === first + i && ctx.prev < k) }));
         if (ctx.instant) draw(ctx);
       },
     };
   });
 
-  DAIR3.module("samples", (o, K) => ({
-    ...meta(o), steps: o.cols.length,
-    html: () => `${K.head(o, K)}
-      <div class="area smp">${o.cols.map((c, i) => `<div class="smp-col" data-at="${i}" data-fx="rise" style="--d:${i ? 0 : 0.35}s">
-        <span class="cap" style="color:var(--acc)">${K.esc(c.cap)}</span><h3>${K.md(c.head)}</h3><p>${K.md(c.text)}</p>
-        <div class="smp-who">${c.img && K.asset(c.img) ? `<img alt="" src="${K.asset(c.img)}">` : ""}<div><b>${K.esc(c.name)}</b><span>${K.md(c.org)}</span></div></div></div>`).join("")}</div>`,
-  }));
+  DAIR3.module("samples", (o, K) => {
+    const col = (c, i) => `<div class="smp-col${c.num != null ? " n" : ""}" data-at="${o.once ? 0 : i}" data-fx="rise" style="--d:${o.once ? (0.3 + i * 0.14).toFixed(2) : i ? 0 : 0.35}s">
+        ${c.num != null ? `<div class="smp-n"><div class="num" data-n="${c.num}">${c.num}</div><span class="cap">${K.esc(c.cap)}</span></div>` : `<span class="cap" style="color:var(--acc)">${K.esc(c.cap)}</span>`}
+        ${c.head ? `<h3>${K.md(c.head)}</h3>` : ""}<p>${K.md(c.text)}</p>
+        <div class="smp-who">${c.img && K.asset(c.img) ? `<img alt="" src="${K.asset(c.img)}">` : ""}<div><b>${K.esc(c.name)}</b><span>${K.md(c.org)}</span></div></div></div>`;
+    const closeAt = o.once ? 0 : o.cols.length - 1;
+    return {
+      ...meta(o), steps: o.once ? 1 : o.cols.length,
+      html: () => `${K.head(o, K)}
+      ${o.close ? `<div class="area smp-a"><div class="smp">${o.cols.map(col).join("")}</div><div class="band" data-at="${closeAt}" data-fx="wipe" style="--d:${o.once ? 0.8 : 0.3}s"><h3>${K.md(o.close)}</h3></div></div>` : `<div class="area smp">${o.cols.map(col).join("")}</div>`}`,
+      onStep(k, ctx) {
+        ctx.$$(".smp-n [data-n]").forEach((e) => { const at = +e.closest("[data-at]").dataset.at; if (k >= at) K.count(e, +e.dataset.n, { dur: 1, delay: o.once ? 0.3 : 0, instant: ctx.instant || ctx.prev >= at }); });
+      },
+    };
+  });
 })();

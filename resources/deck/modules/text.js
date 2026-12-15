@@ -7,8 +7,8 @@
 //   "split"       statements on the left, a photograph on the right. A line with close: true is drawn as the closing band.
 //                 { id, section, kicker, title, lines: [{ head, text, close }], photo, notes }
 //   "quotes"      one quotation with its author, and a second, shorter one
-//                 { id, section, kicker, title, main: { text, name, role, img }, side: { text, by }, notes }
-//                 long quotations are set smaller, so that both fit
+//                 { id, section, kicker, title, main: { text, name, role, img }, side: { text, by }, once, notes }
+//                 long quotations are set smaller, so that both fit; with once: true both arrive in one step
 //   "pairs"       rows that set two things side by side (what is asked, what is checked), one step for each side, then a band
 //                 { id, section, kicker, title, cols: [label of the rows, label of side a, label of side b],
 //                   rows: [{ name, a, b }], close: { head, text }, notes }
@@ -171,7 +171,7 @@
     html: () => `${head(o, K)}
       <div class="area qt${(o.main.text + o.side.text).length > 330 ? " long" : ""}"><div class="qt-main" data-at="0" data-fx="wipe" style="--d:.3s"><span class="mk">“</span><q data-at="0" data-fx="rise" style="--d:.9s">${K.md(o.main.text)}</q>
         <div class="qt-who" data-at="0" data-fx="rise" style="--d:1.4s">${o.main.img ? `<img alt="" src="${K.asset(o.main.img)}">` : ""}<div><b>${K.esc(o.main.name)}</b><span>${K.md(o.main.role)}</span></div></div></div>
-      <div class="qt-side" data-at="1" data-fx="rise"><span class="mk">“</span><q>${K.md(o.side.text)}</q><p>${K.esc(o.side.by)}</p></div></div>`,
+      <div class="qt-side" data-at="${o.once ? 0 : 1}" data-fx="rise"${o.once ? ' style="--d:.9s"' : ""}><span class="mk">“</span><q>${K.md(o.side.text)}</q><p>${K.esc(o.side.by)}</p></div></div>`,
   }));
 
   DAIR3.module("pairs", (o, K) => ({

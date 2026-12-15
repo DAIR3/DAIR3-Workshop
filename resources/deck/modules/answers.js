@@ -10,7 +10,8 @@
 //                points: [{ head, text }, ...], close: { head, text }, notes }
 //              one step for the plot, one for each point, one for the close
 //   "answers"  both on one slide, in three steps: the question and the board; every tile travels to its place on the
-//              logarithmic axis and becomes a dot; the closing band
+//              logarithmic axis and becomes a dot; the closing band. Without lines there are two steps: the board,
+//              then the plot and the closing band together, and the tiles of the board are taller
 //              { id, section, kicker, title, label, question, lines: [text under the board, text under the plot],
 //                answers, modal, decades: 7, range, ratio, close: { head, text }, notes }
 //              a person who reported two numbers keeps both tiles in one row, so the board may show that person one place later
@@ -67,7 +68,7 @@
   .mg-stage .sp-range { top: 44px; }
   .mg-stage .mg-ax { position: absolute; left: 0; top: 0; width: 1696px; height: 430px; overflow: visible; }
   /* one element for each answer: a tile of the board at step 0, a dot of the plot from step 1 on */
-  .mg .mg-it { position: absolute; box-sizing: border-box; left: var(--tx); top: var(--ty); width: var(--tw); height: 108px; border-radius: var(--tr, 6px); background-color: var(--navy); color: var(--paper); display: grid; place-items: center; font: 500 37px/1 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; transform-origin: 50% 0; transform: perspective(700px) rotateX(-88deg); }
+  .mg .mg-it { position: absolute; box-sizing: border-box; left: var(--tx); top: var(--ty); width: var(--tw); height: var(--th, 108px); border-radius: var(--tr, 6px); background-color: var(--navy); color: var(--paper); display: grid; place-items: center; font: 500 37px/1 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; transform-origin: 50% 0; transform: perspective(700px) rotateX(-88deg); }
   .mg .mg-it.on { transform: none; transition: opacity 0.3s ease var(--d), transform 0.7s var(--e-back) var(--d), left 1s var(--e-io) var(--m), top 1s var(--e-io) var(--m), width 0.7s var(--e-io) var(--m), height 0.7s var(--e-io) var(--m), border-radius 0.7s ease var(--m), background-color 0.6s ease var(--m), box-shadow 0.6s ease var(--m); }
   .mg-it b { font-weight: 500; transition: opacity 0.25s ease var(--m); }
   .mg-it::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: rgba(250, 248, 243, 0.22); transition: opacity 0.25s ease; }
@@ -136,7 +137,9 @@
   });
 
   DAIR3.module("answers", (o, K) => {
-    const COLS = 7, TW = 228, TH = 108, GX = (1696 - COLS * TW) / (COLS - 1), GY = 18, TY = 30;
+    // with no lines under the board, the plot and the closing band arrive in one step, and the board may use the room of the foot
+    const L = o.lines, closeAt = L ? 2 : 1;
+    const COLS = 7, TW = 228, TH = L ? 108 : 150, GX = (1696 - COLS * TW) / (COLS - 1), GY = L ? 18 : 22, TY = 30;
     const AX = 70, AW = 1556, N = o.decades || 7, DEC = AW / N, AY = 318, R = 11, STEP = 24, BY = AY + 70;
     const X = (v) => AX + Math.log10(v) * DEC;
     // the board: one place for each number; the two numbers of one person stay side by side in one row
@@ -166,7 +169,7 @@
     const topAt = (v) => Math.min(...byValue.filter((d) => d.v === v).map((d) => d.y));
     let raf = 0;
     return {
-      ...meta(o), steps: o.close ? 3 : 2,
+      ...meta(o), steps: o.close ? closeAt + 1 : 2,
       html: () => `${K.head(o, K, 1696)}
         <div class="area mg" data-s="0">
           <div class="mg-top"><div class="cap" data-at="0" data-fx="fade" style="--d:.2s">${K.esc(o.label || "")}</div><p class="mg-q" data-at="0" data-fx="rise" style="--d:.25s">${K.md(o.question)}</p></div>
@@ -181,14 +184,14 @@
               ${o.ratio ? `<text class="rt" data-at="1" x="${((lo.x + hi.x) / 2).toFixed(1)}" y="${BY + 34}" text-anchor="middle" style="--d:1.9s">${K.esc(o.ratio)}</text>` : ""}
             </svg>
             ${o.range ? `<p class="sp-range" data-at="1" data-fx="rise" style="--d:1.2s">${K.md(o.range)}</p>` : ""}
-            ${its.map((d, i) => `<div class="mg-it${d.modal ? " m" : ""}${d.hollow ? " h" : ""}" data-at="0" style="--tx:${d.tx.toFixed(1)}px;--ty:${d.ty}px;--tw:${d.tw.toFixed(1)}px;${d.tr ? `--tr:${d.tr};` : ""}--dx:${(d.x - R).toFixed(1)}px;--dy:${d.y - R}px;--d:${(0.3 + i * 0.04).toFixed(2)}s;--m:${(d.rank * 0.02).toFixed(2)}s"><b data-v="${K.esc(d.s)}">${K.esc(d.s)}</b></div>`).join("")}
+            ${its.map((d, i) => `<div class="mg-it${d.modal ? " m" : ""}${d.hollow ? " h" : ""}" data-at="0" style="--tx:${d.tx.toFixed(1)}px;--ty:${d.ty}px;--tw:${d.tw.toFixed(1)}px;--th:${TH}px;${d.tr ? `--tr:${d.tr};` : ""}--dx:${(d.x - R).toFixed(1)}px;--dy:${d.y - R}px;--d:${(0.3 + i * 0.04).toFixed(2)}s;--m:${(d.rank * 0.02).toFixed(2)}s"><b data-v="${K.esc(d.s)}">${K.esc(d.s)}</b></div>`).join("")}
           </div>
           <div class="mg-foot">
-            <div class="mg-lines" data-at="0" ${o.close ? 'data-until="2"' : ""} data-fx="fade">
-              <p class="mg-l1" data-at="0" data-fx="rise" style="--d:.6s">${K.md(o.lines[0])}</p>
-              <p class="mg-l2" data-at="1" data-fx="rise" style="--d:.9s">${K.md(o.lines[1])}</p>
-            </div>
-            ${o.close ? `<div class="band mg-close" data-at="2" data-fx="wipe" style="--d:.25s"><h3>${K.md(o.close.head)}</h3>${o.close.text ? `<p>${K.md(o.close.text)}</p>` : ""}</div>` : ""}
+            ${L ? `<div class="mg-lines" data-at="0" ${o.close ? 'data-until="2"' : ""} data-fx="fade">
+              <p class="mg-l1" data-at="0" data-fx="rise" style="--d:.6s">${K.md(L[0])}</p>
+              <p class="mg-l2" data-at="1" data-fx="rise" style="--d:.9s">${K.md(L[1])}</p>
+            </div>` : ""}
+            ${o.close ? `<div class="band mg-close" data-at="${closeAt}" data-fx="wipe" style="--d:${L ? 0.25 : 0.9}s"><h3>${K.md(o.close.head)}</h3>${o.close.text ? `<p>${K.md(o.close.text)}</p>` : ""}</div>` : ""}
           </div>
         </div>`,
       onStep(k, ctx) {

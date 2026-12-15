@@ -9,6 +9,7 @@
 //              under the cards, shown at the last step; foot is a short line at the right of its label
 //   "demo"     the slide that stands while a live demonstration runs
 //              { id, section, n, of, title, lead, points: [..], links: [{ label, url }], notes }
+//              In a point, *word* is set in maize, for a term and its gloss.
 "use strict";
 (() => {
   DAIR3.css(`
@@ -79,6 +80,8 @@
   .dm .tag { margin-bottom: 34px; }
   .dm h1 { font: 600 118px/0.98 var(--sans); letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
   .dm .lead { color: var(--mist); }
+  .dm h1 em { font-style: normal; color: var(--maize); }
+  .dm li em { font-style: normal; font-weight: 600; color: var(--maize); }
   .dm ul { list-style: none; padding: 0; margin: 44px 0 0; display: grid; gap: 14px; }
   .dm li { font: 400 32px/1.25 var(--sans); padding-left: 44px; position: relative; }
   .dm li::before { content: ""; position: absolute; left: 0; top: 7px; width: 24px; height: 28px; background: var(--teal-2); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
@@ -131,7 +134,7 @@
     </svg>`,
     // a written assignment: submitted, sealed, evaluated by AI, confirmed by the instructor
     grading: () => `<svg viewBox="0 0 938 668">
-      ${["Trainee submits", "Work is sealed", "AI proposes", "Instructor decides"].map((str, i) => `${box(50 + i * 214, 150, 190, 170, [N3, N3, T2, MZ][i], 0.2 + i * 0.35)}
+      ${["Trainee submits", "Work is sealed", "Engine proposes", "Instructor decides"].map((str, i) => `${box(50 + i * 214, 150, 190, 170, [N3, N3, T2, MZ][i], 0.2 + i * 0.35)}
         ${tx(145 + i * 214, 132, "0" + (i + 1), "m", 0.3 + i * 0.35)}
         ${str.split(" ").map((w, j, a) => tx(145 + i * 214, 244 + (j - (a.length - 1) / 2) * 31, w, "h", 0.4 + i * 0.35, i > 1 ? "nv" : "")).join("")}
         ${i < 3 ? ln(`M${240 + i * 214} 235 H ${264 + i * 214}`, 0.5 + i * 0.35) : ""}`).join("")}
