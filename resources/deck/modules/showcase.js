@@ -7,6 +7,7 @@
 //              { id, section, kicker, title, lead, cards: [{ cap, head, text }], axis: { from, to, bars: [{ label, sub, a, b }], mark: { year, label } }, source, notes }
 //              or, in place of the axis, path: { cap, steps: [{ head, text }], foot }: numbered steps on a navy strip
 //              under the cards, shown at the last step; foot is a short line at the right of its label
+//              with together: true the cards arrive with the lead, so the slide has one step fewer
 //   "demo"     the slide that stands while a live demonstration runs
 //              { id, section, n, of, title, lead, points: [..], links: [{ label, url }], notes }
 //              In a point, *word* is set in maize, for a term and its gloss.
@@ -176,16 +177,16 @@
     const ax = o.axis, pa = o.path;
     const pos = (y) => ((y - ax.from) / (ax.to - ax.from)) * 100;
     return {
-      ...meta(o), steps: ax || pa ? 3 : 2,
+      ...meta(o), steps: (ax || pa ? 3 : 2) - (o.together && !ax ? 1 : 0),
       html: () => `${K.head(o, K, 1696)}
         <div class="area ft${ax ? "" : pa ? " path" : " tall"}">
         ${ax ? `<div class="ft-axis" data-at="1" data-fx="fade">
           ${ax.bars.map((b, i) => { const wide = pos(b.b) - pos(b.a) > 35, lab = `${K.esc(b.label)}<span>${K.esc(b.sub)}</span>`; return `<div class="ft-bar c${i}${b.fade ? " fadeend" : ""}" data-at="1" style="left:${pos(b.a)}%;width:${pos(b.b) - pos(b.a)}%;top:${i * 68}px;--d:${0.2 + i * 0.5}s">${wide ? lab : ""}</div>${wide ? "" : `<div class="ft-bl" data-at="1" data-fx="fade" style="left:calc(${pos(b.b)}% + 18px);top:${i * 68}px;--d:${0.9 + i * 0.5}s">${lab}</div>`}`; }).join("")}
           <div class="ax"></div>${ax.ticks.map((t) => `<div class="tk" style="left:${pos(t)}%">${t}</div>`).join("")}
           <div class="ft-mark" data-at="2" data-fx="grow-y" style="left:${pos(ax.mark.year)}%"><b>${K.esc(ax.mark.label)}</b></div></div>` : ""}
-        <div class="ft-cards">${o.cards.map((c, i) => `<div class="ft-card" data-at="${ax ? 2 : 1}" data-fx="rise" style="--d:${(ax ? 0.3 : 0) + i * 0.18}s"><span class="cap">${K.esc(c.cap)}</span><h3>${K.md(c.head)}</h3><p>${K.md(c.text)}</p></div>`).join("")}</div>
-        ${pa ? `<div class="ft-path" data-at="2" data-fx="wipe"><div class="ft-ph"><div class="cap">${K.esc(pa.cap || "")}</div>${pa.foot ? `<p class="ft-pf">${K.md(pa.foot)}</p>` : ""}</div>
-          <ol>${pa.steps.map((p, i) => `<li data-at="2" data-fx="rise" style="--d:${(0.35 + i * 0.14).toFixed(2)}s"><i class="hex">${i + 1}</i><b>${K.md(p.head)}</b><span>${K.md(p.text)}</span></li>`).join("")}</ol></div>` : ""}
+        <div class="ft-cards">${o.cards.map((c, i) => `<div class="ft-card" data-at="${ax ? 2 : o.together ? 0 : 1}" data-fx="rise" style="--d:${((ax ? 0.3 : o.together ? 0.55 : 0) + i * 0.18).toFixed(2)}s"><span class="cap">${K.esc(c.cap)}</span><h3>${K.md(c.head)}</h3><p>${K.md(c.text)}</p></div>`).join("")}</div>
+        ${pa ? `<div class="ft-path" data-at="${o.together ? 1 : 2}" data-fx="wipe"><div class="ft-ph"><div class="cap">${K.esc(pa.cap || "")}</div>${pa.foot ? `<p class="ft-pf">${K.md(pa.foot)}</p>` : ""}</div>
+          <ol>${pa.steps.map((p, i) => `<li data-at="${o.together ? 1 : 2}" data-fx="rise" style="--d:${(0.35 + i * 0.14).toFixed(2)}s"><i class="hex">${i + 1}</i><b>${K.md(p.head)}</b><span>${K.md(p.text)}</span></li>`).join("")}</ol></div>` : ""}
         </div>
         ${o.source ? `<div class="src" data-at="0" data-fx="fade" style="--d:1s;bottom:74px">${K.esc(o.source)}</div>` : ""}`,
     };

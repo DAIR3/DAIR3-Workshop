@@ -3,12 +3,12 @@
 // The running order and all the text. Every slide is a reusable module from resources/deck/modules.
 // Base: "DAIR3 NIH presentation v2 Dec 2026.pptx-Ver4.pdf" (one folder up), the fourth version of the base deck, 19 slides.
 // This deck follows its order and its wording. It differs from it in four ways, all decided by the speaker on December 15, 2026:
-//   1. the slides on the design of the curriculum and on ALICE are kept (the base deck has none);
+//   1. the slides on the design of the curriculum, on ALICE and on the Jackson Heart Study are kept (the base deck has none);
 //   2. slide 3 has a fourth row, on cognitive engines: LLM accuracy and cognitive offloading as current issues;
 //   3. the demonstration of the reproducible workflow comes before the one of generative AI, and each has slides of content;
 //   4. the term "cognitive engines" stands where this deck's own text said "AI".
-// Also one folder up: johann_demo.md (the reproducible workflow) and JHS_Rigor_and_Reproducibility_Unit.pdf (Unit 8, no longer
-// shown). Two slides are adapted from the talk "The Flaws of Others" (UT Health San Antonio, December 2026).
+// Also one folder up: johann_demo.md (the reproducible workflow) and JHS_Rigor_and_Reproducibility_Unit.pdf (Unit 8,
+// slide 21). Two slides are adapted from the talk "The Flaws of Others" (UT Health San Antonio, December 2026).
 // In the notes:
 //   BASE   wording and numbers taken from the base deck (version 4 unless another version is named)
 //   NEW    drafted for this candidate; the team has not seen it
@@ -98,7 +98,7 @@
       { label: "Reproducing analysis", tag: "Shown today", cells: ["Document data sources and variable definitions. Save all components of a workflow and the environment for reproduction."] },
     ],
     notes:
-      "Four issues of rigor and reproducibility, and what the curriculum does about each. Using and sharing data ethically: representation and missingness, appropriate consent, the potential harms of a study, and the terms and approaches of data sharing. Whether the analysis supports the claim: pre-define the population, the comparison and the analysis; justify predictors and report model performance; check what each study measured before pooling results. Catching machine-generated error: check claims against sources and test code; record what the model or agent produced and what a researcher verified. That last sentence is verification and attribution. Reproducing analysis: document data sources and variable definitions; save every component of the workflow and the environment. Three of the four are shown today: ethics, then the two demonstrations.\n\nBASE: the two headings, the four issues and the four texts (slide 4). CHECK: two issues are corrected in spelling: \"Whether the analysis support the claim\" and \"Catching machine generated error\" in the base deck. NEW: the three marks \"Shown today\", which answer Jing Liu's earlier request to highlight what the demonstrations show. This slide replaces the slide of eight units and three years; the Jackson Heart Study unit is no longer shown.",
+      "Four issues of rigor and reproducibility, and what the curriculum does about each. Using and sharing data ethically: representation and missingness, appropriate consent, the potential harms of a study, and the terms and approaches of data sharing. Whether the analysis supports the claim: pre-define the population, the comparison and the analysis; justify predictors and report model performance; check what each study measured before pooling results. Catching machine-generated error: check claims against sources and test code; record what the model or agent produced and what a researcher verified. That last sentence is verification and attribution. Reproducing analysis: document data sources and variable definitions; save every component of the workflow and the environment. Three of the four are shown today: ethics, then the two demonstrations.\n\nBASE: the two headings, the four issues and the four texts (slide 4). CHECK: two issues are corrected in spelling: \"Whether the analysis support the claim\" and \"Catching machine generated error\" in the base deck. NEW: the three marks \"Shown today\", which answer Jing Liu's earlier request to highlight what the demonstrations show. This slide replaces the slide of eight units and three years; the Jackson Heart Study unit has its own slide after the demonstrations.",
   });
 
   D.use("stages", {
@@ -382,6 +382,34 @@
     notes: [
       "The loop that Unit 7 teaches, the Flaws of Others. A request is distributed to several models; each produces an output; the outputs are assembled; if they differ, consensus instructions go back around. Broadcast, cross-examination, harmonization, revision. Agreement alone proves nothing: in the data challenge seven analysts agreed on an answer that cannot be justified. So the agreed answer is verified against the data and the sources before it goes out, and the number of rounds is fixed in advance; when the rounds run out, the disagreement is reported.\n\nADAPTED from the talk \"The Flaws of Others\" (UT Health San Antonio, December 2026), slide S18 (\"foo\"): the title (without its number), the loop with the step Verify before Respond, the line on the fixed number of rounds, the four words, and the moving tokens. Redrawn in the DAIR-3 look, with the models as hexagons. Two steps here; three in that talk. The curriculum names the same algorithm (curriculum/unit7_LLMs.tex, section \"AI Agents for Technical Tasks\": \"multiple agents independently produce outputs, each critiques the others' responses, and a harmonizer synthesizes the critiques\").",
       "Click. Blind spots are shared within a model family, so the critics must come from elsewhere: the three models take three colors, three vendors. Do this: give the draft to an approved model from another vendor; approved, because the second vendor also needs clearance for the data. Never ask a model to review its own work. In Unit 7 the teams run this loop four times: on the Texas birth count, on their own model report from Unit 4, on a public NIH proposal, and on a Specific Aims page with Jackson Heart Study data. Every interaction is logged and every failure is classified with the four types of the slide before.\n\nADAPTED: the statement and the two rows, word for word from slide S18. Not carried over: the example \"The two mathematicians used models from two vendors\", which refers to an earlier part of that talk. NEW: the three colors of the models at this step, and the line \"In Unit 7\", which keeps on the slide the four tasks of the slide that this one replaces (source: curriculum/unit7_LLMs.tex, sections \"AI Agents for Technical Tasks\" and \"AI Agents for Grant Review and Manuscript Preparation\"). CHECK with Jing Liu: her comment of December 15 asked for examples of what trainees ask an LLM to do and what we guide them to do; the slide that answered it (id \"genai-tasks\") was replaced by these two, and its text is in the history of the repository.",
+    ],
+  });
+
+  // ------------------------------------------------------------------ data for in-depth projects
+  // Not in version 4 of the base deck: the speaker placed the Jackson Heart Study here (slide 21) on December 15, 2026.
+  // From ../JHS_Rigor_and_Reproducibility_Unit.pdf (Unit 8: "Rigor & Reproducibility with Jackson Heart Study Data", three pages).
+  D.use("feature", {
+    id: "jhs", section: "Data", together: true, kicker: "Powerful datasets that we leverage · Unit 8",
+    title: "Jackson Heart Study: comprehensive data for *in-depth projects*",
+    lead: "The study investigates genetic and environmental risk factors for cardiovascular disease in African American adults, paired with community outreach and biomedical research training.",
+    cards: [
+      { cap: "Theory to practice", head: "Units 1 to 7 on real data", text: "Trainees apply the data science skills of the earlier units directly to authentic Jackson Heart Study datasets." },
+      { cap: "Data architecture", head: "Exam cycles and codebooks", text: "Exams, follow-up, surveillance, biomarkers and multi-omics. Trainees match research questions to exact variables." },
+      { cap: "Research pathways", head: "Governance and ethics", text: "Proposals, data use agreements and repositories, so that scholars can launch their own projects." },
+    ],
+    path: {
+      cap: "From data access to a scholar-led project",
+      steps: [
+        { head: "Proposal review", text: "To the JHS Publications and Presentations Subcommittee." },
+        { head: "Data use agreement", text: "Data request form, agreements, and human subjects ethics." },
+        { head: "Repository retrieval", text: "Approved data or specimens from a JHS or NIH repository." },
+        { head: "Scholar outcome", text: "A reproducible analysis, then a JHS project or manuscript." },
+      ],
+      foot: "Access taught: *JHS Coordinating Center*, *NIH BioLINCC*, *NIH dbGaP*",
+    },
+    notes: [
+      "After the two demonstrations, the data for in-depth projects. The Jackson Heart Study investigates genetic and environmental risk factors for cardiovascular disease in African American adults, paired with community outreach and biomedical research training. The unit has been part of the curriculum since the first year. Its three objectives arrive with the slide. Theory to practice: apply the skills of Units 1 to 7 to authentic JHS datasets. Data architecture: the three longitudinal exams, annual follow-up, surveillance of cardiovascular events and mortality, clinical biomarkers, whole-genome and exome sequencing, and the TOPMed multi-omics; the hands-on exercise matches research questions to exact variables across exam cycles, using the codebooks. Research pathways: governance, ethics and repositories.\n\nVersion 4 of the base deck has no slide on the Jackson Heart Study; the speaker placed this one here on December 15, 2026 (slide 21). BASE (versions 1 to 3): the title (\"Powerful datasets that we leverage: Jackson Heart Study: comprehensive data for in-depth projects\"). The sentence on the study is from JHS_Rigor_and_Reproducibility_Unit.pdf, page 1 (\"About the Jackson Heart Study\"), nearly word for word; the cards are shortened from page 1 (\"Core unit objectives\") and page 2 (\"Mastering JHS Data Architecture & Codebooks\"). Two steps since this revision (it had three): the cards arrive with the first sentence.",
+      "Click. From data access to a scholar-led project, in four steps: a manuscript or ancillary study proposal to the Publications and Presentations Subcommittee; the data request form, data use agreements and human subjects ethics; retrieval from the appropriate repository; and a reproducible analysis that becomes a project or a manuscript after the bootcamp. The unit teaches three access pathways: the JHS Coordinating Center, NIH BioLINCC for phenotype data and biospecimens, and NIH dbGaP for genotype and multi-omics data. From here to what we learned in the classroom.\n\nSource: the same file, page 3 (\"From Data Access to Scholar Research Outcomes\"). CHECK with the Jackson State colleagues: the wording of the four steps, shortened here; the second step is headed \"Governance & Ethics\" in the file and \"Data use agreement\" on the slide, because the third card already carries the words governance and ethics.",
     ],
   });
 
