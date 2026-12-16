@@ -148,7 +148,8 @@ The frame is 1920 by 1080 and is scaled to the window. `K.head(options, K, maxWi
 | `highlight` | project.js | One project: who and the question, what helped, a funnel with one square per record, a closing band. `once: true`: all in one step | 3 + funnel stages, or 1 |
 | `samples` | project.js | Projects in columns, one of each kind, with portraits. `num`: a count for the column, drawn large; `close`: a band under the columns; `once: true`: all in one step | one per column, or 1 |
 | `tour` | showcase.js | A list of capabilities with a drawing for the one in focus | one per item |
-| `feature` | showcase.js | A lead, cards, and optionally sources on an axis of years, or a strip of numbered steps under the cards | 2 or 3 |
+| `feature` | showcase.js | A lead, cards, and optionally sources on an axis of years, or a strip of numbered steps under the cards; with `together: true` the cards arrive with the lead | 2 or 3; one fewer with `together` |
+| `screens` | showcase.js | A walk through screenshots: the list of screens with a caption for the one in focus, and the screenshot at nearly the full height of the slide | one per screenshot |
 | `demo` | showcase.js | The slide that stands while a live demonstration runs; optional `points`, in which `*word*` sets a term in maize | 1 |
 | `matrix` | matrix.js | Rows of a table: an optional label on a navy block, then one or more cells; with `link: true` two cells and an arrow between them (what exists, what is needed). A row can arrive at a later step (`at`) and be set apart in maize (`mark`); a cell can hold a tag, a text, named items and a list of words; `close` is a band under the table | 1 + the last `at` |
 | `tiles` | matrix.js | Numbered tiles in a grid, for invitations or questions, on paper or navy; optional link in a tile, a navy line of words under the grid (`foot`), contact lines | 1 |

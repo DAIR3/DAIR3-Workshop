@@ -8,6 +8,11 @@
 //              or, in place of the axis, path: { cap, steps: [{ head, text }], foot }: numbered steps on a navy strip
 //              under the cards, shown at the last step; foot is a short line at the right of its label
 //              with together: true the cards arrive with the lead, so the slide has one step fewer
+//   "screens"  a walk through screenshots: the list of screens on the left, one step each, and the screenshot
+//              in focus on the right, at nearly the full height of the slide
+//              { id, section, kicker, title, items: [{ name, text, img }], notes }
+//              img is the name of a file in the deck's assets/; a screenshot is fitted into 1070 x 884 px and keeps
+//              its proportions; the title is set smaller, for a column 590px wide; room for nine screens under a title of one line
 //   "demo"     the slide that stands while a live demonstration runs
 //              { id, section, n, of, title, lead, points: [..], links: [{ label, url }], notes }
 //              In a point, *word* is set in maize, for a term and its gloss.
@@ -76,6 +81,21 @@
   .ft-bar.fadeend { -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent); mask-image: linear-gradient(90deg, #000 70%, transparent); }
   .ft-mark { position: absolute; top: -44px; bottom: 34px; width: 4px; margin-left: -2px; background: var(--maize); transform-origin: 50% 100%; }
   .ft-mark b { position: absolute; left: 4px; top: 0; white-space: nowrap; font: 600 24px/1.1 var(--sans); color: var(--ink); background: var(--maize); padding: 6px 12px; }
+
+  h1.t.sc-t { font-size: 56px; max-width: 590px; }
+  .sc-list { position: absolute; left: 112px; top: calc(var(--hy) + 34px); width: 590px; }
+  .sc-item { display: grid; grid-template-columns: 44px 1fr; gap: 0 18px; padding: 7px 0; border-top: 2px solid var(--line); opacity: 0.36; transition: opacity 0.5s ease; }
+  .sc-item:first-child { border-top: 0; }
+  .sc-item i { width: 44px; height: 50px; background: var(--slate); color: #fff; display: grid; place-items: center; font: 600 21px/1 var(--sans); font-style: normal; transition: background 0.5s ease, color 0.5s ease; }
+  .sc-item h3 { font: 600 30px/1.1 var(--sans); letter-spacing: -0.012em; margin: 9px 0 0; }
+  .sc-item p { grid-column: 2; font: 400 24px/1.3 var(--sans); color: var(--fg2); margin: 0; max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.6s var(--e-io), opacity 0.5s ease, margin 0.6s var(--e-io); }
+  .sc-item.seen { opacity: 0.66; }
+  .sc-item.cur { opacity: 1; }
+  .sc-item.cur i { background: var(--maize); color: var(--navy); }
+  .sc-item.cur p { max-height: 130px; opacity: 1; margin: 2px 0 8px; }
+  .sc-stage { position: absolute; right: 112px; top: 92px; bottom: 104px; width: 1070px; }
+  .sc-shot { position: absolute; inset: 0; }
+  .sc-shot img { position: absolute; right: 0; top: 0; display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; box-sizing: border-box; border: 2px solid var(--navy); background: #fff; box-shadow: 0 34px 60px -34px rgba(10, 37, 64, 0.55); }
 
   .dm { position: absolute; left: 112px; top: 250px; width: 1150px; }
   .dm .tag { margin-bottom: 34px; }
@@ -171,6 +191,14 @@
       <div class="tr-list" data-at="0" data-fx="fade" style="--d:.3s">${o.items.map((it, i) => `<div class="tr-item"><i class="hex">${i + 1}</i><h3>${K.md(it.name)}</h3><p>${K.md(it.text)}</p></div>`).join("")}</div>
       <div class="tr-panel" data-at="0" data-fx="wipe" style="--d:.4s">${o.items.map((it, i) => `<div class="tr-art" data-at="${i}" ${i < o.items.length - 1 ? `data-until="${i + 1}"` : ""} data-fx="fade">${K.art[it.art] ? K.art[it.art]() : it.art || ""}${it.note ? `<div class="tr-note">${K.esc(it.note)}</div>` : ""}</div>`).join("")}</div>`,
     onStep(k, ctx) { ctx.$$(".tr-item").forEach((e, i) => { e.classList.toggle("cur", i === k); e.classList.toggle("seen", i < k); }); },
+  }));
+
+  DAIR3.module("screens", (o) => ({
+    ...meta(o), steps: o.items.length,
+    html: () => `<div class="pad"><p class="kicker" data-at="0" data-fx="rise">${K.esc(o.kicker || "")}</p><h1 class="t sc-t" data-at="0" data-fx="rise" style="--d:.1s">${K.md(o.title)}</h1></div>
+      <div class="sc-list" data-at="0" data-fx="fade" style="--d:.3s">${o.items.map((it, i) => `<div class="sc-item"><i class="hex">${i + 1}</i><h3>${K.md(it.name)}</h3><p>${K.md(it.text)}</p></div>`).join("")}</div>
+      <div class="sc-stage">${o.items.map((it, i) => `<div class="sc-shot" data-at="${i}" ${i < o.items.length - 1 ? `data-until="${i + 1}"` : ""} data-fx="rise" style="--d:${i ? 0.1 : 0.4}s"><img alt="${K.esc(it.name.replace(/[*^]/g, ""))}" src="${K.asset(it.img)}"></div>`).join("")}</div>`,
+    onStep(k, ctx) { ctx.$$(".sc-item").forEach((e, i) => { e.classList.toggle("cur", i === k); e.classList.toggle("seen", i < k); }); },
   }));
 
   DAIR3.module("feature", (o) => {
