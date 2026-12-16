@@ -249,14 +249,14 @@
     ],
   });
 
-  // ------------------------------------------------------------------ AI ethics
+  // ------------------------------------------------------------------ Ethics
   D.use("section", {
-    id: "ethics", section: "AI ethics", kicker: "Unit 1 · Responsible conduct and ethics", title: "AI ethics",
-    notes: "The first of the three parts of the curriculum shown today. Two slides follow: what trainees bring to the ethics sessions, and the three questions that the sessions build on.\n\nBASE: the title (slide 8). It is a section title in the base deck, so the mark \"LIVE DEMO\" of the earlier candidate is gone. NEW: the line that names the unit.",
+    id: "ethics", section: "Ethics", kicker: "Unit 1 · Responsible conduct and ethics", title: "Ethics",
+    notes: "The first of the three parts of the curriculum shown today. Two slides follow: what trainees bring to the ethics sessions, and the three questions that the sessions build on.\n\nBASE: the title (slide 8), which reads \"AI ethics\" there; the speaker shortened it to \"Ethics\" on December 16, 2026. It is a section title in the base deck, so the mark \"LIVE DEMO\" of the earlier candidate is gone. NEW: the line that names the unit.",
   });
 
   D.use("cloud", {
-    id: "ethics-words", section: "AI ethics", kicker: "AI ethics · where trainees start",
+    id: "ethics-words", section: "Ethics", kicker: "Ethics · where trainees start",
     title: "How trainees thought about *ethics*",
     question: "What comes to mind when you think about ethics in data science?",
     rows: [
@@ -270,7 +270,7 @@
   });
 
   D.use("questions", {
-    id: "ethics-questions", section: "AI ethics", kicker: "AI ethics · the sessions",
+    id: "ethics-questions", section: "Ethics", kicker: "Ethics · the sessions",
     title: "We translate these concepts into *concrete practices*",
     from: "Ethics of Biomedical Data Science (Ann Arbor, May 2026) and Responsible Conduct of Research with AI (San Antonio, June 2026)",
     items: [
@@ -295,7 +295,7 @@
   // The content of the first demonstration, from ../johann_demo.md ("Everyday Reproducibility": reproducibility and its goals).
   D.use("honeycomb", {
     id: "repro-goals", section: "Demonstrations", kicker: "Demo 1 · Reproducible workflow · what are we really trying to achieve?",
-    title: "Reproducibility has *six distinct goals*", backLabel: "GOAL",
+    title: "Reproducibility has *multiple distinct goals*", backLabel: "GOAL",
     units: [
       { name: "Exactly reproducible", does: "The code produces every plot, table and number in the paper, from the most original data." },
       { name: "User friendly", does: "Easy to access, install and run, with minimal disruption to the user’s system." },
@@ -305,12 +305,11 @@
       { name: "Version controlled", does: "This aids transparency. Ultimately, it is most valuable for you." },
     ],
     side: {
-      cap: "Words that start with R", items: ["Reproducibility", "Replicability", "Repeatability", "Robustness", "Rigor"], mark: 0,
       note: "Our focus: *computational reproducibility*",
       close: "These are distinct goals.\nThey pose\n*distinct challenges*.",
     },
     notes: [
-      "The opening of the unit on reproducible workflows. Reproducibility, and other words that start with R: replicability, repeatability, robustness, rigor. Our focus is computational reproducibility. Then the question of the unit: what are we really trying to achieve? Six goals: exactly reproducible, user friendly, transparent, reusable, archived, version controlled.\n\nNEW: this slide, made on December 15, 2026 from johann_demo.md (\"Everyday Reproducibility\", sections \"Reproducibility...\" and \"Goals\"), so that the content of the demonstration is in the deck. The five words, the focus and the six goals are from that file, in its order. CHECK: with the presenter, whether the demonstration uses these slides or the slides at github.com/gjhunt/repro_course.",
+      "The opening of the unit on reproducible workflows. To say, since it is no longer on the slide: reproducibility is one of several words that start with R (replicability, repeatability, robustness, rigor). Our focus is computational reproducibility. Then the question of the unit: what are we really trying to achieve? Multiple goals, six of them here: exactly reproducible, user friendly, transparent, reusable, archived, version controlled.\n\nNEW: this slide, made on December 15, 2026 from johann_demo.md (\"Everyday Reproducibility\", sections \"Reproducibility...\" and \"Goals\"), so that the content of the demonstration is in the deck. The focus and the six goals are from that file, in its order. On December 16, 2026 the speaker changed \"six\" to \"multiple\" in the title and removed the column \"Words that start with R\" (the five words of that file); the line on the focus and the closing band stay. CHECK: with the presenter, whether the demonstration uses these slides or the slides at github.com/gjhunt/repro_course.",
       "Click. Each goal turned over, with what it asks of a project. Exactly reproducible: all the code from the most original data to the final results, producing the plots, tables and numbers of the paper, with dependencies and random seeds specified. User friendly: minimal effort to install and run. Transparent: organized and documented, with the key analytical choices highlighted. Reusable: portable and modular. Archived: in formats suitable for long-term preservation. Version controlled: it aids transparency, and it is most valuable for you. These are distinct goals, and they pose distinct challenges.\n\nSource: johann_demo.md, one section for each goal; each back is shortened from its section. \"These are distinct goals. They pose distinct challenges.\" is from the file.",
     ],
   });
@@ -330,7 +329,7 @@
       "What tools do you find helpful?",
     ],
     notes: [
-      "The focus of the unit is everyday reproducibility: most of the six goals are readily achievable for everyday projects. The harder challenges are named and set aside: restricted-access datasets, massive datasets, proprietary software, and highly computationally intensive code.\n\nNEW: this slide, from johann_demo.md, section \"Focus: Everyday reproducibility\". The title was drafted for this deck.",
+      "The focus of the unit is everyday reproducibility: most of these goals are readily achievable for everyday projects. The harder challenges are named and set aside: restricted-access datasets, massive datasets, proprietary software, and highly computationally intensive code.\n\nNEW: this slide, from johann_demo.md, section \"Focus: Everyday reproducibility\". The title was drafted for this deck.",
       "Click. The unit opens with a discussion, and the same five questions work in any research group. Which goals have you attempted, and which do you regularly strive for? What challenges have you run into? Any notable experiences? What lessons have you learned? What tools do you find helpful? Put one or two to the room.\n\nSource: johann_demo.md, section \"Discussion\", word for word except \"interesting or notable\" for \"interesting / notable\". NEW: the label \"try it with your own team\", after the request of ODSS for something attendees could reuse with their own teams.",
     ],
   });

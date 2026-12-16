@@ -5,7 +5,7 @@
 //                { id, section, kicker, title, units: [{ name, does, isNew }], flipLabel, backLabel, side, notes }
 //                backLabel: the word before the number on the back of a cell ("UNIT" by default)
 //                side: { cap, items: [..], mark: index of the item drawn in the accent, note, close }: a column on the
-//                right, for six cells or fewer; close is a band shown when the cells turn over
+//                right, for six cells or fewer; close is a band shown when the cells turn over; every part is optional
 //   "timeline"   years down a line, one step each: { id, section, kicker, title, years: [{ year, head, text, chips: [..] }], notes }
 //   "hive"       units and years on one slide: the units as a cluster of hexagons on the right (rows of 3, 2, 3 ...),
 //                the years in a column under the title. A second step turns every cell over.
@@ -56,6 +56,7 @@
   .hc-side li { font: 600 44px/1.3 var(--sans); letter-spacing: -0.016em; color: var(--mist); }
   .hc-side li.mk { color: var(--acc); }
   .hc-side .nt { font: 400 30px/1.25 var(--sans); color: var(--fg2); margin: 30px 0 0; padding-top: 26px; border-top: 4px solid var(--acc); text-wrap: balance; }
+  .hc-side .nt:first-child { margin-top: 0; }
   .hc-side .nt em { font-style: normal; font-weight: 600; color: var(--fg); }
   .hc-side .band { margin-top: auto; padding: 24px 30px 26px 40px; }
   .hc-side .band h3 { font-size: 29px; }
@@ -107,11 +108,11 @@
     const w = 332, h = 383, gx = 14, per = Math.ceil(o.units.length / 2);
     return {
       ...meta(o), steps: 2,
-      html: () => `${K.head(o, K, 1200)}
+      html: () => `${K.head(o, K, o.side ? 1696 : 1200)}
         ${o.side ? "" : `<div class="hc-note" data-at="1" data-fx="fade"><span class="cap">${K.esc(o.flipLabel || "")}</span></div>`}
         ${o.side ? `<div class="hc-side">
-          <div class="cap" data-at="0" data-fx="fade" style="--d:.5s">${K.esc(o.side.cap || "")}</div>
-          <ul>${(o.side.items || []).map((t, i) => `<li class="${i === o.side.mark ? "mk" : ""}" data-at="0" data-fx="left" style="--d:${(0.6 + i * 0.09).toFixed(2)}s">${K.md(t)}</li>`).join("")}</ul>
+          ${o.side.cap ? `<div class="cap" data-at="0" data-fx="fade" style="--d:.5s">${K.esc(o.side.cap)}</div>` : ""}
+          ${(o.side.items || []).length ? `<ul>${o.side.items.map((t, i) => `<li class="${i === o.side.mark ? "mk" : ""}" data-at="0" data-fx="left" style="--d:${(0.6 + i * 0.09).toFixed(2)}s">${K.md(t)}</li>`).join("")}</ul>` : ""}
           ${o.side.note ? `<p class="nt" data-at="0" data-fx="fade" style="--d:1.2s">${K.md(o.side.note)}</p>` : ""}
           ${o.side.close ? `<div class="band" data-at="1" data-fx="wipe" style="--d:.7s"><h3>${K.md(o.side.close)}</h3></div>` : ""}
         </div>` : ""}

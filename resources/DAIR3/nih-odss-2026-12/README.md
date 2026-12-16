@@ -27,11 +27,11 @@ Rebuilt on December 15, 2026 on version 4 of the base deck (the fourth revision 
 | 9 | Cognitive engines personalize; the specification keeps every path inside the course | 2 | none | kept by the speaker; from AID-CIF |
 | 10 | ALICE: five capabilities | 5 | none | kept by the speaker |
 | 11 | Hands-on activities, example Texas birth rate data: "Why is reproducibility so hard?" The question and the board of nineteen answers; then the plot and the closing sentence | 2 | 7 | a placeholder in the base; content adapted from "The Flaws of Others", slides `nineteen` and `spread` |
-| 12 | AI ethics (section title) | 1 | 8 | base |
+| 12 | Ethics (section title) | 1 | 8 | base, where it reads "AI ethics"; shortened by the speaker |
 | 13 | How trainees thought about ethics (word cloud) | 1 | 9 | base |
 | 14 | We translate these concepts into concrete practices (three questions) | 1 | 10 | base |
 | 15 | Demo 1 of 2: Reproducible workflow | 1 | 12 | base |
-| 16 | Reproducibility has six distinct goals | 2 | none | from `johann_demo.md` |
+| 16 | Reproducibility has multiple distinct goals | 2 | none | from `johann_demo.md` |
 | 17 | Start with everyday reproducibility | 2 | none | from `johann_demo.md` |
 | 18 | Demo 2 of 2: Better use of cognitive engines (generative AI), with verification, attribution, trust and veracity | 1 | 11 | base slide; title and the four lines new, at the speaker's request |
 | 19 | No trained model has zero chance of error | 2 | none | adapted from "The Flaws of Others", slide S17 |
@@ -56,7 +56,7 @@ Decided by the speaker on December 15, 2026:
 1. **Slides 7 to 10 and slide 22 are kept, and slide 21 is added.** The design of the curriculum (three slides) and ALICE stand after the trainees and before the hands-on example; the Jackson Heart Study stands after the second demonstration, as slide 22. Slide 21, added on December 16, walks through nine screenshots as part of the second demonstration: eight of ALICE and one of the desktop tool The Flaws of Others. Version 4 has none of them.
 2. **Slide 3 has a fourth row**, shown at the click: cognitive engines in everyday research, with LLM accuracy and cognitive offloading as current issues, and "better use of cognitive engines: verification, attribution, trust, veracity" as what is needed.
 3. **Order of the demonstrations.** Version 4 has "Demo: generative AI" (page 11) before "Demo: reproducible workflow" (page 12). Here the reproducible workflow is first, and each demonstration is followed by two slides of content (16 and 17; 19 and 20, and the screenshots of slide 21) that version 4 does not have.
-4. **The term "cognitive engines".** It stands where this deck's own text said "AI": slide 3 (fourth row), slide 9 (title), slide 10 (third capability and its drawing), slide 18 (title), the kickers of slides 19 and 20, the line at the bottom of slide 29, and the speaker notes of those slides. "AI" is unchanged in the name of the program, in the titles and texts of version 4 ("AI ethics", "AI-assisted work" on slide 27), in the four prompts of ODSS on slide 29, in the names of the two ethics sessions, and in the titles of cited works.
+4. **The term "cognitive engines".** It stands where this deck's own text said "AI": slide 3 (fourth row), slide 9 (title), slide 10 (third capability and its drawing), slide 18 (title), the kickers of slides 19 and 20, the line at the bottom of slide 29, and the speaker notes of those slides. "AI" is unchanged in the name of the program, in the texts of version 4 ("AI-assisted work" on slide 27), in the four prompts of ODSS on slide 29, in the names of the two ethics sessions, and in the titles of cited works. The section title of slide 12 and the lines above the titles of slides 13 and 14 read "Ethics" where version 4 has "AI ethics" (the speaker, December 16).
 
 Made in drafting, each marked `CHECK` in the notes:
 
@@ -75,7 +75,7 @@ New in this revision:
 4. **Slide 23, the third row.** "Peers and mentors" has no response in version 4; the cell is empty here as well.
 5. **Slide 4, "Shown today".** Three of the four issues carry the mark: ethics (slides 12 to 14), machine-generated error (18 to 20) and reproducing analysis (15 to 17).
 6. **Slide 28.** The dates of the 2027 bootcamps, the priority deadline and the address dair-3.org/application/ are those of version 4. Scan the QR code once before the talk.
-7. **Slide 12.** "AI ethics" is a section title in version 4, so it no longer carries the mark "LIVE DEMO". Slides 15 and 18 still do; if nothing runs live, the marks should go.
+7. **Slide 12.** "Ethics" ("AI ethics" in version 4) is a section title in version 4, so it no longer carries the mark "LIVE DEMO". Slides 15 and 18 still do; if nothing runs live, the marks should go.
 8. **No longer on a slide.** The two polls on generative AI, both quotations of trainees, the plan for years 4 and 5 with "English and Spanish materials in year 5", and the 92% of the follow-up survey.
 9. **Slide 22 (Jackson Heart Study).** Made from `JHS_Rigor_and_Reproducibility_Unit.pdf`. The four steps are shortened, and the second is headed "Data use agreement" where the file reads "Governance & Ethics". Confirm with the Jackson State colleagues. Two steps (it had three): the three cards arrive with the first sentence. Slide 4 has no row for this unit, so it carries no mark "Shown today".
 10. **Slide 21 (screenshots).** The nine captions were drafted from what each screenshot shows; none is the speaker's wording. Three to look at: "Round 1: 6 substantive flaws, 2 minor" (the summary line of the flow; the graph of that screenshot draws five critic nodes and the round lists three critics, so the caption gives no number of critics); "six named agents, each with its own provider and model" (the screenshot of The Flaws of Others shows the settings of one agent only); and "names masked" on class performance (masked in the screenshots as supplied). The slide has nine steps, one for each screenshot, which is more than the one or two of the other slides. The screenshots show the speaker's account and name.
