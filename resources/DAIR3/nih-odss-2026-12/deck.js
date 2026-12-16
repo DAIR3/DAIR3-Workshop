@@ -82,7 +82,7 @@
     ],
     notes: [
       "Three challenges, each as what exists and what is needed. Guidelines for rigor and reproducibility exist; what is needed is practices that researchers can implement. Research methodologies advance rapidly; researchers struggle to keep up, and that creates new R-cubed issues and makes existing ones worse. Training programs exist for students; what is needed is systematic training for the current workforce, the people who shape today's research and tomorrow's workforce. That is the place of DAIR-3: teams of faculty and research staff.\n\nBASE: the title, the two headings and the three rows (slide 3). CHECK: the second row reads in the base deck \"Researchers struggling to keep up, which creates new R3 issues and exacerbating existing ones\"; the verbs are corrected here. This slide replaces three slides of the earlier candidate: the agenda, \"What gaps we aim to fill\" and \"Why train teams of current researchers\".",
-      "Click. The current issue. Cognitive engines, that is, large language models and agents, are now part of everyday research. Two issues come with them. LLM accuracy: no trained model has zero chance of error; the second demonstration shows why. Cognitive offloading: researchers hand reasoning to the tool and check less. What is needed is better use of cognitive engines, and four words name it: verification, attribution, trust and veracity. They return in the second demonstration and in the discussion.\n\nNEW: this row, at the speaker's request of December 15, 2026 (\"Add LLM accuracy and cognitive offloading as current issue\"; \"better use of cognitive engines\"; \"verification, attribution, trust & veracity\"). The term \"cognitive engines\" is the speaker's; it stands in place of \"AI\" in the text that this deck adds. CHECK: the gloss in parentheses and the two one-line descriptions were drafted for this deck. The first is the title of the slide on the inequality; the second has no source yet.",
+      "Click. The current issue. Cognitive engines, that is, large language models and agents, are now part of everyday research. Two issues come with them. LLM accuracy: no trained model has zero chance of error; the third demonstration shows why. Cognitive offloading: researchers hand reasoning to the tool and check less. What is needed is better use of cognitive engines, and four words name it: verification, attribution, trust and veracity. They return in the third demonstration and in the discussion.\n\nNEW: this row, at the speaker's request of December 15, 2026 (\"Add LLM accuracy and cognitive offloading as current issue\"; \"better use of cognitive engines\"; \"verification, attribution, trust & veracity\"). The term \"cognitive engines\" is the speaker's; it stands in place of \"AI\" in the text that this deck adds. CHECK: the gloss in parentheses and the two one-line descriptions were drafted for this deck. The first is the title of the slide on the inequality; the second has no source yet.",
     ],
   });
 
@@ -98,7 +98,7 @@
       { label: "Reproducing analysis", tag: "Shown today", cells: ["Document data sources and variable definitions. Save all components of a workflow and the environment for reproduction."] },
     ],
     notes:
-      "Four issues of rigor and reproducibility, and what the curriculum does about each. Using and sharing data ethically: representation and missingness, appropriate consent, the potential harms of a study, and the terms and approaches of data sharing. Whether the analysis supports the claim: pre-define the population, the comparison and the analysis; justify predictors and report model performance; check what each study measured before pooling results. Catching machine-generated error: check claims against sources and test code; record what the model or agent produced and what a researcher verified. That last sentence is verification and attribution. Reproducing analysis: document data sources and variable definitions; save every component of the workflow and the environment. Three of the four are shown today: ethics, then the two demonstrations.\n\nBASE: the two headings, the four issues and the four texts (slide 4). CHECK: two issues are corrected in spelling: \"Whether the analysis support the claim\" and \"Catching machine generated error\" in the base deck. NEW: the three marks \"Shown today\", which answer Jing Liu's earlier request to highlight what the demonstrations show. This slide replaces the slide of eight units and three years; the Jackson Heart Study unit has its own slide after the demonstrations.",
+      "Four issues of rigor and reproducibility, and what the curriculum does about each. Using and sharing data ethically: representation and missingness, appropriate consent, the potential harms of a study, and the terms and approaches of data sharing. Whether the analysis supports the claim: pre-define the population, the comparison and the analysis; justify predictors and report model performance; check what each study measured before pooling results. Catching machine-generated error: check claims against sources and test code; record what the model or agent produced and what a researcher verified. That last sentence is verification and attribution. Reproducing analysis: document data sources and variable definitions; save every component of the workflow and the environment. Three of the four are shown today, in the three demonstrations.\n\nBASE: the two headings, the four issues and the four texts (slide 4). CHECK: two issues are corrected in spelling: \"Whether the analysis support the claim\" and \"Catching machine generated error\" in the base deck. NEW: the three marks \"Shown today\", which answer Jing Liu's earlier request to highlight what the demonstrations show. This slide replaces the slide of eight units and three years; the Jackson Heart Study unit has its own slide after the demonstrations.",
   });
 
   D.use("stages", {
@@ -188,7 +188,7 @@
     ],
     notes: [
       "Three outcomes as they are often written: understand reproducible workflows, be aware of ethical issues in data science, appreciate the limits of large language models. Every syllabus has them. Ask the room: how would you know that a trainee has it? An outcome that can be observed has four parts, the four under the list: a verb with a response that a scorer can point to, content with a boundary, conditions, and a criterion. A caution from the paper: no verb is banned. The defect is a process with no stated response.\n\nNEW: this slide. Source: AID-CIF, section \"Learning outcomes\": an outcome that an agent can serve has an observable verb, specific content, the conditions of performance and a criterion of success. The QR code, top right, opens the paper. Changed on December 15, 2026 at the speaker's request: the three examples stand side by side and the slide has two steps; the earlier candidate examined them one at a time, in seven steps, with the stamps \"Not observable\" and \"Not measurable\".",
-      "Click. The three, rewritten; the colors are the four parts. Given a colleague's repository, the condition. Rebuild and rerun, verbs with a visible response. The environment and the pipeline, the content. Every reported number matches, the criterion. Now two instructors would grade the same work the same way. The second: given a study proposal that uses county-level vital statistics, identify at least three ethical concerns in the secondary use of the data, each with the stakeholders it affects. The third is in the 2026 curriculum as written, Unit 7; it comes back in the second demonstration.\n\nNEW and CHECK: the first two rewrites are illustrations drafted for this briefing; they are not in the curriculum document. The second follows the assessment instrument of Unit 1 (\"Identify at least three ethical concerns when projecting underweight newborns and infant mortality by county\"). BASE of the third: curriculum/unit7_LLMs.tex, learning objective 2, word for word. CHECK: the assignment of its phrases to the four parts was made in drafting. \"For each type\" is marked as the criterion; the rubric of the unit carries the rest of the standard.",
+      "Click. The three, rewritten; the colors are the four parts. Given a colleague's repository, the condition. Rebuild and rerun, verbs with a visible response. The environment and the pipeline, the content. Every reported number matches, the criterion. Now two instructors would grade the same work the same way. The second: given a study proposal that uses county-level vital statistics, identify at least three ethical concerns in the secondary use of the data, each with the stakeholders it affects. The third is in the 2026 curriculum as written, Unit 7; it comes back in the third demonstration.\n\nNEW and CHECK: the first two rewrites are illustrations drafted for this briefing; they are not in the curriculum document. The second follows the assessment instrument of Unit 1 (\"Identify at least three ethical concerns when projecting underweight newborns and infant mortality by county\"). BASE of the third: curriculum/unit7_LLMs.tex, learning objective 2, word for word. CHECK: the assignment of its phrases to the four parts was made in drafting. \"For each type\" is marked as the criterion; the rubric of the unit carries the rest of the standard.",
     ],
   });
 
@@ -250,13 +250,14 @@
   });
 
   // ------------------------------------------------------------------ Ethics
-  D.use("section", {
-    id: "ethics", section: "Ethics", kicker: "Unit 1 · Responsible conduct and ethics", title: "Ethics",
-    notes: "The first of the three parts of the curriculum shown today. Two slides follow: what trainees bring to the ethics sessions, and the three questions that the sessions build on.\n\nBASE: the title (slide 8), which reads \"AI ethics\" there; the speaker shortened it to \"Ethics\" on December 16, 2026. It is a section title in the base deck, so the mark \"LIVE DEMO\" of the earlier candidate is gone. NEW: the line that names the unit.",
+  D.use("demo", {
+    id: "ethics", section: "Demonstrations", n: 1, of: 3, title: "Ethics",
+    lead: "Unit 1 · Responsible conduct and ethics",
+    notes: "The first of the three demonstrations, and the first of the three parts of the curriculum shown today. Two slides follow: what trainees bring to the ethics sessions, and the three questions that the sessions build on.\n\nBASE: the title (slide 8), which reads \"AI ethics\" there; the speaker shortened it to \"Ethics\" on December 16, 2026. It is a section title in the base deck. On December 16, 2026 the speaker made it \"Demo 1 of 3\", so it is drawn as the two other demonstration slides are, with the mark \"LIVE DEMO\". NEW: the line that names the unit.",
   });
 
   D.use("cloud", {
-    id: "ethics-words", section: "Ethics", kicker: "Ethics · where trainees start",
+    id: "ethics-words", section: "Demonstrations", kicker: "Demo 1 · Ethics · where trainees start",
     title: "How trainees thought about *ethics*",
     question: "What comes to mind when you think about ethics in data science?",
     rows: [
@@ -270,7 +271,7 @@
   });
 
   D.use("questions", {
-    id: "ethics-questions", section: "Ethics", kicker: "Ethics · the sessions",
+    id: "ethics-questions", section: "Demonstrations", kicker: "Demo 1 · Ethics · the sessions",
     title: "We translate these concepts into *concrete practices*",
     from: "Ethics of Biomedical Data Science (Ann Arbor, May 2026) and Responsible Conduct of Research with AI (San Antonio, June 2026)",
     items: [
@@ -286,15 +287,15 @@
   // ------------------------------------------------------------------ demonstrations
   // The base deck has "Demo: generative AI" before "Demo: reproducible workflow". The speaker keeps the order below.
   D.use("demo", {
-    id: "demo-repro", section: "Demonstrations", n: 1, of: 2, title: "Reproducible workflow",
+    id: "demo-repro", section: "Demonstrations", n: 2, of: 3, title: "Reproducible workflow",
     lead: "Unit 5 · Reproducible workflows",
     links: [{ label: "Full set of slides:", url: "https://github.com/gjhunt/repro_course" }, { label: "For today:", url: "https://github.com/gjhunt/repro_course/blob/main/slides/00_goals.pdf" }],
-    notes: "The first demonstration. This slide stays up while it runs. The two links open in the browser. The two slides that follow hold its content.\n\nBASE: the title and the two links (slide 12). CHECK: the base deck has this demonstration after \"Demo: generative AI\"; the speaker keeps it first (December 15, 2026).",
+    notes: "The second demonstration. This slide stays up while it runs. The two links open in the browser. The two slides that follow hold its content.\n\nBASE: the title and the two links (slide 12). CHECK: the base deck has this demonstration after \"Demo: generative AI\"; the speaker keeps it first (December 15, 2026).",
   });
 
-  // The content of the first demonstration, from ../johann_demo.md ("Everyday Reproducibility": reproducibility and its goals).
+  // The content of the second demonstration, from ../johann_demo.md ("Everyday Reproducibility": reproducibility and its goals).
   D.use("honeycomb", {
-    id: "repro-goals", section: "Demonstrations", kicker: "Demo 1 · Reproducible workflow · what are we really trying to achieve?",
+    id: "repro-goals", section: "Demonstrations", kicker: "Demo 2 · Reproducible workflow · what are we really trying to achieve?",
     title: "Reproducibility has *multiple distinct goals*", backLabel: "GOAL",
     units: [
       { name: "Exactly reproducible", does: "The code produces every plot, table and number in the paper, from the most original data." },
@@ -315,7 +316,7 @@
   });
 
   D.use("discuss", {
-    id: "repro-everyday", section: "Demonstrations", kicker: "Demo 1 · Reproducible workflow · the focus of the unit",
+    id: "repro-everyday", section: "Demonstrations", kicker: "Demo 2 · Reproducible workflow · the focus of the unit",
     title: "Start with *everyday reproducibility*",
     head: "Most of these goals are readily achievable for *everyday projects*.",
     listCap: "The harder challenges",
@@ -335,7 +336,7 @@
   });
 
   D.use("demo", {
-    id: "demo-genai", section: "Demonstrations", n: 2, of: 2, title: "Better use of *cognitive engines*",
+    id: "demo-genai", section: "Demonstrations", n: 3, of: 3, title: "Better use of *cognitive engines*",
     lead: "Generative AI · Unit 7 · Large language models and agents",
     points: [
       "*Verification*: check each claim against the data and the sources.",
@@ -343,12 +344,12 @@
       "*Trust*: rely on an output as far as it has been checked.",
       "*Veracity*: judge a statement by its evidence, however fluent the text.",
     ],
-    notes: "The second demonstration. The subject is the better use of cognitive engines, and four words organize it. Verification: check each claim against the data and the sources. Attribution: record what a model produced and what a researcher verified. Trust: rely on an output as far as it has been checked. Veracity: judge a statement by its evidence, however fluent the text. The two slides that follow belong to it: why every output of a model is verified, and how several models check one another.\n\nBASE: the slide \"Demo: generative AI\" (slide 11), which reads \"Let's show one concrete example that the audience can follow during the presentation\". CHECK: that example is not chosen yet; the two slides that follow are this deck's proposal. NEW, at the speaker's request of December 15, 2026: the title, \"Better use of cognitive engines\", and the four words. CHECK: the four one-line glosses were drafted for this deck; the second follows slide 4 of the base deck (\"Record what the model or agent produced and what a researcher verified\").",
+    notes: "The third demonstration. The subject is the better use of cognitive engines, and four words organize it. Verification: check each claim against the data and the sources. Attribution: record what a model produced and what a researcher verified. Trust: rely on an output as far as it has been checked. Veracity: judge a statement by its evidence, however fluent the text. The two slides that follow belong to it: why every output of a model is verified, and how several models check one another.\n\nBASE: the slide \"Demo: generative AI\" (slide 11), which reads \"Let's show one concrete example that the audience can follow during the presentation\". CHECK: that example is not chosen yet; the two slides that follow are this deck's proposal. NEW, at the speaker's request of December 15, 2026: the title, \"Better use of cognitive engines\", and the four words. CHECK: the four one-line glosses were drafted for this deck; the second follows slide 4 of the base deck (\"Record what the model or agent produced and what a researcher verified\").",
   });
   // Two slides adapted from the talk "The Flaws of Others" (UT Health San Antonio, December 2026): its slides S17 ("floor":
   // no trained model has zero chance of error) and S18 ("foo": a model cannot audit itself). The base deck has neither.
   D.use("theorem", {
-    id: "llm-floor", section: "Demonstrations", kicker: "Demo 2 · Cognitive engines · why every output is verified",
+    id: "llm-floor", section: "Demonstrations", kicker: "Demo 3 · Cognitive engines · why every output is verified",
     title: "No trained model has *zero chance of error*",
     premises: [
       { math: "q_{corp} > 0", gloss: "the corpus contains invalid statements" },
@@ -371,7 +372,7 @@
   });
 
   D.use("loop", {
-    id: "llm-loop", section: "Demonstrations", kicker: "Demo 2 · Cognitive engines · the Flaws of Others loop",
+    id: "llm-loop", section: "Demonstrations", kicker: "Demo 3 · Cognitive engines · the Flaws of Others loop",
     title: "A model cannot audit itself.\n*Other vendors share fewer of its blind spots.*",
     labels: { request: "Request", distribute: "Distribute", model: "LLM", assemble: "Assemble", differ: "Differ?", yes: "Yes", no: "No", verify: "Verify", respond: "Respond", again: "Add consensus instructions", rounds: "A fixed number of rounds; then report the disagreement." },
     caption: "*Flaws of Others*: broadcast, cross-examination, harmonization, revision.",
@@ -385,10 +386,10 @@
   });
 
   // Not in version 4 of the base deck: screenshots that the speaker supplied on December 16, 2026, to be shown in this
-  // order after the loop, as part of the second demonstration: eight of ALICE and, after the one of the flow, one of the
+  // order after the loop, as part of the third demonstration: eight of ALICE and, after the one of the flow, one of the
   // desktop tool "The Flaws of Others". One step for each screenshot.
   D.use("screens", {
-    id: "llm-alice", section: "Demonstrations", kicker: "Demo 2 · Cognitive engines",
+    id: "llm-alice", section: "Demonstrations", kicker: "Demo 3 · Cognitive engines",
     title: "Unit 7, *on screen*",
     items: [
       { name: "Map", img: "alice_1_map", text: "The bootcamp as one map of lessons. The route into Unit 7 starts at the ethics lessons of Unit 1." },
@@ -437,7 +438,7 @@
       foot: "Access taught: *JHS Coordinating Center*, *NIH BioLINCC*, *NIH dbGaP*",
     },
     notes: [
-      "After the two demonstrations, the data for in-depth projects. The Jackson Heart Study investigates genetic and environmental risk factors for cardiovascular disease in African American adults, paired with community outreach and biomedical research training. The unit has been part of the curriculum since the first year. Its three objectives arrive with the slide. Theory to practice: apply the skills of Units 1 to 7 to authentic JHS datasets. Data architecture: the three longitudinal exams, annual follow-up, surveillance of cardiovascular events and mortality, clinical biomarkers, whole-genome and exome sequencing, and the TOPMed multi-omics; the hands-on exercise matches research questions to exact variables across exam cycles, using the codebooks. Research pathways: governance, ethics and repositories.\n\nVersion 4 of the base deck has no slide on the Jackson Heart Study; the speaker placed this one after the demonstrations on December 15, 2026 (slide 22 since December 16, when the slide of screenshots of ALICE was added before it). BASE (versions 1 to 3): the title (\"Powerful datasets that we leverage: Jackson Heart Study: comprehensive data for in-depth projects\"). The sentence on the study is from JHS_Rigor_and_Reproducibility_Unit.pdf, page 1 (\"About the Jackson Heart Study\"), nearly word for word; the cards are shortened from page 1 (\"Core unit objectives\") and page 2 (\"Mastering JHS Data Architecture & Codebooks\"). Two steps since this revision (it had three): the cards arrive with the first sentence.",
+      "After the three demonstrations, the data for in-depth projects. The Jackson Heart Study investigates genetic and environmental risk factors for cardiovascular disease in African American adults, paired with community outreach and biomedical research training. The unit has been part of the curriculum since the first year. Its three objectives arrive with the slide. Theory to practice: apply the skills of Units 1 to 7 to authentic JHS datasets. Data architecture: the three longitudinal exams, annual follow-up, surveillance of cardiovascular events and mortality, clinical biomarkers, whole-genome and exome sequencing, and the TOPMed multi-omics; the hands-on exercise matches research questions to exact variables across exam cycles, using the codebooks. Research pathways: governance, ethics and repositories.\n\nVersion 4 of the base deck has no slide on the Jackson Heart Study; the speaker placed this one after the demonstrations on December 15, 2026 (slide 22 since December 16, when the slide of screenshots of ALICE was added before it). BASE (versions 1 to 3): the title (\"Powerful datasets that we leverage: Jackson Heart Study: comprehensive data for in-depth projects\"). The sentence on the study is from JHS_Rigor_and_Reproducibility_Unit.pdf, page 1 (\"About the Jackson Heart Study\"), nearly word for word; the cards are shortened from page 1 (\"Core unit objectives\") and page 2 (\"Mastering JHS Data Architecture & Codebooks\"). Two steps since this revision (it had three): the cards arrive with the first sentence.",
       "Click. From data access to a scholar-led project, in four steps: a manuscript or ancillary study proposal to the Publications and Presentations Subcommittee; the data request form, data use agreements and human subjects ethics; retrieval from the appropriate repository; and a reproducible analysis that becomes a project or a manuscript after the bootcamp. The unit teaches three access pathways: the JHS Coordinating Center, NIH BioLINCC for phenotype data and biospecimens, and NIH dbGaP for genotype and multi-omics data. From here to what we learned in the classroom.\n\nSource: the same file, page 3 (\"From Data Access to Scholar Research Outcomes\"). CHECK with the Jackson State colleagues: the wording of the four steps, shortened here; the second step is headed \"Governance & Ethics\" in the file and \"Data use agreement\" on the slide, because the third card already carries the words governance and ethics.",
     ],
   });
