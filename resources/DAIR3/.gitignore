@@ -1,0 +1,5 @@
+# Source material for the decks in this folder (the base slide decks and notes from colleagues)
+# stays on disk and out of the repository. Each deck has its own folder, which is tracked.
+/*
+!/.gitignore
+!/*/

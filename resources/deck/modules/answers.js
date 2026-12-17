@@ -15,6 +15,10 @@
 //              { id, section, kicker, title, label, question, lines: [text under the board, text under the plot],
 //                answers, modal, decades: 7, range, ratio, close: { head, text }, notes }
 //              a person who reported two numbers keeps both tiles in one row, so the board may show that person one place later
+//              with shots: [{ name, text, img, join }] the board is not shown. In its place the slide walks through
+//              screenshots, one click each: their list on the left, the one in focus on the right (the layout of the
+//              module "screens", under a title of full width). A screenshot with join: true is set under the one before
+//              it, which stays. The click after the last screenshot brings the question, the plot and the closing band.
 "use strict";
 (() => {
   DAIR3.css(`
@@ -76,6 +80,20 @@
   .mg:not([data-s="0"]) .mg-it b, .mg:not([data-s="0"]) .mg-it::after { opacity: 0; }
   .mg:not([data-s="0"]) .mg-it.m { background-color: var(--teal); }
   .mg:not([data-s="0"]) .mg-it.h { background-color: var(--paper); box-shadow: inset 0 0 0 2.5px var(--navy); }
+  /* with shots there is no board: every answer is a dot from the start, and drops onto the axis */
+  .mg.nb .mg-it { left: var(--dx); top: var(--dy); width: 22px; height: 22px; border-radius: 11px; transform: translateY(-70px); }
+  .mg.nb .mg-it.on { transform: none; transition: opacity 0.3s ease var(--d), transform 0.65s var(--e-back) var(--d); }
+  .mg.nb .mg-it b, .mg.nb .mg-it::after { display: none; }
+  .mg.nb .mg-it.m { background-color: var(--teal); }
+  .mg.nb .mg-it.h { background-color: var(--paper); box-shadow: inset 0 0 0 2.5px var(--navy); }
+  .sc-list.mg-sl, .sc-stage.mg-ss { top: calc(var(--hy) + 46px); }
+  .mg-sl .sc-item { grid-template-columns: 50px 1fr; gap: 0 20px; padding: 14px 0; }
+  .mg-sl .sc-item i { width: 50px; height: 58px; font-size: 24px; }
+  .mg-sl .sc-item h3 { font-size: 34px; margin-top: 11px; }
+  .mg-sl .sc-item p { font-size: 26px; text-wrap: pretty; }
+  .mg-sl .sc-item.cur p { max-height: 240px; margin: 6px 0 8px; }
+  .sc-shot.mg-col { display: flex; flex-direction: column; align-items: flex-end; gap: 30px; }
+  .sc-shot.mg-col img { position: static; width: 100%; max-height: none; }
   .mg-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 172px; }
   .mg-lines { position: absolute; inset: 0; display: grid; grid-template-columns: 660px 1fr; gap: 0 80px; align-items: center; border-top: 2px solid var(--line); }
   .mg-l1 { font: 400 32px/1.3 var(--sans); color: var(--fg2); margin: 0; text-wrap: pretty; }
@@ -138,7 +156,11 @@
 
   DAIR3.module("answers", (o, K) => {
     // with no lines under the board, the plot and the closing band arrive in one step, and the board may use the room of the foot
-    const L = o.lines, closeAt = L ? 2 : 1;
+    // with shots, the screenshots take the steps 0 to S - 1, and the plot and the closing band arrive together at step S
+    const SH = o.shots, S = SH ? SH.length : 0;
+    const L = SH ? null : o.lines, plotAt = SH ? S : 1, closeAt = SH ? S : L ? 2 : 1, boardAt = SH ? S : 0;
+    const groups = [];
+    (SH || []).forEach((it, i) => { if (it.join && groups.length) groups[groups.length - 1].push({ ...it, i }); else groups.push([{ ...it, i }]); });
     const COLS = 7, TW = 228, TH = L ? 108 : 150, GX = (1696 - COLS * TW) / (COLS - 1), GY = L ? 18 : 22, TY = 30;
     const AX = 70, AW = 1556, N = o.decades || 7, DEC = AW / N, AY = 318, R = 11, STEP = 24, BY = AY + 70;
     const X = (v) => AX + Math.log10(v) * DEC;
@@ -169,22 +191,22 @@
     const topAt = (v) => Math.min(...byValue.filter((d) => d.v === v).map((d) => d.y));
     let raf = 0;
     return {
-      ...meta(o), steps: o.close ? closeAt + 1 : 2,
+      ...meta(o), steps: o.close ? closeAt + 1 : plotAt + 1,
       html: () => `${K.head(o, K, 1696)}
-        <div class="area mg" data-s="0">
-          <div class="mg-top"><div class="cap" data-at="0" data-fx="fade" style="--d:.2s">${K.esc(o.label || "")}</div><p class="mg-q" data-at="0" data-fx="rise" style="--d:.25s">${K.md(o.question)}</p></div>
+        <div class="area mg${SH ? " nb" : ""}" data-s="0">
+          <div class="mg-top"><div class="cap" data-at="${boardAt}" data-fx="fade" style="--d:.2s">${K.esc(o.label || "")}</div><p class="mg-q" data-at="${boardAt}" data-fx="rise" style="--d:.25s">${K.md(o.question)}</p></div>
           <div class="mg-stage">
             <svg class="sp-plot mg-ax" viewBox="0 0 1696 430">
-              <line class="ax" data-at="1" x1="${AX - 30}" y1="${AY}" x2="${AX + AW + 30}" y2="${AY}"/>
-              ${Array.from({ length: N + 1 }, (_, k) => `<line class="tk" data-at="1" x1="${AX + k * DEC}" y1="${AY}" x2="${AX + k * DEC}" y2="${AY + 14}" style="--d:${(0.1 + k * 0.04).toFixed(2)}s"/><text class="tl" data-at="1" x="${AX + k * DEC}" y="${AY + 44}" text-anchor="middle" style="--d:${(0.15 + k * 0.04).toFixed(2)}s">${(10 ** k).toLocaleString("en-US")}</text>`).join("")}
-              <text data-at="1" x="${lo.x.toFixed(1)}" y="${topAt(lo.v) - R - 12}" text-anchor="middle" style="--d:1.2s">${K.esc(lo.s)}</text>
-              <text data-at="1" x="${hi.x.toFixed(1)}" y="${topAt(hi.v) - R - 12}" text-anchor="middle" style="--d:1.2s">${K.esc(hi.s)}</text>
-              ${mod.length ? `<text class="md" data-at="1" x="${(mod[0].x + R + 16).toFixed(1)}" y="${(mod[0].y + mod[mod.length - 1].y) / 2 + 9}" style="--d:1.2s">${K.esc(o.modal)}</text>` : ""}
-              <path class="sp-br" data-at="1" d="M${lo.x.toFixed(1)} ${BY - 14}V${BY}H${hi.x.toFixed(1)}V${BY - 14}" style="--len:${Math.ceil(hi.x - lo.x + 28)};--d:1.3s"/>
-              ${o.ratio ? `<text class="rt" data-at="1" x="${((lo.x + hi.x) / 2).toFixed(1)}" y="${BY + 34}" text-anchor="middle" style="--d:1.9s">${K.esc(o.ratio)}</text>` : ""}
+              <line class="ax" data-at="${plotAt}" x1="${AX - 30}" y1="${AY}" x2="${AX + AW + 30}" y2="${AY}"/>
+              ${Array.from({ length: N + 1 }, (_, k) => `<line class="tk" data-at="${plotAt}" x1="${AX + k * DEC}" y1="${AY}" x2="${AX + k * DEC}" y2="${AY + 14}" style="--d:${(0.1 + k * 0.04).toFixed(2)}s"/><text class="tl" data-at="${plotAt}" x="${AX + k * DEC}" y="${AY + 44}" text-anchor="middle" style="--d:${(0.15 + k * 0.04).toFixed(2)}s">${(10 ** k).toLocaleString("en-US")}</text>`).join("")}
+              <text data-at="${plotAt}" x="${lo.x.toFixed(1)}" y="${topAt(lo.v) - R - 12}" text-anchor="middle" style="--d:1.2s">${K.esc(lo.s)}</text>
+              <text data-at="${plotAt}" x="${hi.x.toFixed(1)}" y="${topAt(hi.v) - R - 12}" text-anchor="middle" style="--d:1.2s">${K.esc(hi.s)}</text>
+              ${mod.length ? `<text class="md" data-at="${plotAt}" x="${(mod[0].x + R + 16).toFixed(1)}" y="${(mod[0].y + mod[mod.length - 1].y) / 2 + 9}" style="--d:1.2s">${K.esc(o.modal)}</text>` : ""}
+              <path class="sp-br" data-at="${plotAt}" d="M${lo.x.toFixed(1)} ${BY - 14}V${BY}H${hi.x.toFixed(1)}V${BY - 14}" style="--len:${Math.ceil(hi.x - lo.x + 28)};--d:1.3s"/>
+              ${o.ratio ? `<text class="rt" data-at="${plotAt}" x="${((lo.x + hi.x) / 2).toFixed(1)}" y="${BY + 34}" text-anchor="middle" style="--d:1.9s">${K.esc(o.ratio)}</text>` : ""}
             </svg>
-            ${o.range ? `<p class="sp-range" data-at="1" data-fx="rise" style="--d:1.2s">${K.md(o.range)}</p>` : ""}
-            ${its.map((d, i) => `<div class="mg-it${d.modal ? " m" : ""}${d.hollow ? " h" : ""}" data-at="0" style="--tx:${d.tx.toFixed(1)}px;--ty:${d.ty}px;--tw:${d.tw.toFixed(1)}px;--th:${TH}px;${d.tr ? `--tr:${d.tr};` : ""}--dx:${(d.x - R).toFixed(1)}px;--dy:${d.y - R}px;--d:${(0.3 + i * 0.04).toFixed(2)}s;--m:${(d.rank * 0.02).toFixed(2)}s"><b data-v="${K.esc(d.s)}">${K.esc(d.s)}</b></div>`).join("")}
+            ${o.range ? `<p class="sp-range" data-at="${plotAt}" data-fx="rise" style="--d:1.2s">${K.md(o.range)}</p>` : ""}
+            ${its.map((d, i) => `<div class="mg-it${d.modal ? " m" : ""}${d.hollow ? " h" : ""}" data-at="${boardAt}" style="--tx:${d.tx.toFixed(1)}px;--ty:${d.ty}px;--tw:${d.tw.toFixed(1)}px;--th:${TH}px;${d.tr ? `--tr:${d.tr};` : ""}--dx:${(d.x - R).toFixed(1)}px;--dy:${d.y - R}px;--d:${(SH ? 0.45 + d.rank * 0.05 : 0.3 + i * 0.04).toFixed(2)}s;--m:${(d.rank * 0.02).toFixed(2)}s"><b data-v="${K.esc(d.s)}">${K.esc(d.s)}</b></div>`).join("")}
           </div>
           <div class="mg-foot">
             ${L ? `<div class="mg-lines" data-at="0" ${o.close ? 'data-until="2"' : ""} data-fx="fade">
@@ -193,9 +215,12 @@
             </div>` : ""}
             ${o.close ? `<div class="band mg-close" data-at="${closeAt}" data-fx="wipe" style="--d:${L ? 0.25 : 0.9}s"><h3>${K.md(o.close.head)}</h3>${o.close.text ? `<p>${K.md(o.close.text)}</p>` : ""}</div>` : ""}
           </div>
-        </div>`,
+        </div>
+        ${SH ? `<div class="sc-list mg-sl" data-at="0" data-until="${S}" data-fx="fade" style="--d:.3s">${SH.map((it, i) => `<div class="sc-item"><i class="hex">${i + 1}</i><h3>${K.md(it.name)}</h3><p>${K.md(it.text)}</p></div>`).join("")}</div>
+        <div class="sc-stage mg-ss">${groups.map((g) => `<div class="sc-shot${g.length > 1 ? " mg-col" : ""}" data-at="${g[0].i}" data-until="${g[g.length - 1].i + 1}" data-fx="rise" style="--d:${g[0].i ? 0.1 : 0.4}s">${g.map((it) => `<img${g.length > 1 ? ` data-at="${it.i}" data-fx="rise"` : ""} alt="${K.esc(it.name.replace(/[*^]/g, ""))}" src="${K.asset(it.img)}">`).join("")}</div>`).join("")}</div>` : ""}`,
       onStep(k, ctx) {
         ctx.$(".mg").dataset.s = Math.max(0, k);
+        if (SH) { ctx.$$(".sc-item").forEach((e, i) => { e.classList.toggle("cur", i === k); e.classList.toggle("seen", i < k); }); return; }
         const cells = ctx.$$(".mg-it b");
         cancelAnimationFrame(raf);
         cells.forEach((c) => { c.textContent = c.dataset.v; });

@@ -8,11 +8,16 @@
 //              or, in place of the axis, path: { cap, steps: [{ head, text }], foot }: numbered steps on a navy strip
 //              under the cards, shown at the last step; foot is a short line at the right of its label
 //              with together: true the cards arrive with the lead, so the slide has one step fewer
+//              with each: true (and no axis) every card takes its own click after the lead, and then every step of the path takes its own
 //   "screens"  a walk through screenshots: the list of screens on the left, one step each, and the screenshot
 //              in focus on the right, at nearly the full height of the slide
-//              { id, section, kicker, title, items: [{ name, text, img }], notes }
+//              { id, section, kicker, title, items: [{ name, text, img | art, note }], col, kickerWide, notes }
 //              img is the name of a file in the deck's assets/; a screenshot is fitted into 1070 x 884 px and keeps
 //              its proportions; the title is set smaller, for a column 590px wide; room for nine screens under a title of one line
+//              art, in place of img, is a drawing of DAIR3.kit.art (as in "tour"), on a navy panel as wide as the stage
+//              col is the width of the left column (590 by default; the stage takes the rest); with kickerWide the
+//              line above the title runs the full width and the stage starts under it
+//              The classes sc-list, sc-item, sc-stage and sc-shot are also used by the module "answers" (its option shots).
 //   "demo"     the slide that stands while a live demonstration runs
 //              { id, section, n, of, title, lead, points: [..], links: [{ label, url }], notes }
 //              In a point, *word* is set in maize, for a term and its gloss.
@@ -37,7 +42,7 @@
   .tr-art .m { font: 500 17px var(--mono); letter-spacing: 0.1em; fill: var(--mist); text-transform: uppercase; }
   .tr-art .h { font: 600 26px var(--sans); fill: var(--light); }
   .tr-art .s { font: 400 21px var(--sans); fill: var(--mist); }
-  .tr-art .ln { stroke: var(--mist); stroke-width: 3; fill: none; stroke-dasharray: 600; stroke-dashoffset: 600; transition: stroke-dashoffset 1s var(--e-io) var(--d, 0.4s); }
+  .tr-art .ln { stroke: var(--mist); stroke-width: 3; fill: none; stroke-dasharray: var(--len, 600); stroke-dashoffset: var(--len, 600); transition: stroke-dashoffset 1s var(--e-io) var(--d, 0.4s); }
   .tr-art.on .ln { stroke-dashoffset: 0; }
   .tr-art .pp { opacity: 0; transform: scale(0.5); transform-box: fill-box; transform-origin: center; transition: opacity 0.45s ease var(--d, 0.2s), transform 0.6s var(--e-back) var(--d, 0.2s); }
   .tr-art.on .pp { opacity: 1; transform: none; }
@@ -95,6 +100,7 @@
   .sc-item.cur p { max-height: 130px; opacity: 1; margin: 2px 0 8px; }
   .sc-stage { position: absolute; right: 112px; top: 92px; bottom: 104px; width: 1070px; }
   .sc-shot { position: absolute; inset: 0; }
+  .sc-panel { position: absolute; right: 0; top: 0; width: 100%; background: var(--navy); color: var(--light); overflow: hidden; box-shadow: 0 34px 60px -34px rgba(10, 37, 64, 0.55); }
   .sc-shot img { position: absolute; right: 0; top: 0; display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; box-sizing: border-box; border: 2px solid var(--navy); background: #fff; box-shadow: 0 34px 60px -34px rgba(10, 37, 64, 0.55); }
 
   .dm { position: absolute; left: 112px; top: 250px; width: 1150px; }
@@ -123,8 +129,9 @@
   const box = (x, y, w, h, fill, d = 0.2) => `<rect class="pp" style="--d:${d}s;fill:${fill}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
   // cls: h (heading), s (small), m (mono label); tone: "" (light), "nv" (navy, on a bright shape), "lt" (light, on a dark shape)
   const tx = (x, y, str, cls = "h", d = 0.5, tone = "") => `<text class="fd ${cls}${tone ? " " + tone : ""}" style="--d:${d}s" x="${x}" y="${y}" text-anchor="middle">${K.esc(str)}</text>`;
-  // a line that draws itself; len is its length when it is longer than 600, w its width, dur the seconds it takes
-  const ln = (dpath, d = 0.4, { col, len, w, dur } = {}) => `<path class="ln" style="--d:${d}s${col ? ";stroke:" + col : ""}${len ? `;stroke-dasharray:${len};stroke-dashoffset:${len}` : ""}${w ? ";stroke-width:" + w : ""}${dur ? ";transition-duration:" + dur + "s" : ""}" d="${dpath}"/>`;
+  // a line that draws itself; len is its length when it is longer than 600 (a custom property, so that the rule which
+  // draws the line can still set the offset to 0), w its width, dur the seconds it takes
+  const ln = (dpath, d = 0.4, { col, len, w, dur } = {}) => `<path class="ln" style="--d:${d}s${col ? ";stroke:" + col : ""}${len ? `;--len:${len}` : ""}${w ? ";stroke-width:" + w : ""}${dur ? ";transition-duration:" + dur + "s" : ""}" d="${dpath}"/>`;
   // colors are tokens of the theme (written in a style, where var() is read), so the palettes for color vision reach the drawings
   const NV = "var(--navy)", MZ = "var(--maize)", T2 = "var(--teal-2)", SK = "var(--sky)", N3 = "var(--navy-3)", RO = "var(--rose)", B2 = "var(--band-2)";
 
@@ -193,28 +200,37 @@
     onStep(k, ctx) { ctx.$$(".tr-item").forEach((e, i) => { e.classList.toggle("cur", i === k); e.classList.toggle("seen", i < k); }); },
   }));
 
-  DAIR3.module("screens", (o) => ({
-    ...meta(o), steps: o.items.length,
-    html: () => `<div class="pad"><p class="kicker" data-at="0" data-fx="rise">${K.esc(o.kicker || "")}</p><h1 class="t sc-t" data-at="0" data-fx="rise" style="--d:.1s">${K.md(o.title)}</h1></div>
-      <div class="sc-list" data-at="0" data-fx="fade" style="--d:.3s">${o.items.map((it, i) => `<div class="sc-item"><i class="hex">${i + 1}</i><h3>${K.md(it.name)}</h3><p>${K.md(it.text)}</p></div>`).join("")}</div>
-      <div class="sc-stage">${o.items.map((it, i) => `<div class="sc-shot" data-at="${i}" ${i < o.items.length - 1 ? `data-until="${i + 1}"` : ""} data-fx="rise" style="--d:${i ? 0.1 : 0.4}s"><img alt="${K.esc(it.name.replace(/[*^]/g, ""))}" src="${K.asset(it.img)}"></div>`).join("")}</div>`,
-    onStep(k, ctx) { ctx.$$(".sc-item").forEach((e, i) => { e.classList.toggle("cur", i === k); e.classList.toggle("seen", i < k); }); },
-  }));
+  DAIR3.module("screens", (o) => {
+    const col = o.col || 590, sw = 1696 - col - 36, n = o.items.length;
+    const until = (i) => (i < n - 1 ? `data-until="${i + 1}"` : "");
+    // a drawing of the kit keeps the proportions of the panel it was made for (938 x 668)
+    const shot = (it, i) => (it.art
+      ? `<div class="sc-panel" style="height:${Math.round((sw * 668) / 938)}px"><div class="tr-art" data-at="${i}" ${until(i)} data-fx="fade">${K.art[it.art] ? K.art[it.art]() : it.art}${it.note ? `<div class="tr-note">${K.esc(it.note)}</div>` : ""}</div></div>`
+      : `<img alt="${K.esc(it.name.replace(/[*^]/g, ""))}" src="${K.asset(it.img)}">`);
+    return {
+      ...meta(o), steps: n,
+      html: () => `<div class="pad"><p class="kicker" data-at="0" data-fx="rise">${K.esc(o.kicker || "")}</p><h1 class="t sc-t" data-at="0" data-fx="rise" style="--d:.1s;max-width:${col}px">${K.md(o.title)}</h1></div>
+      <div class="sc-list" data-at="0" data-fx="fade" style="--d:.3s;width:${col}px">${o.items.map((it, i) => `<div class="sc-item"><i class="hex">${i + 1}</i><h3>${K.md(it.name)}</h3><p>${K.md(it.text)}</p></div>`).join("")}</div>
+      <div class="sc-stage" style="width:${sw}px${o.kickerWide ? ";top:140px" : ""}">${o.items.map((it, i) => `<div class="sc-shot" data-at="${i}" ${until(i)} data-fx="rise" style="--d:${i ? 0.1 : 0.4}s">${shot(it, i)}</div>`).join("")}</div>`,
+      onStep(k, ctx) { ctx.$$(".sc-item").forEach((e, i) => { e.classList.toggle("cur", i === k); e.classList.toggle("seen", i < k); }); },
+    };
+  });
 
   DAIR3.module("feature", (o) => {
-    const ax = o.axis, pa = o.path;
+    const ax = o.axis, pa = o.path, each = o.each && !ax;
+    const cardAt = (i) => (ax ? 2 : each ? 1 + i : o.together ? 0 : 1), pathAt = each ? 1 + o.cards.length : o.together ? 1 : 2;
     const pos = (y) => ((y - ax.from) / (ax.to - ax.from)) * 100;
     return {
-      ...meta(o), steps: (ax || pa ? 3 : 2) - (o.together && !ax ? 1 : 0),
+      ...meta(o), steps: each ? 1 + o.cards.length + (pa ? pa.steps.length : 0) : (ax || pa ? 3 : 2) - (o.together && !ax ? 1 : 0),
       html: () => `${K.head(o, K, 1696)}
         <div class="area ft${ax ? "" : pa ? " path" : " tall"}">
         ${ax ? `<div class="ft-axis" data-at="1" data-fx="fade">
           ${ax.bars.map((b, i) => { const wide = pos(b.b) - pos(b.a) > 35, lab = `${K.esc(b.label)}<span>${K.esc(b.sub)}</span>`; return `<div class="ft-bar c${i}${b.fade ? " fadeend" : ""}" data-at="1" style="left:${pos(b.a)}%;width:${pos(b.b) - pos(b.a)}%;top:${i * 68}px;--d:${0.2 + i * 0.5}s">${wide ? lab : ""}</div>${wide ? "" : `<div class="ft-bl" data-at="1" data-fx="fade" style="left:calc(${pos(b.b)}% + 18px);top:${i * 68}px;--d:${0.9 + i * 0.5}s">${lab}</div>`}`; }).join("")}
           <div class="ax"></div>${ax.ticks.map((t) => `<div class="tk" style="left:${pos(t)}%">${t}</div>`).join("")}
           <div class="ft-mark" data-at="2" data-fx="grow-y" style="left:${pos(ax.mark.year)}%"><b>${K.esc(ax.mark.label)}</b></div></div>` : ""}
-        <div class="ft-cards">${o.cards.map((c, i) => `<div class="ft-card" data-at="${ax ? 2 : o.together ? 0 : 1}" data-fx="rise" style="--d:${((ax ? 0.3 : o.together ? 0.55 : 0) + i * 0.18).toFixed(2)}s"><span class="cap">${K.esc(c.cap)}</span><h3>${K.md(c.head)}</h3><p>${K.md(c.text)}</p></div>`).join("")}</div>
-        ${pa ? `<div class="ft-path" data-at="${o.together ? 1 : 2}" data-fx="wipe"><div class="ft-ph"><div class="cap">${K.esc(pa.cap || "")}</div>${pa.foot ? `<p class="ft-pf">${K.md(pa.foot)}</p>` : ""}</div>
-          <ol>${pa.steps.map((p, i) => `<li data-at="${o.together ? 1 : 2}" data-fx="rise" style="--d:${(0.35 + i * 0.14).toFixed(2)}s"><i class="hex">${i + 1}</i><b>${K.md(p.head)}</b><span>${K.md(p.text)}</span></li>`).join("")}</ol></div>` : ""}
+        <div class="ft-cards">${o.cards.map((c, i) => `<div class="ft-card" data-at="${cardAt(i)}" data-fx="rise" style="--d:${each ? "0.00" : ((ax ? 0.3 : o.together ? 0.55 : 0) + i * 0.18).toFixed(2)}s"><span class="cap">${K.esc(c.cap)}</span><h3>${K.md(c.head)}</h3><p>${K.md(c.text)}</p></div>`).join("")}</div>
+        ${pa ? `<div class="ft-path" data-at="${pathAt}" data-fx="wipe"><div class="ft-ph"><div class="cap">${K.esc(pa.cap || "")}</div>${pa.foot ? `<p class="ft-pf">${K.md(pa.foot)}</p>` : ""}</div>
+          <ol>${pa.steps.map((p, i) => `<li data-at="${each ? pathAt + i : pathAt}" data-fx="rise" style="--d:${each ? (i ? "0.00" : "0.35") : (0.35 + i * 0.14).toFixed(2)}s"><i class="hex">${i + 1}</i><b>${K.md(p.head)}</b><span>${K.md(p.text)}</span></li>`).join("")}</ol></div>` : ""}
         </div>
         ${o.source ? `<div class="src" data-at="0" data-fx="fade" style="--d:1s;bottom:74px">${K.esc(o.source)}</div>` : ""}`,
     };

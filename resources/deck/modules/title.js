@@ -2,6 +2,8 @@
 //
 //   DAIR3.use("title", { id, kicker, by, award, photo, notes,
 //     qr: "https://..." | { url, label },   // optional: a QR code at the bottom left, under the award line
+//     slides: { url, text },                // optional: a card at the top right, under the eye, with a QR code to the deck
+//                                           // itself and a legend; [eye] in the text is drawn as the icon of the eye
 //     name: [["D","ata and "],["A","I "],["I","ntensive "],["R","esearch"], ...]  // optional; the DAIR3 name by default
 //   })
 //
@@ -39,6 +41,12 @@
   .ttl-edge.on { opacity: 1; }
   .ttl-qr { position: absolute; left: 112px; bottom: 84px; }
   .ttl-qr .qrc { position: static; --d: 3.6s !important; }
+  .ttl-get { position: absolute; right: 26px; top: 84px; box-sizing: border-box; padding: 20px 20px 18px; background: rgba(10, 37, 64, 0.92); color: var(--light); border-top: 5px solid var(--maize); --d: 3.6s; }
+  .ttl-get .qrc { position: static; display: block; opacity: 1; transition: none; }
+  .ttl-get p { font: 400 20px/1.34 var(--sans); margin: 16px 0 0; color: var(--light); text-wrap: pretty; }
+  .ttl-get p b { display: block; font-weight: 600; color: var(--maize); margin-bottom: 6px; }
+  .ttl-eye { display: inline-block; box-sizing: border-box; width: 1.5em; height: 1.5em; padding: 0.24em; margin: 0 0.06em; vertical-align: -0.4em; border-radius: 50%; background: rgba(250, 248, 243, 0.18); color: var(--maize); }
+  .ttl-eye svg { display: block; width: 100%; height: 100%; }
   .ttl-edge i { position: absolute; left: 0; top: 0; width: 22%; height: 100%; background: linear-gradient(to bottom right, transparent calc(50% - 2.5px), var(--maize) calc(50% - 2.5px), var(--maize) calc(50% + 2.5px), transparent calc(50% + 2.5px)); transform: scaleX(-1); }
 
   .sect { position: absolute; left: 112px; top: 330px; width: 1500px; }
@@ -48,6 +56,10 @@
   `);
 
   const NAME = [["D", "ata and "], ["A", "I "], ["I", "ntensive "], ["R", "esearch with "], ["R", "igor and "], ["R", "eproducibility"]];
+
+  // the card of o.slides: the side of its QR code, and its legend, whose first sentence is set as a heading
+  const GET = 240;
+  const legend = (t) => { const K = DAIR3.kit, i = t.indexOf(". "); return (i > 0 ? `<b>${K.esc(t.slice(0, i + 1))}</b>${K.esc(t.slice(i + 2))}` : K.esc(t)).replace("[eye]", `<i class="ttl-eye">${K.icon.eye}</i>`); };
 
   DAIR3.module("title", (o, K) => ({
     id: o.id || "title", title: o.title || "Title", section: o.section || "Opening", ground: "navy", foot: false, rail: false, notes: o.notes,
@@ -61,7 +73,8 @@
         <p class="ttl-by">${K.md(o.by || "")}</p>
         <p class="ttl-award">${K.esc(o.award || "")}</p>
       </div></div>
-      ${o.qr ? `<div class="ttl-qr">${K.qrTile(o.qr, 168)}</div>` : ""}`,
+      ${o.qr ? `<div class="ttl-qr">${K.qrTile(o.qr, 168)}</div>` : ""}
+      ${o.slides ? `<div class="ttl-get" data-at="0" data-fx="fade" style="width:${GET + 40}px">${K.qrTile({ url: o.slides.url, label: "" }, GET)}<p>${legend(o.slides.text)}</p></div>` : ""}`,
     setup(ctx) {
       K.hexfield(ctx, { calm: "none", density: 0.8 });
       // the photograph bleeds to the edge of the window, so it lives in the layer behind the frame

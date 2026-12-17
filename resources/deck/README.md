@@ -109,7 +109,7 @@ The frame is 1920 by 1080 and is scaled to the window. `K.head(options, K, maxWi
 
 | Module | File | What it shows | Steps |
 | --- | --- | --- | --- |
-| `title` | title.js | The opening: the initials of the long name light up and form the mark; optional `qr` at the bottom left | 1 |
+| `title` | title.js | The opening: the initials of the long name light up and form the mark; optional `qr` at the bottom left; optional `slides`, a card under the eye at the top right with a QR code to the deck itself and a legend | 1 |
 | `section` | title.js | A divider on the hexagon ground | 1 |
 | `plan` | text.js | One sentence, then the parts of the talk as stations | 2 |
 | `statements` | text.js | Statements that arrive one at a time; optional drawing of guidelines, gap and practice | one per line |
@@ -126,7 +126,7 @@ The frame is 1920 by 1080 and is scaled to the window. `K.head(options, K, maxWi
 | `hive` | curriculum.js | Units and years on one slide: a cluster of hexagons beside the title (rows of 3, 2, 3), the years in a column; the cells turn over; a unit may carry a mark such as "Shown today" | 2 |
 | `alignment` | alignment.js | Outcomes, tasks and criteria join into a triangle, then stop agreeing | 3 |
 | `slo` | alignment.js | A weak outcome is examined against four parts, then rewritten | 2 per example + 1 |
-| `rewrites` | alignment.js | The same examples at once: every weak outcome on the left, then every rewrite on the right, with the four parts as a key | 2 |
+| `rewrites` | alignment.js | The same examples at once: every weak outcome on the left, then every rewrite on the right, with the four parts as a key that arrives with the rewrites; optional `title2`, a second line of the title at that step | 2 |
 | `admissible` | alignment.js | Personalized paths wander; with a specification they stay in the course | 2 |
 | `towers` | data.js | One dot per person in towers, then a callout | 2 |
 | `regroup` | data.js | The same dots sorted in several ways | one per view |
@@ -139,7 +139,7 @@ The frame is 1920 by 1080 and is scaled to the window. `K.head(options, K, maxWi
 | `change` | data.js | What was reported and what is still open: one share as the main number and ring gauges; beside them what is documented and what data are still needed. Every mark starts at the same moment | 1 |
 | `board` | answers.js | A question, then every answer on a board of tiles; the most frequent answer lights up | 3 |
 | `spread` | answers.js | The same answers as dots on a logarithmic axis, why they differ, what follows | points + 2 |
-| `answers` | answers.js | `board` and `spread` on one slide: the question and the board; every tile travels to its place on the axis and becomes a dot; a closing band. Without `lines`, the plot and the band arrive together | 3, or 2 |
+| `answers` | answers.js | `board` and `spread` on one slide: the question and the board; every tile travels to its place on the axis and becomes a dot; a closing band. Without `lines`, the plot and the band arrive together. With `shots`, a walk through screenshots (one click each) stands in place of the board, and the question, the plot and the band arrive at the click after the last one | 3, or 2; with `shots`, one per screenshot and 1 |
 | `theorem` | llm.js | An inequality read term by term (drawn by `K.math`, no mathematics font); then a question, an instruction with its DO THIS and NOT THIS rows, and the kinds of failure with one example each | 2 |
 | `loop` | llm.js | Several models answer one request, the outputs are assembled, and disagreement goes around again, with work moving through the loop; then a statement and an instruction | 2 |
 | `cloud` | polls.js | The words of a poll as tiles in three sizes; the rarest arrive first | 1 |
@@ -148,8 +148,8 @@ The frame is 1920 by 1080 and is scaled to the window. `K.head(options, K, maxWi
 | `highlight` | project.js | One project: who and the question, what helped, a funnel with one square per record, a closing band. `once: true`: all in one step | 3 + funnel stages, or 1 |
 | `samples` | project.js | Projects in columns, one of each kind, with portraits. `num`: a count for the column, drawn large; `close`: a band under the columns; `once: true`: all in one step | one per column, or 1 |
 | `tour` | showcase.js | A list of capabilities with a drawing for the one in focus | one per item |
-| `feature` | showcase.js | A lead, cards, and optionally sources on an axis of years, or a strip of numbered steps under the cards; with `together: true` the cards arrive with the lead | 2 or 3; one fewer with `together` |
-| `screens` | showcase.js | A walk through screenshots: the list of screens with a caption for the one in focus, and the screenshot at nearly the full height of the slide | one per screenshot |
+| `feature` | showcase.js | A lead, cards, and optionally sources on an axis of years, or a strip of numbered steps under the cards; with `together: true` the cards arrive with the lead; with `each: true` every card and every step of the strip takes its own click | 2 or 3; one fewer with `together`; with `each`, one, plus one per card and per step |
+| `screens` | showcase.js | A walk through screenshots: the list of screens with a caption for the one in focus, and the screenshot at nearly the full height of the slide. An item may be a drawing of the kit (`art`) in place of a screenshot; `col` sets the width of the left column, and `kickerWide` lets the line above the title run the full width | one per item |
 | `demo` | showcase.js | The slide that stands while a live demonstration runs; optional `points`, in which `*word*` sets a term in maize | 1 |
 | `matrix` | matrix.js | Rows of a table: an optional label on a navy block, then one or more cells; with `link: true` two cells and an arrow between them (what exists, what is needed). A row can arrive at a later step (`at`) and be set apart in maize (`mark`); a cell can hold a tag, a text, named items and a list of words; `close` is a band under the table | 1 + the last `at` |
 | `tiles` | matrix.js | Numbered tiles in a grid, for invitations or questions, on paper or navy; optional link in a tile, a navy line of words under the grid (`foot`), contact lines | 1 |

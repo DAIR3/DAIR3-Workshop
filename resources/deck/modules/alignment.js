@@ -8,8 +8,10 @@
 //                   examples: [{ weak, weakVerb, verdict: [..4], strong: [[part, text], ...], found: [..4], origin }], notes }
 //                 part is "v" (verb), "c" (content), "k" (condition), "s" (criterion / standard) or "" (plain)
 //   "rewrites"    the same examples in two steps: every weak outcome on the left, then every rewrite on the right,
-//                 with the four parts as a key under them
-//                 { id, section, kicker, title, weakLabel, strongLabel, parts: [{ name, def }] x4,
+//                 with the four parts as a key under them (the key arrives with the rewrites)
+//                 title2 is a second line of the title that arrives with the rewrites; with it the title is set
+//                 smaller and on one line
+//                 { id, section, kicker, title, title2, weakLabel, strongLabel, parts: [{ name, def }] x4,
 //                   examples: [{ weak, weakVerb, strong: [[part, text], ...], origin }], notes }
 //   "admissible"  personalized paths wander; with a specification they differ and stay inside the course
 //                 { id, section, kicker, title, states: [{ head, text }] x2, labels: { start, end, set }, quote, source, notes }
@@ -82,6 +84,9 @@
   .slo-count { position: absolute; right: 112px; top: 92px; font: 500 20px/1 var(--mono); letter-spacing: 0.14em; color: var(--mist); }
   .slo-count b { color: var(--maize); font-weight: 500; }
 
+  h1.t.rw-t { font-size: 62px; white-space: nowrap; }
+  .lead.rw-t2 { font: 600 44px/1.15 var(--sans); letter-spacing: -0.018em; color: var(--light); margin: 14px 0 0; white-space: nowrap; }
+  .lead.rw-t2 em { font-style: normal; font-weight: 600; color: var(--maize); }
   .rw { display: flex; flex-direction: column; }
   .rw-head, .rw-row { display: grid; grid-template-columns: 470px 1fr; gap: 0 62px; }
   .rw-head { margin: 0 0 12px; }
@@ -197,7 +202,7 @@
   // The same examples as "slo", all at once: the outcomes as often written on the left, then every rewrite on the right.
   DAIR3.module("rewrites", (o, K) => ({
     ...meta(o), steps: 2,
-    html: () => `${K.head(o, K, 1696)}
+    html: () => `${o.title2 ? K.head(o, K, 1696).replace('<h1 class="t"', '<h1 class="t rw-t"').replace(/<\/div>$/, `<p class="lead rw-t2" data-at="1" data-fx="rise">${K.md(o.title2)}</p></div>`) : K.head(o, K, 1696)}
       <div class="area rw" data-s="0">
         <div class="rw-head"><span class="cap a" data-at="0" data-fx="fade" style="--d:.3s">${K.esc(o.weakLabel)}</span><span class="cap b" data-at="1" data-fx="fade">${K.esc(o.strongLabel)}</span></div>
         <div class="rw-rows">${o.examples.map((e, i) => {
@@ -206,7 +211,7 @@
             <i class="rw-arrow" data-at="1" data-fx="left">${K.icon.arrow}</i>
             <div class="rw-strong" data-at="1" data-fx="wipe"><div>${e.strong.map(([p, t]) => (p ? `<mark class="${p}">${K.esc(t)}</mark>` : K.esc(t))).join("")}</div>${e.origin ? `<div class="rw-org">${K.esc(e.origin)}</div>` : ""}</div></div>`;
         }).join("")}</div>
-        <div class="rw-parts">${o.parts.map((p, j) => `<div class="rw-part" data-at="0" data-fx="rise" style="--d:${(0.7 + j * 0.08).toFixed(2)}s;--pc:${PC[j]}"><i class="hex"></i><b>${K.esc(p.name)}</b><span>${K.esc(p.def)}</span></div>`).join("")}</div>
+        <div class="rw-parts">${o.parts.map((p, j) => `<div class="rw-part" data-at="1" data-fx="rise" style="--d:${(0.9 + j * 0.08).toFixed(2)}s;--pc:${PC[j]}"><i class="hex"></i><b>${K.esc(p.name)}</b><span>${K.esc(p.def)}</span></div>`).join("")}</div>
       </div>`,
     setup(ctx) { K.hexfield(ctx, { calm: "none", density: 0.3, seed: 8 }); },
     onStep(k, ctx) { ctx.$(".rw").dataset.s = Math.max(0, k); },
