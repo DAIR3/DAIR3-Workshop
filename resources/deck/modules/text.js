@@ -119,7 +119,7 @@
 
   // the heading of a slide: kicker, title and an optional lead. w limits the width of the title.
   // with a qr option on the slide, the code sits in the top right corner and the title stays clear of it
-  const head = (o, K, w) => (o.qr && (w = Math.min(w || 1560, 1400)), `<div class="pad">${o.qr ? K.qrTile(o.qr) : ""}<p class="kicker" data-at="0" data-fx="rise">${K.esc(o.kicker || "")}</p><h1 class="t" data-at="0" data-fx="rise" style="--d:.1s${w ? ";max-width:" + w + "px" : ""}">${K.md(o.title)}</h1>${o.lead ? `<p class="lead" data-at="0" data-fx="rise" style="--d:.3s">${K.md(o.lead)}</p>` : ""}</div>`);
+  const head = (o, K, w) => (o.qr && (w = Math.min(w || 1560, 1650 - 250 * [].concat(o.qr).length)), `<div class="pad">${!o.qr ? "" : Array.isArray(o.qr) ? `<div class="qrc qrs">${o.qr.map((q) => K.qrTile(q)).join("")}</div>` : K.qrTile(o.qr)}<p class="kicker" data-at="0" data-fx="rise">${K.esc(o.kicker || "")}</p><h1 class="t" data-at="0" data-fx="rise" style="--d:.1s${w ? ";max-width:" + w + "px" : ""}">${K.md(o.title)}</h1>${o.lead ? `<p class="lead" data-at="0" data-fx="rise" style="--d:.3s">${K.md(o.lead)}</p>` : ""}</div>`);
   DAIR3.kit.head = head;
   const meta = (o) => ({ id: o.id, title: o.title.replace(/[*^]/g, ""), section: o.section, notes: o.notes });
 

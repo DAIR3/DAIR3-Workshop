@@ -137,6 +137,11 @@
   .qrc svg { display: block; background: #fff; }
   .qrc span { writing-mode: vertical-rl; transform: rotate(180deg); font: 500 15px/1 var(--mono); letter-spacing: 0.12em; color: var(--fg2); white-space: nowrap; }
   .g-navy .qrc span { color: var(--mist); }
+  /* several codes side by side at the top right (the heading takes a list for its option qr); their labels are set larger */
+  .qrc.qrs { gap: 30px; }
+  .qrs .qrc { position: static; }
+  .qrs .qrc span { font-size: 18px; letter-spacing: 0.1em; }
+  .g-navy .qrs .qrc span { color: var(--light); }
   `);
 
   // the tile is at most `size` frame pixels on a side; each module is a whole number of pixels, and the quiet zone is four modules

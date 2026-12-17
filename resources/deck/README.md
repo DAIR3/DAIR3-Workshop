@@ -155,7 +155,7 @@ The frame is 1920 by 1080 and is scaled to the window. `K.head(options, K, maxWi
 | `tiles` | matrix.js | Numbered tiles in a grid, for invitations or questions, on paper or navy; optional link in a tile, a navy line of words under the grid (`foot`), contact lines | 1 |
 | `settings` | settings.js | The choices a viewer can make: the palette for color vision, and motion or stillness. Put it last | 1 |
 
-Any module that draws its heading with `K.head` also accepts `qr: "https://..."` or `qr: { url, label }`: a QR code is drawn in the top right corner by `00-qr.js` (its own encoder, no outside service) and the title is kept clear of it.
+Any module that draws its heading with `K.head` also accepts `qr: "https://..."`, `qr: { url, label }` or a list of them (side by side, each with its label): a QR code is drawn in the top right corner by `00-qr.js` (its own encoder, no outside service) and the title is kept clear of it.
 
 The options of each module are listed in the comment at the top of its file. `.band` (in `engine/theme.css`) is the navy band with a maize edge that closes a slide with one sentence. `K.boxCanvas(parent, w, h)` gives a canvas inside the layout for a drawing with many marks (the 2,042 squares of `highlight`). `K.hexfield(ctx, options)` in `00-hexfield.js` draws the animated hexagon ground used by the navy slides. The drawings of the `tour` module are functions in `DAIR3.kit.art`; an item may also give its own HTML.
 

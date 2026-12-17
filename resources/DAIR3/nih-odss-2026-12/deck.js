@@ -548,7 +548,12 @@
   // Slides 18 and 19 of the base deck. They take the place of "Three years of DAIR3, in six numbers" and "Taking DAIR3 online".
   D.use("tiles", {
     id: "involve", section: "Next", kicker: "Next steps", title: "How you and your team can *get involved*", ground: "navy",
-    qr: { url: "https://dair-3.org/application/", label: "dair-3.org/application" },
+    // three codes at the top right; the two to the materials were added at the speaker's request of December 17, 2026
+    qr: [
+      { url: "https://github.com/DAIR3/DAIR3-Workshop/blob/main/data_challenge/2026DAIR3_DataChall_Pre-reqs.pdf", label: "Data challenge" },
+      { url: "https://github.com/DAIR3/DAIR3-Workshop/blob/main/curriculum/2026DAIR3_Curriculum.pdf", label: "Curriculum" },
+      { url: "https://dair-3.org/application/", label: "Application" },
+    ],
     items: [
       { head: "Share the 2027 bootcamp call", text: "Ann Arbor, May 24–29 · San Antonio, June 14–19\nPriority deadline: January 28, 2027.", link: "https://dair-3.org/application/" },
       { head: "Take the upcoming virtual course", text: "Available later in 2027." },
@@ -557,7 +562,7 @@
     ],
     contact: [["Contact the DAIR³ team:", "dair3-contact@umich.edu"]],
     notes:
-      "Four ways to get involved. Share the call for the 2027 bootcamps: Ann Arbor, May 24 to 29, and San Antonio, June 14 to 19; the priority deadline is January 28, 2027. Take the virtual course, available later in 2027. Use DAIR-3 in your own teaching: we will share the curriculum, the teaching materials and the exercises at any time. And tell us where you are stuck: which challenges of rigor and reproducibility do you need to address?\n\nBASE: all text on this slide (slide 18). NEW: the QR code at the top right, which opens https://dair-3.org/application/. CHECK: the dates and the deadline, before the talk. No longer on a slide: the plan for years 4 and 5 (\"Taking DAIR-3 online\") and \"English and Spanish materials in year 5\", which version 4 does not carry.",
+      "Four ways to get involved. Share the call for the 2027 bootcamps: Ann Arbor, May 24 to 29, and San Antonio, June 14 to 19; the priority deadline is January 28, 2027. Take the virtual course, available later in 2027. Use DAIR-3 in your own teaching: we will share the curriculum, the teaching materials and the exercises at any time. And tell us where you are stuck: which challenges of rigor and reproducibility do you need to address?\n\nBASE: all text on this slide (slide 18). NEW: the QR code at the top right, which opens https://dair-3.org/application/. NEW (December 17, 2026, at the speaker's request): two more QR codes beside it, to the data challenge (https://github.com/DAIR3/DAIR3-Workshop/blob/main/data_challenge/2026DAIR3_DataChall_Pre-reqs.pdf) and to the curriculum (https://github.com/DAIR3/DAIR3-Workshop/blob/main/curriculum/2026DAIR3_Curriculum.pdf); they go with the third invitation, to use DAIR-3 in your own teaching. The title takes two lines to make room for them. CHECK: the dates and the deadline, before the talk. No longer on a slide: the plan for years 4 and 5 (\"Taking DAIR-3 online\") and \"English and Spanish materials in year 5\", which version 4 does not carry.",
   });
 
   D.use("tiles", {
