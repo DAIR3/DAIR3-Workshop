@@ -25,11 +25,14 @@ The deck folder holds `deck.js` (the running order and all the text) and, if nee
 | B | black screen |
 | T | restart the clock |
 | C, or the eye at the top right | palette for color vision |
+| The arrow at the left of the eye | the slides as a PDF (when the deck names one) |
 | Home, End | first slide, last slide |
 | ? | list of keys |
 
 - The address carries the position: `index.html#slo.3` opens the slide `slo` at its fourth step.
-- `index.html?print` lays out every slide at its last step, one to a page. Print to PDF from the browser for a paper copy.
+- `index.html?print` lays out every slide at its last step, one to a page, and also at every earlier step after which something leaves the slide (a picture replaced by the next one, a draft by its rewrite), so that a copy on paper holds all the content. A slide may name its own steps for print: `print: [0, 3]`.
+- A deck may name a PDF of itself, `DAIR3.deck({ title, pdf: "name.pdf" })`, a file next to `index.html`. An arrow at the left of the eye downloads it. `tools/pdf.mjs` prints `?print` into that file (see "Check a deck"); the build says when the file is missing or older than the deck.
+- The eye and the arrow are placed from the top right corner of the window. On a screen of the shape of the frame, that is the corner of the frame; on a phone they sit in the band that the frame leaves free, clear of the slide.
 - The marks at the bottom center are one per slide; hover for the title, click to go there.
 - `index.html?calm` plays the deck with no motion: each step is shown complete, at once.
 - `index.html?cv=protan` (or `deutan`, `tritan`) opens the deck in the palette for that color vision. It combines with the others: `?print&cv=deutan` prints in that palette.
@@ -183,9 +186,10 @@ Rules followed in the first deck: a title is a sentence where the slide makes a 
 ```
 node resources/deck/tools/shoot.mjs <deck>/index.html <out dir>            # one image per step
 node resources/deck/tools/shoot.mjs <deck>/index.html <out dir> --walk     # walks every step with the keyboard, forward and back
+node resources/deck/tools/pdf.mjs <deck>/index.html [<out.pdf>]            # the PDF of the deck, from ?print
 python -I resources/deck/tools/sheet.py <out dir> <sheets dir> 2 3         # contact sheets
 ```
 
 These run in Chrome. For Safari, render the same states with Playwright's WebKit build (`playwright-core`, also kept outside the repository), once with `reducedMotion: "reduce"` and an iPhone device profile, and compare the two sets of images. The page's content security policy refuses scripts passed as strings, so a test must poll with `page.evaluate(() => ...)` and cannot use `page.waitForFunction("...")`. The first deck differs between Chrome and WebKit 18.4 by less than 1% of the pixels in every state.
 
-`shoot.mjs` needs `puppeteer-core` in a folder outside the repository (`DECK_TOOLS`, by default `~/.local/share/maestra-deck-tools`) and Chrome or Edge. It refuses every request that is not a local file and reports it, so a clean run also shows that the page works offline. `sheet.py` needs Pillow.
+`pdf.mjs` writes the file the deck names, next to the page, unless another is given; it waits six seconds for the delayed entrances before printing, and lists the pages it printed. `shoot.mjs` and `pdf.mjs` need `puppeteer-core` in a folder outside the repository (`DECK_TOOLS`, by default `~/.local/share/maestra-deck-tools`) and Chrome or Edge. It refuses every request that is not a local file and reports it, so a clean run also shows that the page works offline. `sheet.py` needs Pillow.

@@ -17,7 +17,8 @@
 "use strict";
 (() => {
   const D = DAIR3;
-  D.deck({ title: "DAIR3: NIH program officer briefing" });
+  // pdf: the copy that the arrow at the left of the eye downloads, made from the built page by deck/tools/pdf.mjs
+  D.deck({ title: "DAIR3: NIH program officer briefing", pdf: "DAIR3-NIH-ODSS-2026-12.pdf" });
   // full reference: Gutiérrez (2026). AID-CIF: An AI-Enhanced Dynamic Curriculum Integration Framework for Agent-Mediated Education. arXiv:2612.00952
   const AIDCIF = "Gutiérrez (2026). AID-CIF. arXiv:2612.00952";
   const AIDCIF_QR = { url: "https://arxiv.org/abs/2612.00952", label: "arXiv:2612.00952" };
@@ -35,7 +36,7 @@
     qr: SITE_QR,
     slides: { url: DECK_URL, text: "Follow this link to access the slides. Use the icon [eye] to set protanopia, deuteranopia or tritanopia color schemes." },
     notes:
-      "Leave this slide up while the room settles. The name spells the mark: Data, AI, Intensive, Research give DAIR; Research, Rigor and Reproducibility are the three R's of the cube.\n\nBASE: title, award number, photograph. NEW: the QR code at the bottom left, which opens https://dair-3.org. NEW: the animation of the name. NEW: every slide carries, bottom right, the first seven characters of the SHA-256 hash of its own text. Change one word and the hash changes. It is a small demonstration of what Unit 5 teaches. NEW (December 17, 2026, at the speaker's request): the card at the top right, under the eye. Its QR code opens this deck at https://dair3.github.io/DAIR3-Workshop/resources/DAIR3/nih-odss-2026-12/ and its legend is the speaker's: the audience can follow the slides on a phone and choose a palette for protanopia, deuteranopia or tritanopia with the eye.",
+      "Leave this slide up while the room settles. The name spells the mark: Data, AI, Intensive, Research give DAIR; Research, Rigor and Reproducibility are the three R's of the cube.\n\nBASE: title, award number, photograph. NEW: the QR code at the bottom left, which opens https://dair-3.org. NEW: the animation of the name. NEW: every slide carries, bottom right, the first seven characters of the SHA-256 hash of its own text. Change one word and the hash changes. It is a small demonstration of what Unit 5 teaches. NEW (December 17, 2026, at the speaker's request): the card at the top right, under the eye. Its QR code opens this deck at https://dair3.github.io/DAIR3-Workshop/resources/DAIR3/nih-odss-2026-12/ and its legend is the speaker's: the audience can follow the slides on a phone and choose a palette for protanopia, deuteranopia or tritanopia with the eye. NEW (December 17, 2026, at the speaker's request): the arrow at the left of the eye, on every slide, downloads the deck as a PDF (DAIR3-NIH-ODSS-2026-12.pdf, 44 pages).",
   });
 
   D.use("people", {

@@ -4,7 +4,7 @@
 // An element with data-at="k" is shown from step k on, so the picture at any step is a function of the step alone
 // and stepping backward is exact. A slide may add onStep(k, ctx) for what CSS cannot do (counting, canvases).
 //
-//   DAIR3.deck({ title, footer })       names the deck
+//   DAIR3.deck({ title, footer, pdf })  names the deck; pdf: a file next to the page, the deck as a PDF (tools/pdf.mjs makes it)
 //   DAIR3.module(name, fn)              registers a reusable module: fn(options, kit) returns one slide or a list
 //   DAIR3.use(name, options)            adds the slides of a module to the deck
 //   DAIR3.slide(def)                    adds one slide written by hand
@@ -22,9 +22,15 @@
 //   onStep(k, ctx)         at every change of step; ctx.instant is true when no animation should play
 //   onLeave(ctx)           when the slide is left
 //   foot: false            no footer;  wipe: false  no hex wipe into this slide
+//   print                  the steps that ?print shows, as a list; by default, see below
 //
 // Address: #id or #id.step. Query: ?print (all slides, one to a page), ?headless (no motion, for screenshots),
 // ?calm (no motion, for a viewer who asks for none), ?cv=protan | deutan | tritan (a palette for that color vision).
+// ?print shows a slide at its last step, and also at every earlier step after which something leaves the slide
+// (a picture replaced by the next one, a draft by its rewrite), so that a copy on paper holds all the content.
+//
+// The PDF: when the deck names one (pdf), an arrow at the left of the eye downloads it. tools/pdf.mjs prints ?print
+// into that file; build.mjs says when the file is older than the deck.
 //
 // Settings: DAIR3.settings holds the two choices a viewer can make while the deck runs, the palette for color vision
 // and motion or stillness. The eye at the top right and the key C change the palette; the module "settings" shows both.
@@ -104,6 +110,7 @@
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.8l4.8 4.7L19.5 6.8"/></svg>',
     cross: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     arrow: '<svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h42M35 4l9 8-9 8"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4v11.8M7.2 10.6l4.8 4.8 4.8-4.8M3.8 15.6v4.2h16.4v-4.2"/></svg>',
   };
   // counts a number up inside an element; instant writes the final value
   K.count = (el, to, { from = 0, dur = 1.3, dec = 0, pre = "", suf = "", instant = false, delay = 0 } = {}) => {
@@ -291,33 +298,56 @@
   function build() {
     deckEl = document.getElementById("deck");
     D.slides.forEach((def, i) => {
-      const el = document.createElement("section");
-      el.className = "slide g-" + (def.ground || "paper");
-      el.dataset.id = def.id;
-      el.innerHTML = '<div class="bg"></div><div class="frame"><div class="body"></div></div>';
-      const s = { def, i, el, bg: el.children[0], frame: el.children[1], body: el.children[1].children[0], loops: [], canvases: [], k: -1, tEnter: 0 };
-      s.body.innerHTML = typeof def.html === "function" ? def.html(K) : def.html || "";
-      deckEl.appendChild(el);
-      balance(s.body);
-      // the bottom of the heading (kicker, title, lead) in frame pixels: modules place their content below --hy
-      s.hy = Math.round(Math.max(0, ...[...s.body.querySelectorAll(".pad > .kicker, .pad > h1.t, .pad > .lead, .pad > .qrc")].map((e) => e.offsetParent.offsetTop + e.offsetTop + e.offsetHeight)));
-      el.style.setProperty("--hy", s.hy + "px");
-      s.ctx = mkCtx(s);
-      building = s;
-      if (def.setup) def.setup(s.ctx);
-      building = null;
-      let max = 0;
-      s.el.querySelectorAll("[data-at],[data-until],[data-dim]").forEach((e) => { for (const a of ["at", "until", "dim"]) if (e.dataset[a] != null) max = Math.max(max, +e.dataset[a]); });
-      s.steps = def.steps || max + 1;
-      s.hash = sha256(def.id + "\n" + s.body.textContent.replace(/\s+/g, " ").trim()).slice(0, 7);
-      if (def.foot !== false) {
-        const f = document.createElement("footer");
-        f.className = "foot";
-        f.innerHTML = `<span><b>DAIR<sup>3</sup></b><i style="font-style:normal">${K.esc(def.section || "")}</i></span><span><i class="sha" style="font-style:normal">sha256 ${s.hash}</i><i class="no" style="font-style:normal">${String(i + 1).padStart(2, "0")}</i></span>`;
-        s.frame.appendChild(f);
-      }
+      const s = make(def, i);
       S.push(s);
+      if (!PRINT) return;
+      // ?print: the slide at its last step, and a copy of it before it for each earlier step that goes on paper.
+      // Each copy is set to its step as soon as it is made, since a module may keep the elements of its last setup.
+      const pages = pagesOf(s);
+      paint(s, pages[pages.length - 1]);
+      pages.slice(0, -1).forEach((k) => { const c = make(def, i, s.el); copies.push(c); paint(c, k); });
     });
+  }
+  const copies = []; // ?print: the copies of slides shown at more than one step
+  const paint = (s, k) => { apply(s, k, { instant: true }); s.loops.forEach((fn) => fn(4, s.ctx, 0)); };
+  // ?print: the steps of a slide that go on paper. Its last step, and every step after which an element leaves it.
+  function pagesOf(s) {
+    if (Array.isArray(s.def.print)) return [...new Set(s.def.print.map((k) => K.clamp(Math.round(k), 0, s.steps - 1)))].sort((a, b) => a - b);
+    const els = [...s.el.querySelectorAll("[data-at],[data-until]")];
+    const on = (e, k) => k >= (e.dataset.at != null ? +e.dataset.at : 0) && k < (e.dataset.until != null ? +e.dataset.until : Infinity);
+    const out = [];
+    for (let k = 0; k < s.steps - 1; k++) if (els.some((e) => on(e, k) && !on(e, k + 1))) out.push(k);
+    return [...out, s.steps - 1];
+  }
+
+  // one slide in the page, before the element "before" if given: its HTML, its heading measured, its setup run
+  function make(def, i, before = null) {
+    const el = document.createElement("section");
+    el.className = "slide g-" + (def.ground || "paper");
+    el.dataset.id = def.id;
+    el.innerHTML = '<div class="bg"></div><div class="frame"><div class="body"></div></div>';
+    const s = { def, i, el, bg: el.children[0], frame: el.children[1], body: el.children[1].children[0], loops: [], canvases: [], k: -1, tEnter: 0 };
+    s.body.innerHTML = typeof def.html === "function" ? def.html(K) : def.html || "";
+    deckEl.insertBefore(el, before);
+    balance(s.body);
+    // the bottom of the heading (kicker, title, lead) in frame pixels: modules place their content below --hy
+    s.hy = Math.round(Math.max(0, ...[...s.body.querySelectorAll(".pad > .kicker, .pad > h1.t, .pad > .lead, .pad > .qrc")].map((e) => e.offsetParent.offsetTop + e.offsetTop + e.offsetHeight)));
+    el.style.setProperty("--hy", s.hy + "px");
+    s.ctx = mkCtx(s);
+    building = s;
+    if (def.setup) def.setup(s.ctx);
+    building = null;
+    let max = 0;
+    s.el.querySelectorAll("[data-at],[data-until],[data-dim]").forEach((e) => { for (const a of ["at", "until", "dim"]) if (e.dataset[a] != null) max = Math.max(max, +e.dataset[a]); });
+    s.steps = def.steps || max + 1;
+    s.hash = sha256(def.id + "\n" + s.body.textContent.replace(/\s+/g, " ").trim()).slice(0, 7);
+    if (def.foot !== false) {
+      const f = document.createElement("footer");
+      f.className = "foot";
+      f.innerHTML = `<span><b>DAIR<sup>3</sup></b><i style="font-style:normal">${K.esc(def.section || "")}</i></span><span><i class="sha" style="font-style:normal">sha256 ${s.hash}</i><i class="no" style="font-style:normal">${String(i + 1).padStart(2, "0")}</i></span>`;
+      s.frame.appendChild(f);
+    }
+    return s;
   }
 
   function apply(s, k, { instant = false, dir = 1 } = {}) {
@@ -482,7 +512,8 @@
     if (helpEl) { helpEl.remove(); helpEl = null; return; }
     helpEl = document.createElement("div");
     helpEl.className = "help";
-    helpEl.innerHTML = KEYS.map(([k, v]) => `<b>${v}</b><span>${k}</span>`).join("");
+    const keys = D.meta.pdf ? [...KEYS.slice(0, -1), ["The arrow at the left of the eye", "the slides as a PDF"], KEYS[KEYS.length - 1]] : KEYS;
+    helpEl.innerHTML = keys.map(([k, v]) => `<b>${v}</b><span>${k}</span>`).join("");
     uiEl.appendChild(helpEl);
   }
 
@@ -533,7 +564,7 @@
     clearTimeout(toastT);
     toastT = setTimeout(() => { toastEl.style.opacity = 0; }, 1600);
   }
-  // the eye at the top right of the frame: opens the list of palettes
+  // the eye at the top right of the window: opens the list of palettes
   function buildEye() {
     eyeEl = document.createElement("button");
     eyeEl.id = "eye";
@@ -543,6 +574,18 @@
     eyeEl.addEventListener("click", (e) => { e.stopPropagation(); toggleCv(); });
     uiEl.appendChild(eyeEl);
     drawEye();
+  }
+  // the arrow at the left of the eye: downloads the PDF that the deck names, a file next to the page
+  function buildPdf() {
+    if (!D.meta.pdf) return;
+    const a = document.createElement("a");
+    a.id = "dl";
+    a.href = D.meta.pdf;
+    a.setAttribute("download", D.meta.pdf.split("/").pop());
+    a.innerHTML = K.icon.download;
+    a.title = "Download the slides as a PDF";
+    a.setAttribute("aria-label", a.title);
+    uiEl.appendChild(a);
   }
   function drawEye() {
     if (!eyeEl) return;
@@ -634,10 +677,10 @@
       build();
       buildRail();
       layout();
-      if (PRINT) {
-        S.forEach((s) => { apply(s, s.steps - 1, { instant: true }); s.loops.forEach((fn) => fn(4, s.ctx, 0)); });
-      } else {
+      // in ?print, build has set every slide to its step
+      if (!PRINT) {
         controls();
+        buildPdf();
         buildEye();
         const [i, k] = fromHash();
         show(i >= 0 ? i : 0, k, { instant: HEADLESS });

@@ -134,6 +134,9 @@
 
   DAIR3.css(`
   .qrc { position: absolute; right: 0; top: -36px; display: flex; align-items: flex-end; gap: 10px; }
+  /* in a heading, the code is drawn 20 px below its box, clear of the eye and the arrow at the top right of the screen.
+     translate moves the drawing only: the heading is measured from the box, so nothing under it moves */
+  .pad > .qrc { translate: 0 20px; }
   .qrc svg { display: block; background: #fff; }
   .qrc span { writing-mode: vertical-rl; transform: rotate(180deg); font: 500 15px/1 var(--mono); letter-spacing: 0.12em; color: var(--fg2); white-space: nowrap; }
   .g-navy .qrc span { color: var(--mist); }

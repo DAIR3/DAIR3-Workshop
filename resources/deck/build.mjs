@@ -67,3 +67,15 @@ fs.writeFileSync(out, html);
 console.log("modules:", modules.join(" "));
 console.log("assets:", Object.keys(assets).length);
 console.log("wrote", out, (Buffer.byteLength(html) / 1048576).toFixed(2) + " MiB");
+
+// the PDF that the deck names, if any, is printed from the built page by tools/pdf.mjs: say when it is missing,
+// or older than one of the files the deck is made of
+const pdf = (/\.deck\(\{[^}]*?pdf:\s*"([^"]+)"/.exec(read(deckDir, "deck.js")) || [])[1];
+if (pdf) {
+  const list = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).map((f) => path.join(dir, f)) : []);
+  const sources = [path.join(deckDir, "deck.js"), path.join(KIT, "build.mjs"), ...["engine", "modules", "fonts"].flatMap((d) => list(path.join(KIT, d))), ...list(assetDir)];
+  const newest = Math.max(...sources.map((f) => fs.statSync(f).mtimeMs));
+  const file = path.join(deckDir, pdf), t = fs.existsSync(file) ? fs.statSync(file).mtimeMs : 0;
+  const cmd = "node " + path.relative(process.cwd(), path.join(KIT, "tools", "pdf.mjs")) + " " + path.relative(process.cwd(), out);
+  console.log(t > newest ? "pdf: " + pdf + " is newer than the deck" : "pdf: " + pdf + (t ? " is older than the deck" : " does not exist yet") + ". Make it with: " + cmd);
+}
